@@ -22,14 +22,17 @@ I plan to use github pages to host the page since it's really meant to be quite 
 - [ ] [CD] Setup webpack to auto convert `.md` files to html
     * See the [docs here](https://github.com/jantimon/html-webpack-plugin)
 - [ ] [CD] Have webpack create the relative links for converted markdown files
-- [ ] [UX] Figure out a way to measure the time to load on a computer
 - [ ] [UX] Figure out a way to make sure the size of the initial load is below 10KB
 - [ ] [CD] Setup custom css for different devices using the [`HtmlWebpackPlugin`](https://github.com/yaycmyk/link-media-html-webpack-plugin)
 - [ ] [UX] Checkout how the site looks like on the backup fonts.
 - [ ] [UX] Make sure things load aptly 
+    - [ ] [UX] Figure out a way to measure the time to load on a computer
     * Check that the harmonograph follows [best practices](https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial/Optimizing_canvas)
 - [ ] [UX] Add some fancy transition for flipping through the welcome text in the Welcome page.
 - [ ] [CD] Remove the need to import the CSS file in the `main.ts` file. 
 - [ ] [CD] Replace the `/lib/html_build` script with [webpack plugins](https://github.com/pcardune/handlebars-loader)
     * The current implementation can be done with a mixture of the `handlebars-loader` and the `html-webpack-plugin`, but I have to figure out how export certain configurations since they're dependent on the file.
 - [ ] [SEO] Fix the element semantics so that "DRO" is not the `<h1>` for every page
+- [x] [DEV] ~~Build all typescript files in repository~~ This might be true as long as we access the file somewhere in the `main.ts` file
+    - [ ] [DEV] Convert lib to typescript
+- [ ] [DEV] Add `jest` for testing
