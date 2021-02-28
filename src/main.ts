@@ -1,5 +1,7 @@
 'use strict';
 import { startHarmonograph } from './background';
+// Importing CSS so it gets added to html files
+// TODO: Make this so it reads css from the actual html page
 import './styles.css';
 // import TextTransition from './TextTransition';
 
