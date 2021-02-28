@@ -1,9 +1,8 @@
 'use strict';
-import { startHarmonograph } from './background';
+import { startHarmonograph } from './components/background';
 // Importing CSS so it gets added to html files
 // TODO: Make this so it reads css from the actual html page
-import './styles.css';
-// import TextTransition from './TextTransition';
+import '../styles.css';
 
 /**
  * Adds dynamic information to the welcome blurb.
@@ -27,6 +26,7 @@ function initializeWelcomeBlurb() {
 }
 
 function main() {
+  console.log('home!');
   initializeWelcomeBlurb();
   startHarmonograph();
 }

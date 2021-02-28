@@ -10,7 +10,10 @@ const isDevMode = process.env.NODE_ENV !== 'production';
 
 module.exports = {
   mode: isDevMode ? 'development' : 'production',
-  entry: '/src/main.ts',
+  entry: {
+    blog: path.join(__dirname, './src/js/blog'),
+    index: path.join(__dirname, './src/js/index'),
+  },
   devtool: 'inline-source-map',
   devServer: {
     contentBase: path.join(__dirname, './public'),
@@ -56,7 +59,7 @@ module.exports = {
     extensions: [ '.tsx', '.ts', '.js' ],
   },
   output: {
-    filename: 'bundle.js',
+    filename: '[name].js',
     path: path.resolve(__dirname, 'public'),
   },
   optimization: {
