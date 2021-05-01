@@ -15,12 +15,6 @@ module.exports = {
     index: path.join(__dirname, './src/js/index'),
   },
   devtool: 'inline-source-map',
-  devServer: {
-    contentBase: path.join(__dirname, './public'),
-    // contentBasePublicPath: '/public/',
-    watchContentBase: true,
-    hot: true,
-  },
   plugins: [
     new CleanWebpackPlugin(),
     new MiniCssExtractPlugin(),
