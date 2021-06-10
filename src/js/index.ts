@@ -4,29 +4,31 @@ import { startHarmonograph } from './components/background';
 // TODO: Make this so it reads css from the actual html page
 import '../styles.css';
 
+const LOCATION = 'the United Kingdom';
+const GREETINGS = ['Mabuhay', 'ようこそ', 'Bonjour', 'Welcome'];
+
 /**
  * Adds dynamic information to the welcome blurb.
  */
 function initializeWelcomeBlurb() {
-  const greetings = ['Mabuhay', 'ようこそ', 'Bonjour', 'Welcome'];
+  // Update age
   const age = (new Date()).getFullYear() - 1998;
-  const location = 'Philippines';
-
   const ageEl = document.getElementById('curr-age');
-  const locEl = document.getElementById('curr-loc');
-  const welcomeEl = document.getElementById('welcome-msg');
-
   if (ageEl != null ) ageEl.textContent = age.toString();
-  if (locEl != null ) locEl.textContent = location;
+  // Update location
+  const locEl = document.getElementById('curr-loc');
+  if (locEl != null ) locEl.textContent = LOCATION;
+  // Update greeting
+  const welcomeEl = document.getElementById('welcome-msg');
   if (welcomeEl != null ) {
-    const ind = Math.round((greetings.length - 1) * Math.random());
-    const greeting = greetings[ind];
+    const ind = Math.round((GREETINGS.length - 1) * Math.random());
+    const greeting = GREETINGS[ind];
     if (greeting != null) welcomeEl.textContent = greeting;
-  }  
+  }
 }
 
 function main() {
-  console.log('home!');
+  // console.log('home!');
   initializeWelcomeBlurb();
   startHarmonograph();
 }
