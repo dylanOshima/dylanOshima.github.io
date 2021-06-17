@@ -3,6 +3,10 @@
   "version": "1.0.0",
   "description": "My personal space on the internet.",
   "private": true,
+  "engines": {
+    "node": ">=15.0.0",
+    "npm": ">=7.0.0"
+  },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "lint": "eslint --ext .ts",
