@@ -2,3 +2,5 @@ node_modules
 .DS_Store
 dist
 .cache
+# Used for testing output
+/test
