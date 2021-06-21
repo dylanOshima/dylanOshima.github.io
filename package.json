@@ -10,8 +10,7 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "lint": "eslint --ext .ts",
-    "watch": "webpack --watch",
-    "build": "webpack --color"
+    "build": "node ./lib/core"
   },
   "keywords": [],
   "author": "",
