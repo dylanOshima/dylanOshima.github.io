@@ -1,5 +1,5 @@
 'use strict';
-import { startHarmonograph } from './components/background';
+import { startHarmonograph } from './components/harmonograph/background';
 
 const LOCATION = 'the United Kingdom';
 const GREETINGS = ['Mabuhay', 'ようこそ', 'Bonjour', 'Welcome'];

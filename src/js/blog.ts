@@ -1,5 +1,5 @@
 'use strict';
-import { startHarmonograph } from './components/background';
+import { startHarmonograph } from './components/harmonograph/background';
 // Importing CSS so it gets added to html files
 // TODO: Make this so it reads css from the actual html page
 import '../styles.css';
@@ -26,7 +26,6 @@ function initializeWelcomeBlurb() {
 }
 
 function main() {
-  console.log('blogs!');
   initializeWelcomeBlurb();
   startHarmonograph();
 }
