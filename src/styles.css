@@ -51,8 +51,12 @@ b {
   text-align: center;
   font-size: 4rem;
   font-weight: bold;
-  margin: 15vh 0 4rem 0;
+  margin: 5vh 0 4rem 0;
   letter-spacing: 1rem;
+}
+
+#title.title-home {
+  margin: 15vh 0 4rem 0;
 }
 
 #title a {
@@ -64,9 +68,12 @@ b {
   #title {
     font-size: 9rem;
     font-weight: 200;
-    margin: 20vh 0 4rem 0;
+    margin: 10vh 0 4rem 0;
     letter-spacing: 3rem;
-  }  
+  }
+  #title.title-home {
+    margin: 20vh 0 4rem 0;
+  }
 }
 
 #background {
