@@ -6,10 +6,18 @@ description="Bluhhh"
 tags="bitcoin, javascript, dance dance" 
 -->
 
-# Hello World!
-Hallo madapackas.
+{{header \{title\}}}
+{{nav title}}
 
-## This is a test
-How am I *doing*? Hopefully okay.
+# Coolest Article Evar
+Hallo madapackas. {this should appear}.
+* "{\{title\}}" <--- appears
+* "{{tt}}" <--- not appears
+
+## Section 1
+HIIIIIIIII!
 
 ## The End.
+Lol
+
+{{footer}}
