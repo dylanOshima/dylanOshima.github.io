@@ -6,13 +6,14 @@ description="Bluhhh"
 tags="bitcoin, javascript, dance dance" 
 -->
 
-{{header \{title\}}}
-{{nav title}}
+{{gen_header "A FAKE Article"}}
+
+{{gen_nav "A FAKE Article"}}
 
 # Coolest Article Evar
 Hallo madapackas. {this should appear}.
 * "{\{title\}}" <--- appears
-* "{{tt}}" <--- not appears
+* "{{test}}" <--- not appears
 
 ## Section 1
 HIIIIIIIII!
@@ -20,4 +21,4 @@ HIIIIIIIII!
 ## The End.
 Lol
 
-{{footer}}
+{{gen_footer}}
