@@ -81,4 +81,6 @@ class Harmonograph {
   }
 }
 
+
+
 export default Harmonograph;

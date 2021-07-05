@@ -1,8 +1,5 @@
 'use strict';
-import { startHarmonograph } from './components/background';
-// Importing CSS so it gets added to html files
-// TODO: Make this so it reads css from the actual html page
-import '../styles.css';
+import { startHarmonograph } from './components/harmonograph/background';
 
 const LOCATION = 'the United Kingdom';
 const GREETINGS = ['Mabuhay', 'ようこそ', 'Bonjour', 'Welcome'];

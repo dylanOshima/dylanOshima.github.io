@@ -1,15 +1,24 @@
-> title: A FAKE Article
+<!-- 
+meta
+title="A FAKE Article"
+date="February 28th, 2020"
+description="Bluhhh"
+tags="bitcoin, javascript, dance dance" 
+-->
 
-> date: February 28th, 2020
+{{gen_header "A FAKE Article"}}
 
-> description: Bluhhh
+{{gen_nav "A FAKE Article"}}
 
-> tags: bitcoin, javascript, dance dance
+# Coolest Article Evar
+Hallo madapackas. {this should appear}.
+* "{\{title\}}" <--- appears
+* "{{test}}" <--- not appears
 
-# Hello World!
-Hallo madapackas.
-
-## This is a test
-How am I *doing*? Hopefully okay.
+## Section 1
+HIIIIIIIII!
 
 ## The End.
+Lol
+
+{{gen_footer}}
