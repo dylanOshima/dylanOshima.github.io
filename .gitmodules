@@ -1,0 +1,3 @@
+[submodule "public-gen"]
+	path = public-gen
+	url = git@github.com:dylanOshima/dylanOshima.github.io.git
