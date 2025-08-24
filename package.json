@@ -9,21 +9,23 @@
   "private": true,
   "engines": {
     "node": ">=15.0.0",
-    "npm": ">=7.0.0"
+    "yarn": ">=3.6.0"
   },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "lint": "eslint --ext .ts",
-    "build": "node ./lib/core",
+    "compile": "tsc",
+    "build": "ts-node ./lib/core",
     "release": "NODE_ENV='production' node ./lib/core"
   },
   "keywords": [],
   "author": "dylanOshima",
   "license": "ISC",
   "devDependencies": {
+    "@types/webpack": "^5.28.0",
     "@typescript-eslint/eslint-plugin": "^4.11.0",
     "@typescript-eslint/parser": "^4.11.0",
-    "cheerio": "^1.0.0-rc.10",
+    "cheerio": "^1.1.2",
     "eslint": "^7.16.0",
     "eslint-loader": "^4.0.2",
     "handlebars": "^4.7.6",
@@ -33,7 +35,11 @@
     "mdast-util-from-markdown": "^0.8.5",
     "micromark": "^2.11.3",
     "ts-loader": "^8.0.12",
+    "ts-node": "^10.9.2",
     "typescript": "^4.1.3",
-    "webpack": "^5.36.2"
+    "webpack": "latest"
+  },
+  "dependencies": {
+    "tapable": "^2.2.3"
   }
 }

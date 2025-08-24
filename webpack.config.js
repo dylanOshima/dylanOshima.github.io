@@ -1,20 +1,20 @@
 /* eslint-disable @typescript-eslint/no-var-requires */
-const path = require('path');
+const path = require("path");
 /** PLUGINS */
-const MiniCssExtractPlugin = require('mini-css-extract-plugin');
-const CssMinimizerPlugin = require('css-minimizer-webpack-plugin');
-const { CleanWebpackPlugin } = require('clean-webpack-plugin');
-const HTMLPlugins = require('./lib/html_build');
+const MiniCssExtractPlugin = require("mini-css-extract-plugin");
+const CssMinimizerPlugin = require("css-minimizer-webpack-plugin");
+const { CleanWebpackPlugin } = require("clean-webpack-plugin");
+const HTMLPlugins = require("./lib-old/html_build");
 
-const isDevMode = process.env.NODE_ENV !== 'production';
+const isDevMode = process.env.NODE_ENV !== "production";
 
 module.exports = {
-  mode: isDevMode ? 'development' : 'production',
+  mode: isDevMode ? "development" : "production",
   entry: {
-    blog: path.join(__dirname, './src/js/blog'),
-    index: path.join(__dirname, './src/js/index'),
+    blog: path.join(__dirname, "./src/js/blog"),
+    index: path.join(__dirname, "./src/js/index"),
   },
-  devtool: 'inline-source-map',
+  devtool: "inline-source-map",
   plugins: [
     new CleanWebpackPlugin(),
     new MiniCssExtractPlugin(),
@@ -24,12 +24,12 @@ module.exports = {
     rules: [
       {
         test: /\.(ts|tsx)$/,
-        enforce: 'pre',
+        enforce: "pre",
         use: [
           {
-            loader: require.resolve('eslint-loader'),
+            loader: require.resolve("eslint-loader"),
             options: {
-              eslintPath: require.resolve('eslint'),
+              eslintPath: require.resolve("eslint"),
             },
           },
         ],
@@ -37,24 +37,21 @@ module.exports = {
       },
       {
         test: /\.tsx?$/,
-        use: 'ts-loader',
+        use: "ts-loader",
         exclude: /node_modules/,
       },
       {
         test: /\.css$/,
-        use: [
-          MiniCssExtractPlugin.loader,
-          'css-loader'
-        ]
+        use: [MiniCssExtractPlugin.loader, "css-loader"],
       },
     ],
   },
   resolve: {
-    extensions: [ '.tsx', '.ts', '.js' ],
+    extensions: [".tsx", ".ts", ".js"],
   },
   output: {
-    filename: '[name].js',
-    path: path.resolve(__dirname, 'public'),
+    filename: "[name].js",
+    path: path.resolve(__dirname, "public"),
   },
   optimization: {
     minimize: !isDevMode,
