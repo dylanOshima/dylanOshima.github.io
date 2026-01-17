@@ -1,14 +1,16 @@
-import js from "@eslint/js";
-import tsPlugin from "@typescript-eslint/eslint-plugin";
-import tsParser from "@typescript-eslint/parser";
-import globals from "globals";
+const js = require("@eslint/js");
+const tsPlugin = require("@typescript-eslint/eslint-plugin");
+const tsParser = require("@typescript-eslint/parser");
+const globals = require("globals");
 
-export default [
+module.exports = [
+  // Keep tooling and build outputs out of lint scope
   {
-    ignores: ["node_modules", "public", "docs"],
+    ignores: ["node_modules", "public", "docs", "eslint.config.js"],
   },
+  // Base JS/TS settings
   {
-    files: ["**/*.ts"],
+    files: ["**/*.{js,ts}"],
     languageOptions: {
       globals: {
         ...globals.browser,
@@ -18,8 +20,9 @@ export default [
     linterOptions: {
       reportUnusedDisableDirectives: true,
     },
+    ...js.configs.recommended,
   },
-  js.configs.recommended,
+  // TS-specific parsing and rules
   {
     files: ["**/*.ts"],
     languageOptions: {

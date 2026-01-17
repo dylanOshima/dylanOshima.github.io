@@ -12,7 +12,7 @@ class HarmonographView {
   harmonograph: Harmonograph;
   ctx: CanvasRenderingContext2D;
   canvas: HTMLCanvasElement;
-  timerRef?: number;
+  timerRef: number | null = null;
 
   constructor(
     canvas: HTMLCanvasElement, 
@@ -75,7 +75,7 @@ class HarmonographView {
   stopAnimating() {
     if(this.timerRef != null) {
       window.clearTimeout(this.timerRef);
-      this.timerRef == null;
+      this.timerRef = null;
     }
   }
 
