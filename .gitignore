@@ -2,3 +2,12 @@ node_modules
 .DS_Store
 dist
 .cache
+.pnp.*
+
+# Yarn
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
