@@ -1,0 +1,19 @@
+---
+import Base from './Base.astro';
+
+interface Props {
+  title: string;
+  date: Date;
+  description?: string;
+  tags?: string[];
+  draft?: boolean;
+}
+const { title, date, description, tags = [], draft = false } = Astro.props;
+---
+<Base title={title} description={description} draft={draft}>
+  <article class="prose">
+    <h1 class="page-title" style="width:auto;margin-left:0">{title}</h1>
+    <p class="article-date"><time datetime={date.toISOString()}>{date.toISOString().slice(0, 10)}</time>{tags.length > 0 && <span class="article-tags"> &middot; {tags.join(', ')}</span>}</p>
+    <slot />
+  </article>
+</Base>

@@ -1,0 +1,99 @@
+---
+import '../styles/global.css';
+import { getCollection } from 'astro:content';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  /** Show the DRAFT banner. */
+  draft?: boolean;
+  /** Render the site name as the page's h1 (home only); otherwise a plain link. */
+  siteTitleAsH1?: boolean;
+  /** Use the large home-page title styling. */
+  home?: boolean;
+  /** Render the harmonograph background. */
+  background?: boolean;
+}
+
+const {
+  title,
+  description = 'DRO: software engineer, tinkerer, harmonograph enthusiast.',
+  ogImage = '/favicon/android-chrome-256x256.png',
+  draft = false,
+  siteTitleAsH1 = false,
+  home = false,
+  background = true,
+} = Astro.props;
+
+const siteName = 'DRO';
+const fullTitle = title ? `${title} | ${siteName}` : siteName;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogUrl = new URL(ogImage, Astro.site).toString();
+
+const pages = await getCollection('pages', (p) => p.data.nav !== undefined && (import.meta.env.DEV || !p.data.draft));
+const navItems = [
+  ...pages.map((p) => ({ label: p.data.title, href: `/${p.id}/`, order: p.data.nav as number })),
+  { label: 'Blog', href: '/blog/', order: 2 },
+].sort((a, b) => a.order - b.order);
+const pathname = Astro.url.pathname;
+const Title = siteTitleAsH1 ? 'h1' : 'p';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Karla&family=Lato&family=Ubuntu+Mono&display=swap"
+    />
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png" />
+    <link rel="manifest" href="/favicon/site.webmanifest" />
+    <meta name="theme-color" content="#ffffff" />
+    <slot name="head" />
+  </head>
+  <body>
+    {draft && <div class="draft-banner">DRAFT</div>}
+    {background && <div class="bg-harmonograph" id="bg-harmonograph" aria-hidden="true"></div>}
+    <header>
+      <Title class:list={['site-title', { 'title-home': home }]}><a class="plain-link" href="/">DRO</a></Title>
+      <nav aria-label="Main">
+        <ul class:list={['site-nav', { 'site-nav-compact': !home }]}>
+          {navItems.map((n) => (
+            <li class:list={['nav-item', { 'current-nav-item': pathname.startsWith(n.href) }]}>
+              <a class="plain-link" href={n.href} aria-current={pathname.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">&copy; {new Date().getFullYear()} DRO</footer>
+    {background && (
+      <script>
+        import { registry } from '../widgets/registry';
+        const el = document.getElementById('bg-harmonograph');
+        if (el) {
+          registry.harmonograph.load().then((m) => m.mount(el, registry.harmonograph.props.parse({ height: window.innerHeight })));
+        }
+      </script>
+    )}
+  </body>
+</html>
