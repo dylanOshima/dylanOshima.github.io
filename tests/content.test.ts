@@ -59,9 +59,9 @@ describe('migrated content', () => {
     });
   }
 
-  it('pages declare nav positions: bio = 1, work = 2', () => {
+  it('pages declare nav positions: bio = 1, work = 3 (Blog sits at 2)', () => {
     expect(frontmatter(contentDir('pages', 'bio.md')).nav).toBe(1);
-    expect(frontmatter(contentDir('pages', 'work.md')).nav).toBe(2);
+    expect(frontmatter(contentDir('pages', 'work.md')).nav).toBe(3);
   });
 
   it('the harmonograph playground uses a widget block', () => {

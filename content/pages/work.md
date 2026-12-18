@@ -2,7 +2,7 @@
 title: Work
 date: 2026-12-18
 description: Professional experience, projects and open source work.
-nav: 2
+nav: 3
 ---
 
 I am a frontend software engineer currently working for Facebook. I graduated with a degree in Computer Science and Artificial Intelligence from the University of Edinburgh. Outside of work I spend my time contributing to open source projects, participating in hackathons, or working on startups! Take a look at some of the work I've done.

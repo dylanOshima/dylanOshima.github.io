@@ -245,3 +245,33 @@ h1.page-title {
   line-height: 1.7rem;
 }
 .prose img { max-width: 100%; }
+
+/* Main column: every page's content sits in the centred text column. */
+main {
+  width: var(--text-width);
+  margin: 0 auto;
+}
+/* Children that already size themselves to the column fill main instead. */
+main .paragraph-blurb,
+main .prose,
+main h1.page-title,
+main h3 {
+  width: auto;
+}
+
+.post-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+}
+.post-list-item {
+  margin: 0 0 1.25rem 0;
+}
+.post-list-date {
+  font-family: 'Ubuntu Mono', monospace;
+  color: #737373;
+  margin-right: 0.5rem;
+}
+.post-list-description {
+  margin: 0.25rem 0 0 0;
+}

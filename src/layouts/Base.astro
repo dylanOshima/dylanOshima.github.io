@@ -75,9 +75,13 @@ const Title = siteTitleAsH1 ? 'h1' : 'p';
       <nav aria-label="Main">
         <ul class:list={['site-nav', { 'site-nav-compact': !home }]}>
           {navItems.map((n) => (
-            <li class:list={['nav-item', { 'current-nav-item': pathname.startsWith(n.href) }]}>
-              <a class="plain-link" href={n.href} aria-current={pathname.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>
-            </li>
+            <>
+              <li class:list={['nav-item', { 'current-nav-item': pathname.startsWith(n.href) }]}>
+                <a class="plain-link" href={n.href} aria-current={pathname.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>
+              </li>
+              {/* whitespace between inline-block items lets text-align: justify spread them */}
+              {' '}
+            </>
           ))}
         </ul>
       </nav>

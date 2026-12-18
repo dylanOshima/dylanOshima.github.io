@@ -6,7 +6,15 @@ import { byDateDesc, published } from '../lib/content';
 const recent = (await published('posts')).sort(byDateDesc).slice(0, 5);
 ---
 <Base siteTitleAsH1 home>
-  <p class="paragraph-blurb">Welcome to my little spot on the internet.</p>
+  <p class="paragraph-blurb">
+    <code id="welcome-msg">Welcome</code>! Welcome to my little spot on the internet.
+    I'm a <code id="curr-age">22</code> year old
+    software engineer currently in <b id="curr-loc">Edinburgh, Scotland</b>.
+    <br />
+    <br />
+    I am currently finishing my last semester of University graduating with a degree
+    in Computer Science and Artificial Intelligence. Come get to know me!
+  </p>
   {recent.length > 0 && (
     <section class="recent-posts">
       <h2>Recent posts</h2>
@@ -15,3 +23,15 @@ const recent = (await published('posts')).sort(byDateDesc).slice(0, 5);
     </section>
   )}
 </Base>
+
+<script>
+  // Ported from the 2021 site (src/js/index.ts): dynamic greeting, age and location.
+  const LOCATION = 'the United Kingdom';
+  const GREETINGS = ['Mabuhay', 'ようこそ', 'Bonjour', 'Welcome'];
+  const ageEl = document.getElementById('curr-age');
+  if (ageEl) ageEl.textContent = String(new Date().getFullYear() - 1998);
+  const locEl = document.getElementById('curr-loc');
+  if (locEl) locEl.textContent = LOCATION;
+  const welcomeEl = document.getElementById('welcome-msg');
+  if (welcomeEl) welcomeEl.textContent = GREETINGS[Math.floor(Math.random() * GREETINGS.length)];
+</script>

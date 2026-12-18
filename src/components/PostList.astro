@@ -16,7 +16,7 @@ const { items } = Astro.props;
 <ul class="post-list">
   {items.map((item) => (
     <li class="post-list-item">
-      <time datetime={item.date.toISOString()}>{isoDate(item.date)}</time>
+      <time class="post-list-date" datetime={item.date.toISOString()}>{isoDate(item.date)}</time>{' '}
       <a href={item.href}>{item.title}</a>
       {item.draft && <span class="draft-tag"> (draft)</span>}
       {item.description && <p class="post-list-description">{item.description}</p>}

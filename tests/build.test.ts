@@ -63,3 +63,26 @@ describe('astro build', () => {
     expect(html('blog/hello-world')).toContain('href="/blog/harmonographs/"');
   });
 });
+
+describe('home page fidelity (regressions from the 2021 site)', () => {
+  it('keeps the original intro blurb with its dynamic greeting, age and location', () => {
+    const home = html('');
+    expect(home).toContain('id="welcome-msg"');
+    expect(home).toContain('id="curr-age"');
+    expect(home).toContain('id="curr-loc"');
+    expect(home).toContain('Come get to know me!');
+  });
+
+  it('orders the nav Bio, Blog, Work with whitespace between items so text-align: justify spreads them', () => {
+    const nav = html('').match(/<ul[^>]*site-nav[^>]*>([\s\S]*?)<\/ul>/)?.[1] ?? '';
+    const labels = [...nav.matchAll(/<a[^>]*>([^<]+)<\/a>/g)].map((m) => m[1].trim());
+    expect(labels).toEqual(['Bio', 'Blog', 'Work']);
+    expect(nav).not.toMatch(/<\/li><li/);
+  });
+
+  it('constrains main content to the centred text column', () => {
+    const cssFiles = [...html('').matchAll(/href="(\/_astro\/[^"]+\.css)"/g)].map((m) => m[1]);
+    const css = cssFiles.map((f) => readFileSync(join(out, f), 'utf8')).join('\n') + html('');
+    expect(css).toMatch(/main\{[^}]*width:var\(--text-width\)[^}]*\}|main\{[^}]*max-width:var\(--text-width\)/);
+  });
+});
