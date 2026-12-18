@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { byDateDesc, published } from '../../lib/content';
+
+type Meta = { title: string; date: string | Date; description?: string; draft?: boolean };
+
+// Custom lab pages export `meta = { title, date, description }`.
+const modules = import.meta.glob<{ meta?: Meta }>(['./*.astro', '!./index.astro', '!./\\[*'], { eager: true });
+const custom = Object.entries(modules)
+  .filter(([, mod]) => mod.meta)
+  .filter(([, mod]) => import.meta.env.DEV || !mod.meta!.draft)
+  .map(([path, mod]) => ({
+    href: `/lab/${path.replace(/^\.\//, '').replace(/\.astro$/, '')}/`,
+    title: mod.meta!.title,
+    date: new Date(mod.meta!.date),
+    description: mod.meta!.description,
+    draft: mod.meta!.draft,
+  }));
+
+const experiments = (await published('experiments')).map((e) => ({
+  href: `/lab/${e.id}/`,
+  title: e.data.title,
+  date: e.data.date,
+  description: e.data.description,
+  draft: e.data.draft,
+}));
+
+const items = [...experiments, ...custom].sort((a, b) => byDateDesc({ data: a }, { data: b }));
+---
+<Base title="Lab" description="Experiments and interactive sketches.">
+  <article class="prose">
+    <h1 class="page-title">Lab</h1>
+    <PostList items={items} />
+  </article>
+</Base>

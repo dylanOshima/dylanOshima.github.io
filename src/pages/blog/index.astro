@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { byDateDesc, published } from '../../lib/content';
+
+const posts = (await published('posts')).sort(byDateDesc);
+---
+<Base title="Blog" description="Writing by DRO.">
+  <article class="prose">
+    <h1 class="page-title">Blog</h1>
+    <PostList items={posts.map((p) => ({ href: `/blog/${p.id}/`, title: p.data.title, date: p.data.date, description: p.data.description, draft: p.data.draft }))} />
+  </article>
+</Base>

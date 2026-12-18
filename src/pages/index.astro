@@ -1,6 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { byDateDesc, published } from '../lib/content';
+
+const recent = (await published('posts')).sort(byDateDesc).slice(0, 5);
 ---
 <Base siteTitleAsH1 home>
   <p class="paragraph-blurb">Welcome to my little spot on the internet.</p>
+  {recent.length > 0 && (
+    <section class="recent-posts">
+      <h2>Recent posts</h2>
+      <PostList items={recent.map((p) => ({ href: `/blog/${p.id}/`, title: p.data.title, date: p.data.date, description: p.data.description, draft: p.data.draft }))} />
+      <p><a href="/blog/">All posts &rarr;</a></p>
+    </section>
+  )}
 </Base>

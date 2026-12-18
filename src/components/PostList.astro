@@ -1,0 +1,25 @@
+---
+import { isoDate } from '../lib/content';
+
+interface Item {
+  href: string;
+  title: string;
+  date: Date;
+  description?: string;
+  draft?: boolean;
+}
+interface Props {
+  items: Item[];
+}
+const { items } = Astro.props;
+---
+<ul class="post-list">
+  {items.map((item) => (
+    <li class="post-list-item">
+      <time datetime={item.date.toISOString()}>{isoDate(item.date)}</time>
+      <a href={item.href}>{item.title}</a>
+      {item.draft && <span class="draft-tag"> (draft)</span>}
+      {item.description && <p class="post-list-description">{item.description}</p>}
+    </li>
+  ))}
+</ul>
