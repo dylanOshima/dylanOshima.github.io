@@ -6,7 +6,7 @@ import remarkWidgets from '../../src/lib/markdown/remark-widgets';
 
 async function run(md: string, strict: boolean): Promise<Root> {
   const p = unified().use(remarkParse).use(remarkWidgets, { strict });
-  return (await p.run(p.parse({ value: md, path: 'content/posts/x.md' } as any), { path: 'content/posts/x.md' } as any)) as Root;
+  return (await p.run(p.parse({ value: md, path: 'content/posts/x.md' } as any), { path: 'content/posts/x.md' } as any)) as unknown as Root;
 }
 
 describe('remarkWidgets', () => {
