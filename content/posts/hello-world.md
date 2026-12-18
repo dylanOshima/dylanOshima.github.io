@@ -6,3 +6,5 @@ tags: []
 ---
 
 I am live and functioning.
+
+See also [[harmonographs|why I love harmonographs]].
