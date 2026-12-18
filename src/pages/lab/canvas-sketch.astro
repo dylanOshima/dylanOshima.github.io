@@ -1,0 +1,30 @@
+---
+export const meta = {
+  title: 'Canvas sketch',
+  date: '2026-12-18',
+  description: 'A plain canvas sketch drawn with a few lines of script.',
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{meta.title}</title>
+  </head>
+  <body>
+    <main>
+      <h1>{meta.title}</h1>
+      <canvas id="sketch" width="480" height="480"></canvas>
+    </main>
+    <script>
+      const canvas = document.getElementById('sketch') as HTMLCanvasElement;
+      const ctx = canvas.getContext('2d')!;
+      for (let i = 0; i < 24; i++) {
+        ctx.beginPath();
+        ctx.arc(240, 240, 10 + i * 9, 0, Math.PI * 2);
+        ctx.strokeStyle = `hsl(${i * 15}, 70%, 55%)`;
+        ctx.stroke();
+      }
+    </script>
+  </body>
+</html>
