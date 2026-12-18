@@ -1,0 +1,9 @@
+{
+  "id": "dro-site",
+  "name": "dro.place site",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Create posts, experiments and pages, and publish the dro.place site.",
+  "author": "dro",
+  "isDesktopOnly": true
+}

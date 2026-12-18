@@ -11,7 +11,9 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check && tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "plugin:build": "cd obsidian-plugin && node esbuild.config.mjs",
+    "plugin:dev": "cd obsidian-plugin && node esbuild.config.mjs --watch"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
@@ -21,6 +23,9 @@
   },
   "devDependencies": {
     "@types/mdast": "^4.0.4",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "obsidian": "^1.16.0",
     "rehype-stringify": "^10.0.1",
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.2",
