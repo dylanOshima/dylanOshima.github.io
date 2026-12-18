@@ -1,0 +1,24 @@
+---
+// Minimal shell for fully custom experiments: no nav, background or footer.
+interface Props {
+  title: string;
+  description?: string;
+  draft?: boolean;
+}
+const { title, description, draft = false } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} | DRO</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png" />
+    <slot name="head" />
+  </head>
+  <body>
+    {draft && <div style="background:#b00020;color:#fff;text-align:center">DRAFT</div>}
+    <slot />
+  </body>
+</html>
