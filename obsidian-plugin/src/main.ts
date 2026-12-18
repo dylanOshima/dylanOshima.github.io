@@ -1,5 +1,6 @@
 import { App, Modal, Notice, Plugin, Setting, TFile } from 'obsidian';
 import { slugify } from './lib/slugify';
+import { registerPublishCommand } from './publishCommand';
 import { fillTemplate, formatDate, notePath, slugExists, type Kind } from './lib/templates';
 
 class TitleModal extends Modal {
@@ -31,6 +32,7 @@ class TitleModal extends Modal {
 
 export default class DroSitePlugin extends Plugin {
   async onload() {
+    registerPublishCommand(this);
     const kinds: [Kind, string][] = [
       ['post', 'New post'],
       ['experiment', 'New experiment'],
