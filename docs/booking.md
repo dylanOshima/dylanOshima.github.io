@@ -21,7 +21,11 @@ The Worker is deployed by hand with the owner's login, never from the Pages work
 
 In `worker/src/config.ts`: time zone, bookable weekdays and hours, meeting length, buffer, minimum notice, how far ahead, and the caps below. Defaults: Europe/London, Monday to Friday 17:00 to 20:00, 30 minutes, 15 minute buffer, 24 hours' notice, 21 days ahead.
 
-Secrets and private values are Worker secrets, never in this public repository: owner's email address, calendar id, Google client id, client secret and refresh token, Turnstile secret, hash key. The Turnstile site key is public and is given to the page as `PUBLIC_TURNSTILE_SITE_KEY`.
+Secrets and private values are Worker secrets, never in this public repository: owner's email address, calendar id, Google client id, client secret and refresh token, Turnstile secret, hash key. The Turnstile site key is public and is given to the page as `PUBLIC_TURNSTILE_SITE_KEY`, from a GitHub repository variable of that name. The Pages build fails without it.
+
+## Going live
+
+`bookingOpen` in `src/lib/booking/open.ts` starts as `false`: `/book/` works, but nothing links to it, and it is `noindex` and not in the sitemap. The order is: Worker deployed, site merged, one real booking tried, then `bookingOpen` set to `true`.
 
 ## Which times are offered
 
@@ -53,7 +57,7 @@ Slots are in order, and only times that can be requested now. An empty list mean
 | 403 | `bot_check` | Turnstile failed or expired: reset the widget and let them retry |
 | 409 | `slot_taken` | A valid time that is not offered, or no longer free: reload the slots, keep what they typed |
 | 429 | `too_many` | A rate limit or cap was reached |
-| 503 | `unavailable` | Calendar, storage or email is down. Nothing was kept |
+| 503 | `unavailable` | Calendar, storage or email is down. The request is not waiting for review, does not count towards a cap, and anything stored is deleted, at the latest by the daily cleanup |
 
 A Turnstile token works once, so the page resets the widget after every answer except 202. It treats any answer that is not this JSON, such as Cloudflare's own error pages, as `unavailable`. A reply can be lost after the request was stored, so the `too_many` wording allows for a request that is already waiting. The calendar check here never uses the slots cache.
 
@@ -63,13 +67,13 @@ Page for the owner, from the email. It shows the request with Approve and Declin
 
 ### `POST /api/booking/review`
 
-Form post with `token` and `action` (`approve` or `decline`). Approve checks the calendar again, creates the event with the guest invited, and marks it approved. The page shows the guest's full address and says that it is not verified. The invite has a fixed title and description from the settings: nothing the visitor typed. The event has a Google Meet link, made in the same call, so the guest has a way to join. Decline tells the guest nothing.
+Form post with `token` and `action` (`approve` or `decline`). Approve checks the calendar again, creates the event with the guest invited, and marks it approved. The page shows the guest's full address and says that it is not verified. The invite has a fixed title and description from the settings: nothing the visitor typed. The event gets a Google Meet link in the same call, so the guest has a way to join. If Google makes none, the approval stands and the page tells the owner to add one. Decline tells the guest nothing.
 
 - Before calling Google, one atomic D1 statement claims the time: it succeeds only if no other request that overlaps, buffer included, is being approved or is approved. Two requests for one time can never both become events.
 - The event id is derived from the request id, so a retry after a lost reply or a half-finished approval finds the same event instead of making a second one. "Already exists" from Google counts as success.
-- If the owner later deletes or moves an approved event in Google, the next approval that overlaps it notices, marks it `released`, and may use the time.
+- If the owner later deletes or moves an approved event in Google, the next approval that overlaps it notices, marks it `released`, and may use the time. Only an explicit cancelled status or a valid changed time counts. A missing event or an incomplete answer keeps the time held.
 - A claim left by a crash can be retried from the same link. A retry looks up the event id first; if the event exists and is not cancelled, the request is approved without checking the calendar again, because our own event would look busy.
-- Only a definite refusal from Google puts the request back to pending. After a timeout or an unclear answer the claim stays, and Decline is refused, until the event id has been looked up.
+- Only a definite refusal from Google puts the request back to pending. After a timeout or an unclear answer the claim stays, and Decline is refused, until a lookup of the event id gives a clear answer. A failed lookup is never a clear answer. If the request expires first, the page tells the owner to check the calendar, and never says that nothing was added.
 - The review pages send `Cache-Control: no-store`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY` and a strict content security policy, and load nothing from other hosts.
 
 ## Rules against spam
@@ -84,7 +88,7 @@ Form post with `token` and `action` (`approve` or `decline`). Approve checks the
 8. Everything a visitor typed is escaped in HTML and kept out of mail headers.
 9. Personal data is deleted 30 days after the meeting time, or 30 days after the request if it was declined or expired, by a daily cron.
 10. Logs hold no names, email addresses, notes or tokens. Invocation logs are off, because the review token is in the URL.
-11. The page says what is stored and for how long, and that the owner's email and calendar keep their own copy.
+11. The page says what is stored and for how long, including the scrambled IP address and up to 7 more days in the database's restore history, and that the owner's email and calendar keep their own copy.
 
 ## Free limits that matter
 
