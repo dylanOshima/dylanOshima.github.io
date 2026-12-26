@@ -1,7 +1,7 @@
 import { config, MINUTE } from './config.ts';
 import { sha256 } from './crypto.ts';
 import { type Deps, type Env, logFailure, Unavailable } from './env.ts';
-import type { Google } from './google.ts';
+import type { CalendarEvent, Google } from './google.ts';
 import { escapeHtml, message, page } from './html.ts';
 import { hasType, readText } from './http.ts';
 import { describeTime, isFree, withBuffer } from './slots.ts';
@@ -120,10 +120,13 @@ async function resolve(
   try {
     if (eventPossible) {
       const event = await google.event(env, row.id);
-      if (event) return await settle(env, mine, event.cancelled ? 'released' : 'approved');
+      if (event) return await settleWithEvent(env, mine, event);
       eventPossible = false;
     }
-    if (action === 'decline') return await settle(env, mine, 'declined');
+    if (action === 'decline') {
+      await settle(env, mine, 'declined');
+      return declinedNow();
+    }
 
     const wanted = withBuffer(row.start_at, config);
     if (!isFree(wanted, await google.busy(env, wanted))) {
@@ -131,11 +134,11 @@ async function resolve(
       return pages.taken();
     }
     eventPossible = true;
-    const result = await google.createEvent(env, row).catch((error: unknown) => {
+    const event = await google.createEvent(env, row).catch((error: unknown) => {
       if (error instanceof Unavailable && error.refused) eventPossible = false;
       throw error;
     });
-    return await settle(env, mine, result === 'created' ? 'approved' : 'released');
+    return await settleWithEvent(env, mine, event);
   } catch (error) {
     logFailure('review', error);
     if (eventPossible) return pages.unclear();
@@ -148,12 +151,21 @@ async function settle(
   env: Env,
   mine: Pick<BookingRequest, 'id' | 'status' | 'claimed_at'>,
   status: 'approved' | 'declined' | 'released',
-): Promise<Response> {
+): Promise<void> {
   if (!(await changeStatus(env.DB, mine, status))) throw new Unavailable('claim_lost');
-  if (status === 'approved') {
-    return message(200, 'Approved', 'The event is in your Bookings calendar, and Google is sending the guest an invite.');
-  }
-  return status === 'declined' ? declinedNow() : pages.released();
+}
+
+async function settleWithEvent(
+  env: Env,
+  mine: Pick<BookingRequest, 'id' | 'status' | 'claimed_at'>,
+  event: CalendarEvent,
+): Promise<Response> {
+  await settle(env, mine, event.cancelled ? 'released' : 'approved');
+  if (event.cancelled) return pages.released();
+  const link = event.hasMeetLink
+    ? 'It has a Google Meet link.'
+    : 'It has no Google Meet link yet. Look at the event in a minute, and add a link if there is still none.';
+  return message(200, 'Approved', `The event is in your Bookings calendar, and Google is sending the guest an invite. ${link}`);
 }
 
 function declinedNow(): Response {

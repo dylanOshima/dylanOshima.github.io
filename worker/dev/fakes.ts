@@ -10,6 +10,8 @@ export interface FakeEvent {
   start: { dateTime: string };
   end: { dateTime: string };
   attendees: { email: string }[];
+  hangoutLink?: string;
+  conferenceData?: { createRequest: { requestId: string; status?: { statusCode: string } } };
 }
 
 /** Stands in for Google, Turnstile and email. Used by the tests and by `npm run dev`. */
@@ -23,11 +25,13 @@ export class Fakes {
   bodies: Record<string, unknown> = {};
   /** Replaces the answer of one kind of call. Return undefined to carry on as normal. */
   override: Record<string, () => Response | Promise<Response> | undefined> = {};
+  /** How making a Meet link goes. `refused` rejects the whole insert. */
+  meet: 'success' | 'pending' | 'failure' | 'refused' = 'success';
 
   constructor(private readonly hostname: string) {}
 
   fetch = async (url: string, init?: RequestInit): Promise<Response> => {
-    const { host, pathname } = new URL(url);
+    const { host, pathname, searchParams } = new URL(url);
     const kind =
       host === 'challenges.cloudflare.com'
         ? 'turnstile'
@@ -41,7 +45,7 @@ export class Fakes {
     this.calls.push(kind);
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
     this.bodies[kind] = body;
-    return (await this.override[kind]?.()) ?? this.#answer(kind, pathname, body);
+    return (await this.override[kind]?.()) ?? this.#answer(kind, pathname, body, searchParams);
   };
 
   send = async (email: Email): Promise<void> => {
@@ -55,7 +59,7 @@ export class Fakes {
     return /token=(\w+)/.exec(this.emails.at(-1)?.text ?? '')?.[1] ?? '';
   }
 
-  #answer(kind: string, pathname: string, body: any): Response {
+  #answer(kind: string, pathname: string, body: any, query: URLSearchParams): Response {
     switch (kind) {
       case 'turnstile':
         return body.response === 'fail'
@@ -78,10 +82,19 @@ export class Fakes {
         const event = this.events.get(pathname.split('/').at(-1)!);
         return event ? Response.json(event) : Response.json({}, { status: 404 });
       }
-      default:
+      default: {
         if (this.events.has(body.id)) return Response.json({}, { status: 409 });
-        this.events.set(body.id, { ...body, status: 'confirmed' });
-        return Response.json(body);
+        const { conferenceData, ...event } = body;
+        // Like Google, ignore the conference unless the query asks for it.
+        if (conferenceData && query.get('conferenceDataVersion') === '1') {
+          if (this.meet === 'refused') return Response.json({}, { status: 400 });
+          event.conferenceData = { createRequest: { ...conferenceData.createRequest, status: { statusCode: this.meet } } };
+          if (this.meet === 'success') event.hangoutLink = 'https://meet.google.com/fake-link';
+        }
+        event.status = 'confirmed';
+        this.events.set(body.id, event);
+        return Response.json(event);
+      }
     }
   }
 }

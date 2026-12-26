@@ -89,6 +89,14 @@ describe('approve', () => {
         end: { dateTime: '2027-01-05T17:30:00Z', timeZone: 'Europe/London' },
         attendees: [{ email: `guest${people}@example.com` }],
         guestsCanInviteOthers: false,
+        hangoutLink: 'https://meet.google.com/fake-link',
+        conferenceData: {
+          createRequest: {
+            requestId: id.replaceAll('-', ''),
+            conferenceSolutionKey: { type: 'hangoutsMeet' },
+            status: { statusCode: 'success' },
+          },
+        },
       },
     ]);
     expect(id.replaceAll('-', '')).toMatch(/^[0-9a-v]{5,1024}$/);
@@ -154,6 +162,66 @@ describe('approve', () => {
     else Object.assign(event!, { start: { dateTime: '2027-01-07T09:00:00Z' }, end: { dateTime: '2027-01-07T09:30:00Z' } });
     expect((await t.decide(second, 'approve')).status).toBe(200);
     expect((await statuses()).sort()).toEqual(['approved', 'released']);
+  });
+});
+
+describe('the Meet link', () => {
+  const NO_LINK = 'no Google Meet link yet';
+
+  it('is made in the same call as the event', async () => {
+    const response = await t.decide(await booked(), 'approve');
+    const text = await response.text();
+    expect(text).toContain('has a Google Meet link');
+    expect(text).not.toContain(NO_LINK);
+    expect(t.fakes.calls.filter((call) => call === 'event_insert')).toHaveLength(1);
+  });
+
+  it.each(['pending', 'failure', 'refused'] as const)('%s: still one approved event, and the owner is told', async (meet) => {
+    t.fakes.meet = meet;
+    const token = await booked();
+    const response = await t.decide(token, 'approve');
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain(NO_LINK);
+    expect((await t.decide(token, 'approve')).status).toBe(410);
+    expect(t.fakes.events.size).toBe(1);
+    expect(await statuses()).toEqual(['approved']);
+  });
+
+  it('is unknown, and the approval stands, when the answer cannot be read', async () => {
+    const token = await booked();
+    t.fakes.override.event_insert = () => new Response('<html>');
+    const response = await t.decide(token, 'approve');
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain(NO_LINK);
+    expect(await statuses()).toEqual(['approved']);
+  });
+
+  it.each([['success', false], ['pending', true]] as const)('%s: is checked again when a retry finds the event', async (meet, missing) => {
+    t.fakes.meet = meet;
+    const token = await booked();
+    // The event is made, but the answer is lost.
+    const { fetch } = t.fakes;
+    t.fakes.override.event_insert = () => {
+      t.fakes.override = {};
+      const body = JSON.stringify(t.fakes.bodies.event_insert);
+      return fetch('https://www.googleapis.com/events?conferenceDataVersion=1', { method: 'POST', body }).then(drop);
+    };
+    expect((await t.decide(token, 'approve')).status).toBe(503);
+    t.clock.now += 2 * MINUTE;
+    expect((await (await t.decide(token, 'approve')).text()).includes(NO_LINK)).toBe(missing);
+    expect(t.fakes.events.size).toBe(1);
+  });
+
+  it('keeps the claim if the second try, without a link, gets no answer', async () => {
+    const token = await booked();
+    let first = true;
+    t.fakes.override.event_insert = () => {
+      if (!first) return drop();
+      first = false;
+      return refuse(400)();
+    };
+    expect((await t.decide(token, 'approve')).status).toBe(503);
+    expect(await statuses()).toEqual(['approving']);
   });
 });
 

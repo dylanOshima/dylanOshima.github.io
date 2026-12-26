@@ -98,7 +98,8 @@ Then clear the terminal, because it still shows the refresh token.
 1. `https://www.dro.place/api/booking/slots` lists times, and leaves out one when your calendar is busy.
 2. Book from the page with a **second email address of your own**, one that is not in Google Calendar if you can. Open the link in the email and approve.
 3. **Check that the invite arrives.** Google's documentation does not say outright that invites are sent with the narrow permission we use. If none arrives, stop, and do not widen the permission without a decision.
-4. Delete the event from the Bookings calendar.
+4. **Check that the invite has a working Meet link**: open it from the second address and join. Google's documentation does not say outright that this permission allows it either. If the approval page says there is no link, look at the event a minute later.
+5. Delete the event from the Bookings calendar.
 
 ## Later
 

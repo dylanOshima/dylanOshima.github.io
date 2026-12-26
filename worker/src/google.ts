@@ -5,9 +5,18 @@ import { type Interval, toIso } from './slots.ts';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const CALENDAR_URL = 'https://www.googleapis.com/calendar/v3';
 
-interface CalendarEvent {
+export interface CalendarEvent {
   cancelled: boolean;
   start: number;
+  /** Google makes the Meet link in the background, so a new event may not have one yet, or ever. */
+  hasMeetLink: boolean;
+}
+
+interface EventBody {
+  status?: string;
+  start?: { dateTime?: string };
+  hangoutLink?: string;
+  conferenceData?: { entryPoints?: { entryPointType?: string; uri?: string }[] };
 }
 
 export class Google {
@@ -47,8 +56,7 @@ export class Google {
       return null;
     }
     if (!response.ok) throw await failed('event_get', response);
-    const body = await readJson<{ status?: string; start?: { dateTime?: string } }>('event_get', response);
-    return { cancelled: body.status === 'cancelled', start: Date.parse(body.start?.dateTime ?? '') };
+    return toEvent(await readJson<EventBody>('event_get', response));
   }
 
   /**
@@ -58,8 +66,8 @@ export class Google {
   async createEvent(
     env: Env,
     request: { id: string; start_at: number; end_at: number; email: string },
-  ): Promise<'created' | 'cancelled'> {
-    const response = await this.#call(env, `${eventsPath(env)}?sendUpdates=all`, {
+  ): Promise<CalendarEvent> {
+    const event = {
       id: eventId(request.id),
       summary: config.eventTitle,
       description: config.eventDescription,
@@ -67,14 +75,27 @@ export class Google {
       end: { dateTime: toIso(request.end_at), timeZone: config.timeZone },
       attendees: [{ email: request.email }],
       guestsCanInviteOthers: false,
+    };
+    const path = `${eventsPath(env)}?sendUpdates=all&conferenceDataVersion=1`;
+    let response = await this.#call(env, path, {
+      ...event,
+      conferenceData: { createRequest: { requestId: event.id, conferenceSolutionKey: { type: 'hangoutsMeet' } } },
     });
+    if (response.status === 400) {
+      // Nothing was made. The calendar may not allow Meet, and a meeting without a link beats none.
+      await response.body?.cancel();
+      response = await this.#call(env, path, event);
+    }
     if (!response.ok && response.status !== 409) throw await failed('event_insert', response);
+    if (response.ok) {
+      // The event exists now, so an answer we cannot read only means we do not know about the link.
+      return toEvent(await readJson<EventBody>('event_insert', response).catch(() => ({})));
+    }
     await response.body?.cancel();
-    if (response.ok) return 'created';
     // 409: the id exists already. A deleted event keeps its id, so check which it is.
     const existing = await this.event(env, request.id);
     if (!existing) throw new Unavailable('google_event_insert_409');
-    return existing.cancelled ? 'cancelled' : 'created';
+    return existing;
   }
 
   async #call(env: Env, path: string, body?: unknown): Promise<Response> {
@@ -125,6 +146,15 @@ export class Google {
 /** Google allows 0-9 and a-v in an event id, which covers a UUID without its dashes. */
 function eventId(requestId: string): string {
   return requestId.replaceAll('-', '');
+}
+
+function toEvent(body: EventBody): CalendarEvent {
+  const video = body.conferenceData?.entryPoints?.some(({ entryPointType, uri }) => entryPointType === 'video' && uri);
+  return {
+    cancelled: body.status === 'cancelled',
+    start: Date.parse(body.start?.dateTime ?? ''),
+    hasMeetLink: Boolean(body.hangoutLink || video),
+  };
 }
 
 function eventsPath(env: Env): string {
