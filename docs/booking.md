@@ -63,10 +63,11 @@ Page for the owner, from the email. It shows the request with Approve and Declin
 
 ### `POST /api/booking/review`
 
-Form post with `token` and `action` (`approve` or `decline`). Approve checks the calendar again, creates the event with the guest invited, and marks it approved. The page shows the guest's full address and says that it is not verified. The invite has a fixed title and description from the settings: nothing the visitor typed. Decline tells the guest nothing.
+Form post with `token` and `action` (`approve` or `decline`). Approve checks the calendar again, creates the event with the guest invited, and marks it approved. The page shows the guest's full address and says that it is not verified. The invite has a fixed title and description from the settings: nothing the visitor typed. The event has a Google Meet link, made in the same call, so the guest has a way to join. Decline tells the guest nothing.
 
 - Before calling Google, one atomic D1 statement claims the time: it succeeds only if no other request that overlaps, buffer included, is being approved or is approved. Two requests for one time can never both become events.
 - The event id is derived from the request id, so a retry after a lost reply or a half-finished approval finds the same event instead of making a second one. "Already exists" from Google counts as success.
+- If the owner later deletes or moves an approved event in Google, its request becomes `released` and no longer holds the time for other requests.
 - A claim left by a crash can be retried from the same link. A retry looks up the event id first; if the event exists and is not cancelled, the request is approved without checking the calendar again, because our own event would look busy.
 - Only a definite refusal from Google puts the request back to pending. After a timeout or an unclear answer the claim stays, and Decline is refused, until the event id has been looked up.
 - The review pages send `Cache-Control: no-store`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY` and a strict content security policy, and load nothing from other hosts.
@@ -74,7 +75,7 @@ Form post with `token` and `action` (`approve` or `decline`). Approve checks the
 ## Rules against spam
 
 1. Order of checks: size and shape, rate limit, Turnstile, caps, calendar, then storage. Nothing is written to D1 before Turnstile passes, so the first rate limit uses the Workers rate limit binding and the daily cap comes after Turnstile.
-2. Turnstile is verified on the server, including hostname and action. If it cannot be reached, the request is refused.
+2. Turnstile is verified on the server, including hostname and the action `booking`. If it cannot be reached, the request is refused.
 3. No mail or invite goes to an address a visitor typed until the owner approves. Otherwise the form could be used to send mail to strangers.
 4. A pending request does not hold its slot. Otherwise junk could fill the calendar.
 5. Caps: 1 pending per email address, 3 requests a day per IP address (per /64 block for IPv6), 20 pending in total. A pending request expires after 7 days or when the meeting would start, whichever is first, and then no longer counts. Caps are enforced inside the insert, in one conditional statement, so simultaneous requests cannot pass together.
