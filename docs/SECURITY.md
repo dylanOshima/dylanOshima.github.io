@@ -52,10 +52,10 @@ Out of scope: a break-in at Google, Cloudflare or GitHub, someone in control of 
 | Bot submits the form | Turnstile verified by the Worker, with hostname and action; refused if it cannot be reached | Worker | assumed |
 | Junk reaches the calendar | Only the owner's approval creates an event; pending requests hold no slot | Worker | assumed |
 | Form used to mail strangers | No mail or invite to a typed address before approval | Worker, email binding | assumed |
-| Flood of requests | Rate limit, caps, and a Cloudflare rule in front of the route | Worker, Cloudflare | assumed |
+| Flood of requests | Rate limit; caps per email address, per IP address (per /64 for IPv6) and in total; a Cloudflare rule in front of the route | Worker, Cloudflare | assumed |
 | Mail scanner approves a request | Opening the link changes nothing; approval is a separate POST | Worker | assumed |
-| Review link guessed or reused | Random token of at least 128 bits, stored as a hash, single use, expires | Worker, D1 | assumed |
-| Double approval creates two events | Repeated or simultaneous approvals create one event | Worker, D1 | assumed |
+| Review link guessed or reused | Random token of at least 128 bits, stored as a hash, single use, expires with the request (7 days at most) | Worker, D1 | assumed |
+| Double approval, or two requests for one time, creates two events | One atomic D1 statement claims the time before Google is called; the event id is derived from the request id | Worker, D1 | assumed |
 | Script or header injection from a typed field | Escaped in HTML; kept out of mail headers | Worker | assumed |
 | Google token misused | Narrowest scopes that work; kept as a Worker secret | Google, Cloudflare | assumed |
 | Guests' data leaks or is kept too long | Hashed IP addresses, no personal data in logs, deleted by a daily job | Worker, D1 | assumed |
@@ -71,6 +71,7 @@ Out of scope: a break-in at Google, Cloudflare or GitHub, someone in control of 
 | Nothing is sent to a visitor's address before approval | decided |
 | If a check or service fails, refuse. Never guess that a time is free | decided |
 | Nothing is written to D1 before Turnstile passes | decided |
+| When junk fills the pending list, booking closes rather than flooding the owner | decided |
 | Opening a link never changes anything | decided |
 | Use the narrowest Google scopes that work | decided |
 | Secrets and private values never enter this repository | decided |
@@ -111,5 +112,6 @@ Before releasing a change to:
 General terms only. The lead has the details.
 
 - No Worker defence has been tested yet. Each needs evidence before the booking page is released.
+- Someone who passes the bot check from several addresses can close booking for a while. This is an accepted trade-off, explained in `booking.md`.
 - The free plan cannot stop a determined attempt to use up the daily allowance.
 - Repository, dependency, browser and mail-domain protections need hardening.
