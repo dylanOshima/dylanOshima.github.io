@@ -73,7 +73,7 @@ Form post with `token` and `action` (`approve` or `decline`). Approve checks the
 - The event id is derived from the request id, so a retry after a lost reply or a half-finished approval finds the same event instead of making a second one. "Already exists" from Google counts as success.
 - If the owner later deletes or moves an approved event in Google, the next approval that overlaps it notices, marks it `released`, and may use the time. Only an explicit cancelled status or a valid changed time counts. A missing event or an incomplete answer keeps the time held.
 - A claim left by a crash can be retried from the same link. A retry looks up the event id first; if the event exists and is not cancelled, the request is approved without checking the calendar again, because our own event would look busy.
-- Only a definite refusal from Google puts the request back to pending. After a timeout or an unclear answer the claim stays, and Decline is refused, until a lookup of the event id gives a clear answer. A failed lookup is never a clear answer. If the request expires first, the page tells the owner to check the calendar, and never says that nothing was added.
+- Only a definite refusal from Google puts the request back to pending. After a timeout or an unclear answer the claim stays, and Decline is refused, until a lookup of the event id gives a clear answer. A failed lookup is never a clear answer. "Not found" is one only when it comes at least 2 minutes after the attempt. If the request expires first, the page tells the owner to check the calendar, and never says that nothing was added.
 - The review pages send `Cache-Control: no-store`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY` and a strict content security policy, and load nothing from other hosts.
 
 ## Rules against spam
@@ -82,7 +82,7 @@ Form post with `token` and `action` (`approve` or `decline`). Approve checks the
 2. Turnstile is verified on the server, including hostname and the action `booking`. If it cannot be reached, the request is refused.
 3. No mail or invite goes to an address a visitor typed until the owner approves. Otherwise the form could be used to send mail to strangers.
 4. A pending request does not hold its slot. Otherwise junk could fill the calendar.
-5. Caps: 1 pending per email address, 3 requests a day per IP address (per /64 block for IPv6), 20 pending in total. A pending request expires after 7 days or when the meeting would start, whichever is first, and then no longer counts. Caps are enforced inside the insert, in one conditional statement, so simultaneous requests cannot pass together.
+5. Caps: 1 pending per email address, 3 requests a day per IP address (per /64 block for IPv6), 20 pending in total. A pending request expires after 7 days or when the meeting would start, whichever is first, and then no longer counts. Caps are enforced inside the insert, in one conditional statement, so simultaneous requests cannot pass together. A request is `sending` until the owner's email is accepted, and only then `pending`. While `sending` it counts towards the caps for 30 seconds at most.
 6. IP addresses are stored only as a keyed hash.
 7. Review tokens are random, at least 128 bits, stored only as a hash, work once, and expire with the request.
 8. Everything a visitor typed is escaped in HTML and kept out of mail headers.
