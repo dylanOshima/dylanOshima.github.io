@@ -1,0 +1,190 @@
+import { config, MINUTE } from './config.ts';
+import { sha256 } from './crypto.ts';
+import { type Deps, type Env, logFailure, Unavailable } from './env.ts';
+import type { Google } from './google.ts';
+import { escapeHtml, message, page } from './html.ts';
+import { hasType, readText } from './http.ts';
+import { describeTime, isFree, withBuffer } from './slots.ts';
+import { type BookingRequest, changeStatus, claim, findByToken, overlapping } from './store.ts';
+
+const TOKEN = /^[0-9a-f]{64}$/;
+/** Longer than every Google call in one approval, so an older claim is no longer running. */
+const CLAIM_MS = 2 * MINUTE;
+
+async function find(env: Env, token: string): Promise<BookingRequest | null> {
+  return TOKEN.test(token) ? findByToken(env.DB, await sha256(token)) : null;
+}
+
+const pages = {
+  unknown: () => message(404, 'Link not found', 'This link is not valid, or the request has been deleted.'),
+  expired: () => message(410, 'Request expired', 'Nothing was added to your calendar.'),
+  approved: () => message(410, 'Already approved', 'The event is in your Bookings calendar. To cancel, delete it there.'),
+  declined: () => message(410, 'Already declined', 'Nothing was added to your calendar, and the guest was not told.'),
+  released: () => message(410, 'Event deleted or moved', 'This request was approved, but its event has since been deleted or moved.'),
+  busy: () => message(409, 'Being approved', 'An approval of this request has started. Wait two minutes, then open the link again.'),
+  taken: () => message(409, 'Time no longer free', 'Your calendar now has something at or close to this time. The request is still waiting.'),
+  claimed: () =>
+    message(409, 'Time no longer free', 'You approved, or are approving, another request at or close to this time. This request is still waiting.'),
+  failed: () => message(503, 'Could not finish', 'Google or our storage did not answer. The link still works, so try again.'),
+  unclear: () =>
+    message(503, 'Could not confirm', 'Google did not say whether the event was made. Wait two minutes, then press Approve or Decline again. It cannot be made twice.'),
+};
+
+/** The page for a request that can no longer be decided, or null if it can. */
+function closedPage(request: BookingRequest | null, now: number): Response | null {
+  if (!request) return pages.unknown();
+  if (request.status === 'pending' || request.status === 'approving') {
+    return request.expires_at <= now ? pages.expired() : null;
+  }
+  return pages[request.status]();
+}
+
+/** For whoever holds the link from the owner's email. Changes nothing, because mail scanners open links. */
+export async function showReview(url: URL, env: Env, deps: Deps): Promise<Response> {
+  const token = url.searchParams.get('token') ?? '';
+  const request = await find(env, token);
+  const closed = closedPage(request, deps.now());
+  if (closed || !request) return closed ?? pages.unknown();
+
+  const interrupted =
+    request.status === 'approving'
+      ? '<p>An earlier approval did not finish. Either button first checks whether the event was made.</p>'
+      : '';
+  return page(
+    200,
+    'Booking request',
+    `<dl>
+<dt>Time</dt><dd>${escapeHtml(describeTime(request.start_at, request.end_at, config.timeZone))}</dd>
+<dt>Name</dt><dd>${escapeHtml(request.name)}</dd>
+<dt>Email (not verified)</dt><dd>${escapeHtml(request.email)}</dd>
+<dt>Note</dt><dd>${escapeHtml(request.note || '(none)')}</dd>
+</dl>
+<p>Anyone could have typed this address. Approving sends a calendar invite to it.</p>
+${interrupted}
+<form method="post" action="/api/booking/review">
+<input type="hidden" name="token" value="${escapeHtml(token)}">
+<button name="action" value="approve">Approve</button>
+<button name="action" value="decline">Decline</button>
+</form>`,
+  );
+}
+
+/** For whoever holds the link from the owner's email. */
+export async function decide(
+  request: Request,
+  env: Env,
+  ctx: ExecutionContext,
+  deps: Deps,
+  google: Google,
+  clearSlotsCache: () => Promise<void>,
+): Promise<Response> {
+  const text = hasType(request, 'application/x-www-form-urlencoded') ? await readText(request, 1024) : null;
+  const form = new URLSearchParams(text ?? '');
+  const action = form.get('action');
+  if (action !== 'approve' && action !== 'decline') {
+    return message(400, 'Not understood', 'Open the link in the email and use the buttons there.');
+  }
+  const row = await find(env, form.get('token') ?? '');
+  const closed = closedPage(row, deps.now());
+  if (closed || !row) return closed ?? pages.unknown();
+  if (row.status === 'approving' && deps.now() - row.claimed_at! < CLAIM_MS) return pages.busy();
+
+  if (action === 'decline' && row.status === 'pending') {
+    return (await changeStatus(env.DB, row, 'declined')) ? declinedNow() : current(env, row, deps);
+  }
+  // Finish even if the owner closes the page.
+  const work = resolve(action, row, env, deps, google);
+  ctx.waitUntil(work.then(clearSlotsCache, () => {}));
+  return work;
+}
+
+/** Approves a request, or settles one whose earlier approval was interrupted. */
+async function resolve(
+  action: 'approve' | 'decline',
+  row: BookingRequest,
+  env: Env,
+  deps: Deps,
+  google: Google,
+): Promise<Response> {
+  let now = deps.now();
+  let claimed = await claim(env.DB, row, now, config);
+  if (!claimed && (await releaseDeletedEvents(row, env, google))) {
+    now = deps.now();
+    claimed = await claim(env.DB, row, now, config);
+  }
+  if (!claimed) return current(env, row, deps);
+
+  const mine = { id: row.id, status: 'approving' as const, claimed_at: now };
+  // While true, Google may hold an event for this request, so the claim must stay.
+  let eventPossible = row.status === 'approving';
+  try {
+    if (eventPossible) {
+      const event = await google.event(env, row.id);
+      if (event) return await settle(env, mine, event.cancelled ? 'released' : 'approved');
+      eventPossible = false;
+    }
+    if (action === 'decline') return await settle(env, mine, 'declined');
+
+    const wanted = withBuffer(row.start_at, config);
+    if (!isFree(wanted, await google.busy(env, wanted))) {
+      await changeStatus(env.DB, mine, 'pending');
+      return pages.taken();
+    }
+    eventPossible = true;
+    const result = await google.createEvent(env, row).catch((error: unknown) => {
+      if (error instanceof Unavailable && error.refused) eventPossible = false;
+      throw error;
+    });
+    return await settle(env, mine, result === 'created' ? 'approved' : 'released');
+  } catch (error) {
+    logFailure('review', error);
+    if (eventPossible) return pages.unclear();
+    await changeStatus(env.DB, mine, 'pending');
+    return pages.failed();
+  }
+}
+
+async function settle(
+  env: Env,
+  mine: Pick<BookingRequest, 'id' | 'status' | 'claimed_at'>,
+  status: 'approved' | 'declined' | 'released',
+): Promise<Response> {
+  if (!(await changeStatus(env.DB, mine, status))) throw new Unavailable('claim_lost');
+  if (status === 'approved') {
+    return message(200, 'Approved', 'The event is in your Bookings calendar, and Google is sending the guest an invite.');
+  }
+  return status === 'declined' ? declinedNow() : pages.released();
+}
+
+function declinedNow(): Response {
+  return message(200, 'Declined', 'Nothing was added to your calendar, and the guest was not told.');
+}
+
+/** Why a request could not be claimed or changed. */
+async function current(env: Env, row: BookingRequest, deps: Deps): Promise<Response> {
+  const fresh = await findByToken(env.DB, row.token_hash);
+  const closed = closedPage(fresh, deps.now());
+  if (closed || !fresh) return closed ?? pages.unknown();
+  return fresh.status === 'approving' && fresh.claimed_at !== row.claimed_at ? pages.busy() : pages.claimed();
+}
+
+/**
+ * An approved request keeps its time in D1 even after the owner deletes or moves the event in Google
+ * Calendar. Frees such times, and says whether nothing else overlaps.
+ */
+async function releaseDeletedEvents(row: BookingRequest, env: Env, google: Google): Promise<boolean> {
+  const others = await overlapping(env.DB, row.id, config);
+  for (const other of others) {
+    if (other.status !== 'approved') return false;
+    try {
+      const event = await google.event(env, other.id);
+      // Not found is not proof, so only a clear answer frees the time.
+      if (!event || (!event.cancelled && event.start === other.start_at)) return false;
+    } catch (error) {
+      logFailure('review', error);
+      return false;
+    }
+    await changeStatus(env.DB, other, 'released');
+  }
+  return others.length > 0;
+}

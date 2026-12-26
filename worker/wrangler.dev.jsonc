@@ -1,0 +1,25 @@
+{
+  // Local only: Google, Turnstile and email are fakes, and every value here is made up.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dro-booking-dev",
+  "main": "dev/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "dev": { "port": 8787 },
+  "vars": {
+    "SITE_ORIGIN": "http://localhost:8787",
+    "OWNER_EMAIL": "owner@example.com",
+    "GOOGLE_CALENDAR_ID": "owner@example.com",
+    "GOOGLE_BOOKINGS_CALENDAR_ID": "bookings@group.calendar.example.com",
+    "GOOGLE_CLIENT_ID": "fake",
+    "GOOGLE_CLIENT_SECRET": "fake",
+    "GOOGLE_REFRESH_TOKEN": "fake",
+    "TURNSTILE_SECRET": "fake",
+    "HASH_KEY": "fake"
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "dro-booking-dev", "database_id": "00000000-0000-0000-0000-000000000000" }
+  ],
+  "ratelimits": [{ "name": "RATE_LIMIT", "namespace_id": "7301", "simple": { "limit": 5, "period": 60 } }],
+  "triggers": { "crons": ["17 3 * * *"] }
+}

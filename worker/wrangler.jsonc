@@ -1,0 +1,40 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dro-booking",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Only the route below may reach the Worker, so Cloudflare's rules always apply.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "www.dro.place/api/booking/*", "zone_name": "dro.place" }],
+  "vars": { "SITE_ORIGIN": "https://www.dro.place" },
+  "secrets": {
+    "required": [
+      "OWNER_EMAIL",
+      "GOOGLE_CALENDAR_ID",
+      "GOOGLE_BOOKINGS_CALENDAR_ID",
+      "GOOGLE_CLIENT_ID",
+      "GOOGLE_CLIENT_SECRET",
+      "GOOGLE_REFRESH_TOKEN",
+      "TURNSTILE_SECRET",
+      "HASH_KEY"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "dro-booking",
+      // Replace with the id printed by `wrangler d1 create dro-booking`. It is not a secret.
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["booking@dro.place"] }],
+  // Per IP address and Cloudflare location. The daily caps are in src/config.ts.
+  "ratelimits": [{ "name": "RATE_LIMIT", "namespace_id": "7301", "simple": { "limit": 5, "period": 60 } }],
+  "triggers": { "crons": ["17 3 * * *"] },
+  "observability": {
+    // Invocation logs would record review links, which contain tokens.
+    "logs": { "enabled": true, "invocation_logs": false },
+    "traces": { "enabled": false }
+  }
+}
