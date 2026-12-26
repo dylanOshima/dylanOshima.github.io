@@ -126,7 +126,8 @@ const UNSAFE_IN_NAME = /[\p{Cc}\u2028\u2029\u202A-\u202E\u2066-\u2069]/u;
 function valid(field: Detail) {
   const control = input(field);
   const value = control.value.trim();
-  if ([...value].length > control.maxLength) return false;
+  const limit = { name: 80, note: 500, email: 254 };
+  if ([...value].length > limit[field]) return false;
   if (field === 'name') return !!value && !UNSAFE_IN_NAME.test(value);
   return field === 'note' || EMAIL.test(value);
 }
@@ -194,6 +195,7 @@ form.onsubmit = async event => {
   token = '';
   busy(false);
   if (result === 'pending') {
+    el('intro').hidden = true;
     el('chosen').textContent = summary.textContent;
     form.reset();
     clearChoice();
@@ -209,9 +211,12 @@ form.onsubmit = async event => {
   }
   if (Array.isArray(result)) invalid(result);
   else if (result === 'bot_check') invalid(['turnstileToken']);
-  else alertAt(result === 'too_many'
-    ? 'I can’t take another request right now. You may already have a request waiting for review. Please try again later.'
-    : 'I couldn’t confirm whether your request went through. Check your connection and try again later.');
+  else {
+    alertAt(result === 'too_many'
+      ? 'I can’t take another request right now. You may already have a request waiting for review. Please try again later.'
+      : 'I couldn’t confirm whether your request went through. Check your connection and try again later.');
+    failure.focus();
+  }
   if (!details.hidden) bot.reset();
 };
 

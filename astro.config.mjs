@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import { bookingOpen } from './src/lib/booking/open.ts';
 import sitemap from '@astrojs/sitemap';
 import { unified } from '@astrojs/markdown-remark';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +13,7 @@ import { buildLinkIndex } from './src/lib/markdown/link-index.ts';
 
 // Production builds are strict: broken [[links]], missing ![[embeds]] and bad
 // widgets fail the build. In dev they render as warnings / inline errors.
+const isDev = process.argv.includes('dev');
 const isProd = process.argv.includes('build') || process.env.NODE_ENV === 'production';
 
 const contentDir = fileURLToPath(new URL('./content', import.meta.url));
@@ -23,11 +25,11 @@ const index = buildLinkIndex({
 
 export default defineConfig({
   site: 'https://www.dro.place',
-  vite: process.argv.includes('dev') ? {
+  vite: isDev ? {
     server: { proxy: { '/api/booking': 'http://127.0.0.1:8787' } },
   } : {},
-  trailingSlash: 'always',
-  integrations: [sitemap()],
+  trailingSlash: isDev ? 'ignore' : 'always',
+  integrations: [sitemap({ filter: url => bookingOpen || new URL(url).pathname !== '/book/' })],
   markdown: {
     processor: unified({
       remarkPlugins: [

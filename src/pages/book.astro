@@ -1,13 +1,15 @@
 ---
+import { bookingOpen } from '../lib/booking/open';
 import Base from '../layouts/Base.astro';
 ---
 <Base title="Request a meeting" background={false}>
+  <Fragment slot="head">{!bookingOpen && <meta name="robots" content="noindex" />}</Fragment>
   <h1 class="page-title">Request a meeting</h1>
   <div class="prose">
-    <p>Pick a time to chat with me. I’ll send a calendar invite if I accept. A request doesn’t reserve the time.</p>
+    <p id="intro">Pick a time to chat with me. I’ll send a calendar invite if I accept. A request doesn’t reserve the time.</p>
     <noscript>Turn on JavaScript and reload this page to see available times and send a request.</noscript>
     <p id="progress" role="status"></p>
-    <div id="notice"><p id="failure" role="alert"></p></div>
+    <div id="notice"><p id="failure" tabindex="-1" role="alert"></p></div>
     <button id="reload" hidden>Try again</button>
     <form hidden novalidate method="post">
       <fieldset id="controls">
@@ -21,17 +23,17 @@ import Base from '../layouts/Base.astro';
         <div id="details" hidden>
           <h2>Your details</h2>
           <label for="name">Name</label>
-          <input id="name" type="text" required maxlength="80" autocomplete="name" aria-describedby="name-error" />
+          <input id="name" type="text" required autocomplete="name" aria-describedby="name-error" />
           <div id="name-error"></div>
           <label class="group" for="email">Email</label>
           <input id="email" type="email" required maxlength="254" autocomplete="email" aria-describedby="hint email-error" />
           <div id="hint">I’ll send the invite here if I accept.</div>
           <div id="email-error"></div>
           <label class="group" for="note">What would you like to discuss? (optional)</label>
-          <textarea id="note" rows="4" maxlength="500" aria-describedby="limit note-error"></textarea>
+          <textarea id="note" rows="4" aria-describedby="limit note-error"></textarea>
           <div id="limit">Up to 500 characters.</div>
           <div id="note-error"></div>
-          <p class="group">The booking system stores your name, email, note and chosen time. It deletes them 30 days after the meeting, or 30 days after your request if it expires or I decline. My email keeps a copy, and my calendar keeps a copy of accepted meetings.</p>
+          <p class="group">The booking system stores your name, email, note, chosen time and a scrambled version of your IP address. It deletes them 30 days after the meeting, or 30 days after your request if it expires or I decline. Copies used to restore the database can last up to 7 more days. My email keeps a copy, and my calendar keeps a copy of accepted meetings.</p>
           <h3 id="check" tabindex="-1">Bot check</h3>
           <div id="loading" role="status"></div>
           <div id="widget" data-key={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY}></div>

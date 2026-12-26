@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { bookingOpen } from '../src/lib/booking/open';
+import { cpSync, symlinkSync, writeFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -9,15 +10,19 @@ let out: string;
 const html = (route: string) => readFileSync(join(out, route, 'index.html'), 'utf8');
 const exists = (route: string) => existsSync(join(out, route, 'index.html'));
 
-beforeAll(() => {
-  out = mkdtempSync(join(tmpdir(), 'dro-build-'));
+function build(out: string, cwd = process.cwd()) {
   execFileSync('npx', ['astro', 'build', '--outDir', out], {
-    cwd: process.cwd(),
+    cwd,
     // Vitest leaks DEV/MODE/TEST into process.env, which would make Astro
     // treat this as a dev build (drafts included). Reset to production.
     env: { ...process.env, NODE_ENV: 'production', MODE: 'production', DEV: '', PROD: '1', TEST: '', VITEST: '' },
     stdio: 'pipe',
   });
+}
+
+beforeAll(() => {
+  out = mkdtempSync(join(tmpdir(), 'dro-build-'));
+  build(out);
 }, 180_000);
 
 afterAll(() => {
@@ -50,9 +55,33 @@ describe('astro build', () => {
     expect(html('book')).not.toContain('href="/book/"');
     for (const route of ['', 'blog', 'blog/hello-world', 'blog/harmonographs', 'bio', 'work', 'lab', 'lab/harmonograph-playground']) {
       expect(html(route), `/${route}`).not.toMatch(loader);
-      expect(html(route), `/${route}`).toContain('href="/book/"');
+      expect(html(route).includes('href="/book/"'), `/${route}`).toBe(bookingOpen);
     }
   });
+
+  it('controls discovery in both launch states without disabling direct access', () => {
+    function verify(dir: string, open: boolean) {
+      const read = (file: string) => readFileSync(join(dir, file), 'utf8');
+      expect(read('index.html').includes('href="/book/"')).toBe(open);
+      expect(read('book/index.html').includes('content="noindex"')).toBe(!open);
+      expect(read('sitemap-0.xml').includes('https://www.dro.place/book/')).toBe(open);
+    }
+    verify(out, bookingOpen);
+    // Build the opposite setting in isolation, leaving the actual site untouched.
+    const root = mkdtempSync(join(tmpdir(), 'dro-launch-'));
+    try {
+      for (const file of ['src', 'content', 'astro.config.mjs', 'package.json', 'tsconfig.json']) {
+        cpSync(file, join(root, file), { recursive: true });
+      }
+      symlinkSync(join(process.cwd(), 'node_modules'), join(root, 'node_modules'), 'junction');
+      writeFileSync(join(root, 'src/lib/booking/open.ts'), `export const bookingOpen = ${!bookingOpen};`);
+      const alternate = join(root, 'dist');
+      build(alternate, root);
+      verify(alternate, !bookingOpen);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }, 180_000);
 
   it('excludes the fixture draft from dist and rss.xml', () => {
     expect(exists('blog/draft-fixture')).toBe(false);

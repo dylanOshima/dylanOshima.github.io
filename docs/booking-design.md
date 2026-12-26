@@ -4,7 +4,7 @@ Follow the [site principles](DESIGN.md) and [booking contract](booking.md). Quot
 
 ## Entry and layout
 
-Add an underlined **Request a meeting** link to `/book/` above the copyright in the [Base footer](../src/layouts/Base.astro) on every other page, including home. This keeps the large main navigation within its existing width. Use Base with its compact navigation, title “Request a meeting” and `background={false}` for clear form labels. Keep the shared footer.
+While `bookingOpen` is false, keep the page available by direct URL only, with `noindex` and no sitemap entry. When it is true, allow indexing and include the page in the sitemap. Add an underlined **Request a meeting** link to `/book/` above the copyright in the [Base footer](../src/layouts/Base.astro) on every other page using Base, including home, only when open. This keeps the large main navigation within its existing width. Use Base with its compact navigation, title “Request a meeting” and `background={false}` for clear form labels. Keep the shared footer.
 
 Use [global styles](../src/styles/global.css) for `main`, `h1.page-title` and prose. Use Karla for headings, Lato for labels, copy and controls. Keep the white page, black text and underlined links. Add only scoped styles and a page script. No new fonts or UI library.
 
@@ -27,7 +27,7 @@ The owner offers Monday to Friday, 17:00–20:00 London time, in 30-minute meeti
 
 ## Your details
 
-Use the heading “Your details”. Keep visible labels above the fields. Trim input for validation and submission.
+Use the heading “Your details”. Keep visible labels above the fields. Trim input for validation and submission. Count name and note limits in Unicode code points, matching the Worker.
 
 | Label | Control | Inline error |
 | --- | --- | --- |
@@ -37,13 +37,13 @@ Use the heading “Your details”. Keep visible labels above the fields. Trim i
 
 Under Email show “I’ll send the invite here if I accept.” Associate hints and errors with their fields. Set aria-invalid on affected controls and focus the first invalid control. Clear resolved errors when corrected.
 
-Before the bot check, show “The booking system stores your name, email, note and chosen time. It deletes them 30 days after the meeting, or 30 days after your request if it expires or I decline. My email keeps a copy, and my calendar keeps a copy of accepted meetings.”
+Before the bot check, show “The booking system stores your name, email, note, chosen time and a scrambled version of your IP address. It deletes them 30 days after the meeting, or 30 days after your request if it expires or I decline. Copies used to restore the database can last up to 7 more days. My email keeps a copy, and my calendar keeps a copy of accepted meetings.”
 
 Place Turnstile under “Bot check” after the note. Show “Loading bot check…” until ready. Allow the challenge to receive keyboard focus. Enable “Send request” only with a selected time and fresh token. Validate on submit and send the [documented JSON](booking.md) once. While waiting, lock edits and repeat submission, mark the form busy and announce “Sending request…”.
 
 ## Recovery
 
-Use a polite status region for progress and a single alert for failures. Keep errors beside the relevant step. Preserve typed values through all retries. After every unsuccessful POST, including a lost or unreadable reply, unlock editing, discard the token and reset Turnstile. Never resend automatically.
+Use a polite status region for progress and a single alert for failures. Keep errors beside the relevant step. Preserve typed values through all retries. After every unsuccessful POST, including a lost or unreadable reply, unlock editing, discard the token and reset Turnstile. Never resend automatically. Focus the alert after a failed send unless the recovery step below specifies a different target.
 
 | State | Copy and action |
 | --- | --- |
@@ -63,7 +63,7 @@ Treat invalid JSON, HTML error pages and unexpected response shapes as unavailab
 
 ## Sent
 
-Only on 202 with status pending, replace the picker and form with the following, focus the “Request sent” heading and clear personal data from page state. Keep the local summary. Offer “Back home” linking to `/`.
+Only on 202 with status pending, hide the introduction and replace the picker and form with the following, focus the “Request sent” heading and clear personal data from page state. Keep the local summary. Offer “Back home” linking to `/`.
 
 > **Request sent**
 >

@@ -24,7 +24,7 @@ Check the existing light theme at 375 and 1280 px, across the column breakpoint 
 
 ## Accessibility
 
-Use one h1, ordered headings, visible labels and keyboard focus. Keep body copy at least 1rem. Target 4.5:1 contrast for normal text and 3:1 for large text and control boundaries. Check forced colours, keyboard order, screen reader announcements and reduced motion. Keep decoration out of the accessibility tree. _(proposed)_
+Use one h1, ordered headings, visible labels and keyboard focus. Keep body copy and the footer copyright at least 1rem. Target 4.5:1 contrast for normal text and 3:1 for large text and control boundaries. Check forced colours, keyboard order, screen reader announcements and reduced motion. Keep decoration out of the accessibility tree. _(proposed)_
 
 ## Wording
 
