@@ -42,6 +42,18 @@ describe('astro build', () => {
     expect(existsSync(join(out, 'rss.xml'))).toBe(true);
   });
 
+  it('links to the meeting page and keeps its script local', () => {
+    const loader = /book\.astro[^"']*\.js/;
+    expect(html('book')).toMatch(loader);
+    // Standalone canvas experiment has no Base footer.
+    expect(html('lab/canvas-sketch')).not.toMatch(loader);
+    expect(html('book')).not.toContain('href="/book/"');
+    for (const route of ['', 'blog', 'blog/hello-world', 'blog/harmonographs', 'bio', 'work', 'lab', 'lab/harmonograph-playground']) {
+      expect(html(route), `/${route}`).not.toMatch(loader);
+      expect(html(route), `/${route}`).toContain('href="/book/"');
+    }
+  });
+
   it('excludes the fixture draft from dist and rss.xml', () => {
     expect(exists('blog/draft-fixture')).toBe(false);
     const rss = readFileSync(join(out, 'rss.xml'), 'utf8');

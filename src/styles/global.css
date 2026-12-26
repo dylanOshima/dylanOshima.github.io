@@ -275,3 +275,9 @@ main h3 {
 .post-list-description {
   margin: 0.25rem 0 0 0;
 }
+
+.site-footer a {
+  color: black;
+  font-size: 1rem;
+  text-decoration: underline;
+}

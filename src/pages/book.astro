@@ -1,0 +1,94 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Request a meeting" background={false}>
+  <h1 class="page-title">Request a meeting</h1>
+  <div class="prose">
+    <p>Pick a time to chat with me. I’ll send a calendar invite if I accept. A request doesn’t reserve the time.</p>
+    <noscript>Turn on JavaScript and reload this page to see available times and send a request.</noscript>
+    <p id="progress" role="status"></p>
+    <div id="notice"><p id="failure" role="alert"></p></div>
+    <button id="reload" hidden>Try again</button>
+    <form hidden novalidate method="post">
+      <fieldset id="controls">
+        <label for="day">Day</label>
+        <select id="day"></select>
+        <fieldset class="group">
+          <legend>Start time</legend>
+          <div id="times"></div>
+        </fieldset>
+        <p id="summary" role="status"></p>
+        <div id="details" hidden>
+          <h2>Your details</h2>
+          <label for="name">Name</label>
+          <input id="name" type="text" required maxlength="80" autocomplete="name" aria-describedby="name-error" />
+          <div id="name-error"></div>
+          <label class="group" for="email">Email</label>
+          <input id="email" type="email" required maxlength="254" autocomplete="email" aria-describedby="hint email-error" />
+          <div id="hint">I’ll send the invite here if I accept.</div>
+          <div id="email-error"></div>
+          <label class="group" for="note">What would you like to discuss? (optional)</label>
+          <textarea id="note" rows="4" maxlength="500" aria-describedby="limit note-error"></textarea>
+          <div id="limit">Up to 500 characters.</div>
+          <div id="note-error"></div>
+          <p class="group">The booking system stores your name, email, note and chosen time. It deletes them 30 days after the meeting, or 30 days after your request if it expires or I decline. My email keeps a copy, and my calendar keeps a copy of accepted meetings.</p>
+          <h3 id="check" tabindex="-1">Bot check</h3>
+          <div id="loading" role="status"></div>
+          <div id="widget" data-key={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY}></div>
+          <button type="button" id="retry" hidden>Retry bot check</button>
+          <div id="feedback"></div>
+          <button class="group" id="send" disabled>Send request</button>
+        </div>
+      </fieldset>
+    </form>
+    <div role="status" id="sending"></div>
+    <section hidden id="sent">
+      <h2 tabindex="-1" id="success">Request sent</h2>
+      <p id="chosen"></p>
+      <p>This is a request. If I accept, you’ll get a calendar invite by email. If you haven’t received an invite within seven days or by the meeting’s start, whichever comes first, please take that as a no.</p>
+      <a href="/">Back home</a>
+    </section>
+  </div>
+</Base>
+<script>
+  import '../lib/booking/page';
+</script>
+<style>
+  .prose { container-type: inline-size; overflow-wrap: anywhere; }
+  fieldset, legend { border: 0; padding: 0; margin: 0; min-width: 0; }
+  label, legend, #summary, #chosen { display: block; font-weight: bold; }
+  label, legend { margin-bottom: .5rem; }
+  h2 { font-size: 1.75rem; text-align: left; padding: 0; }
+  .group { margin-top: 1.5rem; }
+  input, textarea, select, button, #times :global(label) {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    background: white;
+    color: black;
+    border: 1px solid;
+    border-radius: 6px;
+    padding: .5rem;
+    font: inherit;
+    line-height: 1.4;
+  }
+  textarea { display: block; resize: vertical; }
+  button, select, #times :global(label) { cursor: pointer; }
+  button { padding: .6rem 1.25rem; }
+  #times { display: grid; gap: .5rem; }
+  #times :global(label) { display: flex; align-items: center; justify-content: center; gap: .5rem; }
+  #times :global(input) { margin: 0; accent-color: white; }
+  #times :global(label:has(:checked)), #send { color: white; background: black; }
+  button:disabled { opacity: .55; cursor: default; }
+  :global(main :focus-visible), #times :global(label:has(:focus-visible)) { outline: 2px solid; outline-offset: 3px; }
+  #times :global(label:has(:focus-visible)) { outline-color: black; }
+  [aria-invalid=true] { border-width: 2px; }
+  [id$="-error"], #failure { font-weight: bold; }
+  @container (min-width: 18rem) {
+    #times { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container (min-width: 28rem) {
+    #times { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    button { width: auto; }
+  }
+</style>
