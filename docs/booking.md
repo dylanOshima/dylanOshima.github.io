@@ -21,6 +21,13 @@ In `worker/src/config.ts`: time zone, bookable weekdays and hours, meeting lengt
 
 Secrets and private values are Worker secrets, never in this public repository: owner's email address, calendar id, Google client id, client secret and refresh token, Turnstile secret, hash key. The Turnstile site key is public and is given to the page as `PUBLIC_TURNSTILE_SITE_KEY`.
 
+## Which times are offered
+
+- Starts every 30 minutes from the start of the day, in the owner's time zone. The meeting must end by the end of the day.
+- The buffer applies before and after everything busy.
+- Google's free/busy answer decides what is busy: all-day events marked busy block the day, events marked free do not.
+- An error for the calendar inside a successful free/busy answer counts as unavailable.
+
 ## API
 
 All bodies are JSON. Times are UTC, ISO 8601. Errors are `{"error": "<code>"}`.
@@ -29,7 +36,7 @@ All bodies are JSON. Times are UTC, ISO 8601. Errors are `{"error": "<code>"}`.
 
 `200 {"timeZone": "Europe/London", "durationMinutes": 30, "slots": ["2027-01-05T10:00:00Z"]}`
 
-Slots are in order, and only times that can be requested now. An empty list means nothing is free. Cached for about a minute. `503 unavailable` if the calendar cannot be read: never guess that a time is free.
+Slots are in order, and only times that can be requested now. An empty list means nothing is free. Cached for about a minute, ignoring query strings. A `409` on a request also clears that cache where it can, and the page itself hides a time that was just refused. `503 unavailable` if the calendar cannot be read: never guess that a time is free.
 
 ### `POST /api/booking/requests`
 
@@ -42,9 +49,11 @@ Slots are in order, and only times that can be requested now. An empty list mean
 | 202 | `{"status": "pending"}` | Stored, and the owner was told |
 | 400 | `invalid`, with `"fields": ["email"]` | Bad input |
 | 403 | `bot_check` | Turnstile failed or expired: reset the widget and let them retry |
-| 409 | `slot_taken` | No longer free: reload the slots, keep what they typed |
+| 409 | `slot_taken` | A valid time that is not offered, or no longer free: reload the slots, keep what they typed |
 | 429 | `too_many` | A rate limit or cap was reached |
 | 503 | `unavailable` | Calendar, storage or email is down. Nothing was kept |
+
+A Turnstile token works once, so the page resets the widget after every answer except 202. It treats any answer that is not this JSON, such as Cloudflare's own error pages, as `unavailable`. A reply can be lost after the request was stored, so the `too_many` wording allows for a request that is already waiting. The calendar check here never uses the slots cache.
 
 ### `GET /api/booking/review?token=…`
 
@@ -52,7 +61,11 @@ Page for the owner, from the email. It shows the request with Approve and Declin
 
 ### `POST /api/booking/review`
 
-Form post with `token` and `action` (`approve` or `decline`). Approve checks the calendar again, creates the event with the guest invited, and marks it approved. Doing it twice, or at the same time, creates one event. Decline tells the guest nothing.
+Form post with `token` and `action` (`approve` or `decline`). Approve checks the calendar again, creates the event with the guest invited, and marks it approved. Decline tells the guest nothing.
+
+- Before calling Google, one atomic D1 statement claims the time: it succeeds only if no other request that overlaps, buffer included, is being approved or is approved. Two requests for one time can never both become events.
+- The event id is derived from the request id, so a retry after a lost reply or a half-finished approval finds the same event instead of making a second one. "Already exists" from Google counts as success.
+- A claim left by a crash can be retried from the same link. If Google fails, the request goes back to pending and the link still works.
 
 ## Rules against spam
 
@@ -60,9 +73,9 @@ Form post with `token` and `action` (`approve` or `decline`). Approve checks the
 2. Turnstile is verified on the server, including hostname and action. If it cannot be reached, the request is refused.
 3. No mail or invite goes to an address a visitor typed until the owner approves. Otherwise the form could be used to send mail to strangers.
 4. A pending request does not hold its slot. Otherwise junk could fill the calendar.
-5. Caps: 1 pending per email address, 3 requests a day per IP address, 20 pending in total.
+5. Caps: 1 pending per email address, 3 requests a day per IP address (per /64 block for IPv6), 20 pending in total. A pending request expires after 7 days or when the meeting would start, whichever is first, and then no longer counts.
 6. IP addresses are stored only as a keyed hash.
-7. Review tokens are random, at least 128 bits, stored only as a hash, work once, and expire at the meeting's start.
+7. Review tokens are random, at least 128 bits, stored only as a hash, work once, and expire with the request.
 8. Everything a visitor typed is escaped in HTML and kept out of mail headers.
 9. Personal data is deleted 30 days after the meeting time, or 30 days after the request if it was declined or expired, by a daily cron.
 10. Logs hold no names, email addresses, notes or tokens.
@@ -70,3 +83,7 @@ Form post with `token` and `action` (`approve` or `decline`). Approve checks the
 ## Free limits that matter
 
 Workers Free: 100,000 requests a day for the whole Cloudflare account, 10 ms CPU and 50 subrequests a request. Because other sites in the account share that daily limit, a Cloudflare rate limiting rule goes in front of the route.
+
+## Known trade-off
+
+Someone with several addresses who passes the bot check can fill the 20 pending places and close booking until the owner declines them or they expire. That is chosen over flooding the owner's inbox or calendar.
