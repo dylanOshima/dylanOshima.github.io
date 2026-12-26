@@ -11,7 +11,9 @@ This is the contract between the page (`src/pages/book.astro`) and the Worker (`
 - **D1**: requests and their status.
 - **Turnstile**: bot check, verified by the Worker.
 - **Cloudflare Email**: mail to the owner only. On the free plan it cannot reach guests.
-- **Google Calendar**: free/busy, and the event on approval. Uses the owner's OAuth refresh token with the narrowest scopes that work.
+- **Google Calendar**: free/busy, and the event on approval. Uses the owner's OAuth refresh token with the scopes `calendar.freebusy` and `calendar.app.created` only, and a separate Bookings calendar that the setup script creates. Free/busy asks both the owner's main calendar and the Bookings calendar. If invites turn out not to work with these scopes, tell the lead before using a wider one.
+
+The Worker is deployed by hand with the owner's login, never from the Pages workflow. `workers.dev` and preview URLs are off, so the only way in is the route. The route fails closed.
 
 `worker/` has its own `package.json`, `tsconfig.json` and tests. The site's build and type check do not include it.
 
@@ -61,28 +63,31 @@ Page for the owner, from the email. It shows the request with Approve and Declin
 
 ### `POST /api/booking/review`
 
-Form post with `token` and `action` (`approve` or `decline`). Approve checks the calendar again, creates the event with the guest invited, and marks it approved. Decline tells the guest nothing.
+Form post with `token` and `action` (`approve` or `decline`). Approve checks the calendar again, creates the event with the guest invited, and marks it approved. The page shows the guest's full address and says that it is not verified. The invite has a fixed title and description from the settings: nothing the visitor typed. Decline tells the guest nothing.
 
 - Before calling Google, one atomic D1 statement claims the time: it succeeds only if no other request that overlaps, buffer included, is being approved or is approved. Two requests for one time can never both become events.
 - The event id is derived from the request id, so a retry after a lost reply or a half-finished approval finds the same event instead of making a second one. "Already exists" from Google counts as success.
-- A claim left by a crash can be retried from the same link. If Google fails, the request goes back to pending and the link still works.
+- A claim left by a crash can be retried from the same link. A retry looks up the event id first; if the event exists and is not cancelled, the request is approved without checking the calendar again, because our own event would look busy.
+- Only a definite refusal from Google puts the request back to pending. After a timeout or an unclear answer the claim stays, and Decline is refused, until the event id has been looked up.
+- The review pages send `Cache-Control: no-store`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY` and a strict content security policy, and load nothing from other hosts.
 
 ## Rules against spam
 
-1. Order of checks: size and shape, rate limit, Turnstile, caps, calendar, then storage. Nothing is written to D1 before Turnstile passes.
+1. Order of checks: size and shape, rate limit, Turnstile, caps, calendar, then storage. Nothing is written to D1 before Turnstile passes, so the first rate limit uses the Workers rate limit binding and the daily cap comes after Turnstile.
 2. Turnstile is verified on the server, including hostname and action. If it cannot be reached, the request is refused.
 3. No mail or invite goes to an address a visitor typed until the owner approves. Otherwise the form could be used to send mail to strangers.
 4. A pending request does not hold its slot. Otherwise junk could fill the calendar.
-5. Caps: 1 pending per email address, 3 requests a day per IP address (per /64 block for IPv6), 20 pending in total. A pending request expires after 7 days or when the meeting would start, whichever is first, and then no longer counts.
+5. Caps: 1 pending per email address, 3 requests a day per IP address (per /64 block for IPv6), 20 pending in total. A pending request expires after 7 days or when the meeting would start, whichever is first, and then no longer counts. Caps are enforced inside the insert, in one conditional statement, so simultaneous requests cannot pass together.
 6. IP addresses are stored only as a keyed hash.
 7. Review tokens are random, at least 128 bits, stored only as a hash, work once, and expire with the request.
 8. Everything a visitor typed is escaped in HTML and kept out of mail headers.
 9. Personal data is deleted 30 days after the meeting time, or 30 days after the request if it was declined or expired, by a daily cron.
-10. Logs hold no names, email addresses, notes or tokens.
+10. Logs hold no names, email addresses, notes or tokens. Invocation logs are off, because the review token is in the URL.
+11. The page says what is stored and for how long, and that the owner's email and calendar keep their own copy.
 
 ## Free limits that matter
 
-Workers Free: 100,000 requests a day for the whole Cloudflare account, 10 ms CPU and 50 subrequests a request. Because other sites in the account share that daily limit, a Cloudflare rate limiting rule goes in front of the route.
+Workers Free: 100,000 requests a day for the whole Cloudflare account, 10 ms CPU and 50 subrequests a request. Because other sites in the account share that daily limit, a Cloudflare rate limiting rule goes in front of the route: about 5 requests in 10 seconds per IP address.
 
 ## Known trade-off
 
