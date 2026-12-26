@@ -1,7 +1,7 @@
 import { config, MINUTE } from './config.ts';
 import { sha256 } from './crypto.ts';
 import { type Deps, type Env, logFailure, Unavailable } from './env.ts';
-import type { CalendarEvent, Google } from './google.ts';
+import { type CalendarEvent, type Google, NotWritten } from './google.ts';
 import { escapeHtml, message, page } from './html.ts';
 import { hasType, readText } from './http.ts';
 import { describeTime, isFree, withBuffer } from './slots.ts';
@@ -18,6 +18,8 @@ async function find(env: Env, token: string): Promise<BookingRequest | null> {
 const pages = {
   unknown: () => message(404, 'Link not found', 'This link is not valid, or the request has been deleted.'),
   expired: () => message(410, 'Request expired', 'Nothing was added to your calendar.'),
+  unresolved: () =>
+    message(410, 'Check your calendar', 'This request expired before Google confirmed whether the event was made. Look in your Bookings calendar. If the event is there, the guest was probably invited; delete it to cancel.'),
   approved: () => message(410, 'Already approved', 'The event is in your Bookings calendar. To cancel, delete it there.'),
   declined: () => message(410, 'Already declined', 'Nothing was added to your calendar, and the guest was not told.'),
   released: () => message(410, 'Event deleted or moved', 'This request was approved, but its event has since been deleted or moved.'),
@@ -32,10 +34,9 @@ const pages = {
 
 /** The page for a request that can no longer be decided, or null if it can. */
 function closedPage(request: BookingRequest | null, now: number): Response | null {
-  if (!request) return pages.unknown();
-  if (request.status === 'pending' || request.status === 'approving') {
-    return request.expires_at <= now ? pages.expired() : null;
-  }
+  if (!request || request.status === 'sending') return pages.unknown();
+  if (request.status === 'pending') return request.expires_at <= now ? pages.expired() : null;
+  if (request.status === 'approving') return request.expires_at <= now ? pages.unresolved() : null;
   return pages[request.status]();
 }
 
@@ -108,7 +109,7 @@ async function resolve(
 ): Promise<Response> {
   let now = deps.now();
   let claimed = await claim(env.DB, row, now, config);
-  if (!claimed && (await releaseDeletedEvents(row, env, google))) {
+  if (!claimed && (await releaseDeletedEvents(row, env, google, now))) {
     now = deps.now();
     claimed = await claim(env.DB, row, now, config);
   }
@@ -120,7 +121,7 @@ async function resolve(
   try {
     if (eventPossible) {
       const event = await google.event(env, row.id);
-      if (event) return await settleWithEvent(env, mine, event);
+      if (event) return await settleWithEvent(env, mine, event, action);
       eventPossible = false;
     }
     if (action === 'decline') {
@@ -135,10 +136,11 @@ async function resolve(
     }
     eventPossible = true;
     const event = await google.createEvent(env, row).catch((error: unknown) => {
-      if (error instanceof Unavailable && error.refused) eventPossible = false;
-      throw error;
+      if (!(error instanceof NotWritten)) throw error;
+      eventPossible = false;
+      throw error.cause;
     });
-    return await settleWithEvent(env, mine, event);
+    return await settleWithEvent(env, mine, event, action);
   } catch (error) {
     logFailure('review', error);
     if (eventPossible) return pages.unclear();
@@ -159,9 +161,13 @@ async function settleWithEvent(
   env: Env,
   mine: Pick<BookingRequest, 'id' | 'status' | 'claimed_at'>,
   event: CalendarEvent,
+  action: 'approve' | 'decline',
 ): Promise<Response> {
   await settle(env, mine, event.cancelled ? 'released' : 'approved');
   if (event.cancelled) return pages.released();
+  if (action === 'decline') {
+    return message(200, 'Not declined', 'The earlier approval had already made the event and invited the guest, so this request is approved. To cancel, delete the event in your Bookings calendar.');
+  }
   const link = event.hasMeetLink
     ? 'It has a Google Meet link.'
     : 'It has no Google Meet link yet. Look at the event in a minute, and add a link if there is still none.';
@@ -184,13 +190,14 @@ async function current(env: Env, row: BookingRequest, deps: Deps): Promise<Respo
  * An approved request keeps its time in D1 even after the owner deletes or moves the event in Google
  * Calendar. Frees such times, and says whether nothing else overlaps.
  */
-async function releaseDeletedEvents(row: BookingRequest, env: Env, google: Google): Promise<boolean> {
+async function releaseDeletedEvents(row: BookingRequest, env: Env, google: Google, now: number): Promise<boolean> {
   const others = await overlapping(env.DB, row.id, config);
   for (const other of others) {
-    if (other.status !== 'approved') return false;
+    // An approval that can still be retried from its own link is left to that link.
+    if (other.status === 'approving' && other.expires_at > now) return false;
     try {
       const event = await google.event(env, other.id);
-      // Not found is not proof, so only a clear answer frees the time.
+      // Not found is not proof, and an incomplete answer throws, so only a clear one frees the time.
       if (!event || (!event.cancelled && event.start === other.start_at)) return false;
     } catch (error) {
       logFailure('review', error);

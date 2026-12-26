@@ -148,6 +148,9 @@ describe('Turnstile', () => {
   it.each([
     ['cannot be reached', drop],
     ['answers with an error page', () => new Response('<html>', { status: 502 })],
+    ['answers "success" with an error status', () =>
+      Response.json({ success: true, hostname: 'www.dro.place', action: 'booking' }, { status: 503 })],
+    ['answers null', () => Response.json(null)],
     ['has a wrong secret', () => Response.json({ success: false, 'error-codes': ['invalid-input-secret'] })],
   ])('refuses the request when it %s', async (_name, turnstile) => {
     t.fakes.override.turnstile = turnstile;
@@ -245,6 +248,57 @@ describe('failures keep nothing', () => {
     expect((await t.book()).status).toBe(202);
   });
 
+  it.each([['mail', drop], ['the final update', undefined]])(
+    'a request left behind when %s and the clean-up fail is not waiting, counted or kept',
+    async (_name, email) => {
+      const db = t.env.DB;
+      let sends = 0;
+      t.env.DB = {
+        prepare(sql: string) {
+          if (sends && /^(DELETE|UPDATE)/.test(sql)) throw new Error('D1_ERROR: down');
+          return db.prepare(sql);
+        },
+      } as D1Database;
+      t.fakes.override.email = () => {
+        sends += 1;
+        return email?.();
+      };
+      expect(await answer(await t.book())).toEqual([503, { error: 'unavailable' }]);
+      t.env.DB = db;
+      t.fakes.override = {};
+      expect((await t.rows()).map(({ status }) => status)).toEqual(['sending']);
+      if (t.fakes.token) expect((await t.open(t.fakes.token)).status).toBe(404);
+
+      // No cap counts it once a send at the same moment is ruled out.
+      t.clock.now += 30_000;
+      for (const n of [1, 2]) expect((await t.book({ email: `b${n}@example.com` })).status).toBe(202);
+      expect((await t.book()).status).toBe(202);
+      await t.cron();
+      expect((await t.rows()).map(({ status }) => status)).toEqual(['pending', 'pending', 'pending']);
+    },
+  );
+
+  it('mail that never answers', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      t.fakes.override.email = () => {
+        void vi.advanceTimersByTimeAsync(15_000);
+        return new Promise<never>(() => {});
+      };
+      expect((await t.book()).status).toBe(503);
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(await t.rows()).toEqual([]);
+  });
+
+  it('rate limit down', async () => {
+    t.env.RATE_LIMIT.limit = drop;
+    expect((await t.book()).status).toBe(503);
+    expect(t.fakes.calls).toEqual([]);
+    expect(await t.rows()).toEqual([]);
+  });
+
   it('storage down', async () => {
     t.env.DB = brokenDb;
     expect(await answer(await t.book())).toEqual([503, { error: 'unavailable' }]);
@@ -278,7 +332,7 @@ describe('what a visitor typed', () => {
   it('never reaches the logs, even when things fail', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     t.fakes.override.email = () => {
-      throw new Error('could not send ada@example.com Ada Example Hello');
+      throw Object.assign(new Error('could not send ada@example.com Ada Example Hello'), { code: 'ada@example.com' });
     };
     await t.book();
     t.fakes.override = { event_insert: drop };
@@ -286,7 +340,7 @@ describe('what a visitor typed', () => {
     await t.decide(t.fakes.token, 'approve');
     const logged = JSON.stringify(log.mock.calls);
     log.mockRestore();
-    expect(logged).toContain('email_failed');
+    expect(logged).toContain('email_other');
     expect(logged).toContain('google_unreachable');
     for (const secret of ['ada', 'Ada', 'Hello', t.fakes.token]) expect(logged).not.toContain(secret);
   });

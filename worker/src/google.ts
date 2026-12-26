@@ -5,16 +5,27 @@ import { type Interval, toIso } from './slots.ts';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const CALENDAR_URL = 'https://www.googleapis.com/calendar/v3';
 
+type Call = 'token' | 'freebusy' | 'event_get' | 'event_insert';
+
+/** Google certainly did not write the event, because it refused that write or was never asked. */
+export class NotWritten extends Error {
+  constructor(override readonly cause: unknown) {
+    super('not written');
+  }
+}
+
 export interface CalendarEvent {
   cancelled: boolean;
-  start: number;
+  /** Null only if cancelled. */
+  start: number | null;
   /** Google makes the Meet link in the background, so a new event may not have one yet, or ever. */
   hasMeetLink: boolean;
 }
 
 interface EventBody {
+  id?: string;
   status?: string;
-  start?: { dateTime?: string };
+  start?: { dateTime?: string; date?: string };
   hangoutLink?: string;
   conferenceData?: { entryPoints?: { entryPointType?: string; uri?: string }[] };
 }
@@ -33,22 +44,25 @@ export class Google {
     });
     if (!response.ok) throw await failed('freebusy', response);
     const body = await readJson<{
-      calendars?: Record<string, { errors?: unknown[]; busy?: { start: string; end: string }[] }>;
+      calendars?: Record<string, { errors?: unknown; busy?: { start?: string; end?: string }[] }>;
     }>('freebusy', response);
     return ids.flatMap((id) => {
       // Google reports a calendar it cannot read inside a successful answer.
       const calendar = body.calendars?.[id];
-      if (!calendar || calendar.errors?.length || !Array.isArray(calendar.busy)) {
+      const noErrors = calendar?.errors === undefined || (Array.isArray(calendar.errors) && !calendar.errors.length);
+      if (!noErrors || !Array.isArray(calendar?.busy)) {
         throw new Unavailable('google_freebusy_calendar_error');
       }
-      return calendar.busy.map(({ start, end }) => {
-        const interval = { start: Date.parse(start), end: Date.parse(end) };
-        if (Number.isNaN(interval.start) || Number.isNaN(interval.end)) throw new Unavailable('google_freebusy_bad_time');
-        return interval;
+      return calendar.busy.map((entry) => {
+        const start = parseTime(entry?.start);
+        const end = parseTime(entry?.end);
+        if (start === null || end === null || end <= start) throw new Unavailable('google_freebusy_bad_answer');
+        return { start, end };
       });
     });
   }
 
+  /** Null if Google does not know the id. Throws unless the answer is complete, so a guess is never acted on. */
   async event(env: Env, requestId: string): Promise<CalendarEvent | null> {
     const response = await this.#call(env, `${eventsPath(env)}/${eventId(requestId)}`);
     if (response.status === 404 || response.status === 410) {
@@ -56,12 +70,17 @@ export class Google {
       return null;
     }
     if (!response.ok) throw await failed('event_get', response);
-    return toEvent(await readJson<EventBody>('event_get', response));
+    const body = await readJson<EventBody>('event_get', response);
+    const start = parseTime(body.start?.dateTime ?? body.start?.date);
+    const cancelled = body.status === 'cancelled';
+    const active = (body.status === 'confirmed' || body.status === 'tentative') && start !== null;
+    if (body.id !== eventId(requestId) || !(cancelled || active)) throw new Unavailable('google_event_get_bad_answer');
+    return { cancelled, start, hasMeetLink: hasMeetLink(body) };
   }
 
   /**
-   * Safe to repeat: the id comes from the request, so Google refuses a second copy. If this throws an
-   * Unavailable that is not `refused`, the event may or may not exist.
+   * Safe to repeat: the id comes from the request, so Google refuses a second copy. Throws NotWritten if
+   * there is certainly no event from this call. After any other error the event may or may not exist.
    */
   async createEvent(
     env: Env,
@@ -77,32 +96,44 @@ export class Google {
       guestsCanInviteOthers: false,
     };
     const path = `${eventsPath(env)}?sendUpdates=all&conferenceDataVersion=1`;
-    let response = await this.#call(env, path, {
+    let response = await this.#write(env, path, {
       ...event,
       conferenceData: { createRequest: { requestId: event.id, conferenceSolutionKey: { type: 'hangoutsMeet' } } },
     });
     if (response.status === 400) {
       // Nothing was made. The calendar may not allow Meet, and a meeting without a link beats none.
       await response.body?.cancel();
-      response = await this.#call(env, path, event);
+      response = await this.#write(env, path, event);
     }
-    if (!response.ok && response.status !== 409) throw await failed('event_insert', response);
     if (response.ok) {
       // The event exists now, so an answer we cannot read only means we do not know about the link.
-      return toEvent(await readJson<EventBody>('event_insert', response).catch(() => ({})));
+      const made = await readJson<EventBody>('event_insert', response).catch(() => ({}));
+      return { cancelled: false, start: request.start_at, hasMeetLink: hasMeetLink(made) };
     }
-    await response.body?.cancel();
-    // 409: the id exists already. A deleted event keeps its id, so check which it is.
+    const failure = await failed('event_insert', response);
+    if (response.status !== 409) {
+      const refused = response.status >= 400 && response.status < 500 && response.status !== 408;
+      throw refused ? new NotWritten(failure) : failure;
+    }
+    // The id exists already. A deleted event keeps its id, so check which it is. If this lookup fails, for
+    // any reason, the event may well exist.
     const existing = await this.event(env, request.id);
-    if (!existing) throw new Unavailable('google_event_insert_409');
+    if (!existing) throw failure;
     return existing;
+  }
+
+  async #write(env: Env, path: string, body: unknown): Promise<Response> {
+    try {
+      await this.#accessToken(env);
+    } catch (error) {
+      throw new NotWritten(error);
+    }
+    return this.#call(env, path, body);
   }
 
   async #call(env: Env, path: string, body?: unknown): Promise<Response> {
     for (let attempt = 1; ; attempt++) {
-      const token = await this.#accessToken(env).catch((error: unknown) => {
-        throw new Unavailable(error instanceof Unavailable ? error.code : 'google_token', true); // nothing was sent
-      });
+      const token = await this.#accessToken(env);
       const response = await this.#fetch(CALENDAR_URL + path, {
         method: body ? 'POST' : 'GET',
         headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
@@ -129,7 +160,7 @@ export class Google {
     // 400 here usually means the refresh token expired or was revoked.
     if (!response.ok) throw await failed('token', response);
     const body = await readJson<{ access_token?: string; expires_in?: number }>('token', response);
-    if (!body.access_token) throw new Unavailable('google_token_missing');
+    if (!body.access_token) throw new Unavailable('google_token_bad_answer');
     this.#token = { value: body.access_token, expiresAt: now + ((body.expires_in ?? 0) - 60) * 1000 };
     return body.access_token;
   }
@@ -148,29 +179,31 @@ function eventId(requestId: string): string {
   return requestId.replaceAll('-', '');
 }
 
-function toEvent(body: EventBody): CalendarEvent {
-  const video = body.conferenceData?.entryPoints?.some(({ entryPointType, uri }) => entryPointType === 'video' && uri);
-  return {
-    cancelled: body.status === 'cancelled',
-    start: Date.parse(body.start?.dateTime ?? ''),
-    hasMeetLink: Boolean(body.hangoutLink || video),
-  };
+function hasMeetLink(body: EventBody): boolean {
+  const entries = body.conferenceData?.entryPoints;
+  const video = Array.isArray(entries) && entries.some((entry) => entry?.entryPointType === 'video' && entry.uri);
+  return Boolean(body.hangoutLink || video);
+}
+
+/** A time with an offset, or a whole day. Date.parse alone accepts much more than Google sends. */
+function parseTime(text: unknown): number | null {
+  if (typeof text !== 'string') return null;
+  if (!/^\d{4}-\d\d-\d\d(T\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d))?$/.test(text)) return null;
+  const time = Date.parse(text);
+  return Number.isNaN(time) ? null : time;
 }
 
 function eventsPath(env: Env): string {
   return `/calendars/${encodeURIComponent(env.GOOGLE_BOOKINGS_CALENDAR_ID)}/events`;
 }
 
-async function failed(what: string, response: Response): Promise<Unavailable> {
+async function failed(what: Call, response: Response): Promise<Unavailable> {
   await response.body?.cancel();
-  const refused = response.status >= 400 && response.status < 500 && ![408, 409].includes(response.status);
-  return new Unavailable(`google_${what}_${response.status}`, refused);
+  return new Unavailable(`google_${what}_${response.status}`);
 }
 
-async function readJson<T>(what: string, response: Response): Promise<T> {
-  try {
-    return (await response.json()) as T;
-  } catch {
-    throw new Unavailable(`google_${what}_bad_json`);
-  }
+async function readJson<T extends object>(what: Call, response: Response): Promise<T> {
+  const body: unknown = await response.json().catch(() => null);
+  if (typeof body !== 'object' || body === null) throw new Unavailable(`google_${what}_bad_answer`);
+  return body as T;
 }

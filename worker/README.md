@@ -61,7 +61,13 @@ Google also ends a refresh token that is unused for six months, or if you remove
 
 ### 3. Turnstile
 
-In the Cloudflare dashboard, add a Turnstile widget for the hostname `www.dro.place` only. Its secret goes in step 5. Its site key is public, and goes to the site build as `PUBLIC_TURNSTILE_SITE_KEY`. The page must use the action `booking`.
+In the Cloudflare dashboard, add a Turnstile widget for the hostname `www.dro.place` only. Its secret goes in step 5.
+
+Its site key is public. Save it as a GitHub repository variable (not a secret), which the Pages build passes to the page. The build fails without it:
+
+```sh
+gh variable set PUBLIC_TURNSTILE_SITE_KEY --body "<site key>"
+```
 
 ### 4. Email
 
@@ -93,13 +99,21 @@ Then clear the terminal, because it still shows the refresh token.
 2. Deploy: `npx wrangler deploy`
 3. **Fail closed.** In the Worker's route settings, set the failure mode to **Fail closed**. Otherwise, once the daily limit is used up, requests skip the Worker and go to GitHub Pages. Check this again after any change to the route.
 
-### 7. Try it
+### 7. Put the page live, without links to it
+
+Merge the site while `bookingOpen` in `src/lib/booking/open.ts` is `false`. `/book/` then works, but nothing links to it and search engines are told to leave it out. Do this only after step 6, because the page needs the Worker.
+
+### 8. Try it
 
 1. `https://www.dro.place/api/booking/slots` lists times, and leaves out one when your calendar is busy.
-2. Book from the page with a **second email address of your own**, one that is not in Google Calendar if you can. Open the link in the email and approve.
+2. Book at `https://www.dro.place/book/` with a **second email address of your own**, one that is not in Google Calendar if you can. Open the link in the email and approve.
 3. **Check that the invite arrives.** Google's documentation does not say outright that invites are sent with the narrow permission we use. If none arrives, stop, and do not widen the permission without a decision.
 4. **Check that the invite has a working Meet link**: open it from the second address and join. Google's documentation does not say outright that this permission allows it either. If the approval page says there is no link, look at the event a minute later.
 5. Delete the event from the Bookings calendar.
+
+### 9. Open booking
+
+When all of step 8 works, set `bookingOpen` to `true` and push to `main`. The site then links to `/book/`.
 
 ## Later
 
@@ -110,9 +124,11 @@ Then clear the terminal, because it still shows the refresh token.
 
 | Code | Meaning |
 |---|---|
-| `google_token_400` | The refresh token expired or was revoked. Do step 2.4 again with `--calendar`, then replace the secret |
+| `google_token_400` | The refresh token expired or was revoked. Do step 2, part 4 again with `--calendar`, then replace the secret |
 | `google_freebusy_calendar_error` | A calendar id is wrong, or belongs to another account |
+| `google_freebusy_bad_answer`, `google_event_get_bad_answer` | Google's answer was incomplete, so the Worker refused to guess. Try again |
 | `turnstile_invalid-input-secret` | Wrong `TURNSTILE_SECRET` |
+| `email_other`, `other` | An error the Worker does not know. Its text is left out, because it could hold personal data |
 | `email_E_RECIPIENT_NOT_ALLOWED`, `email_E_RECIPIENT_PLAN_RESTRICTED` | `OWNER_EMAIL` is not a verified address |
 
 - **Personal data** is deleted from D1 after 30 days. Cloudflare can restore a free D1 database to any point in the last 7 days, so a copy exists for up to a week more. Your email and calendar keep theirs.

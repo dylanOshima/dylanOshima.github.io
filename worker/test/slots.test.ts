@@ -99,10 +99,20 @@ describe('GET slots', () => {
       freebusy: () => Response.json({ calendars: { [MAIN]: { busy: [] }, [BOOKINGS]: { errors: [{ reason: 'notFound' }], busy: [] } } }),
     }],
     ['one calendar is missing', { freebusy: () => Response.json({ calendars: { [MAIN]: { busy: [] } } }) }],
-    ['a busy time cannot be read', {
-      freebusy: () => Response.json({ calendars: { [MAIN]: { busy: [{ start: 'x', end: 'y' }] }, [BOOKINGS]: { busy: [] } } }),
-    }],
-  ])('is unavailable, and not cached, when %s', async (_name, override) => {
+    ['the answer is null', { freebusy: () => Response.json(null) }],
+    ...[
+      { start: 'x', end: 'y' },
+      { start: '5', end: '6' },
+      { start: '2027-01-05T18:00:00', end: '2027-01-05T19:00:00' },
+      { start: '2027-01-05T18:00:00Z' },
+      { start: '2027-01-05T18:00:00Z', end: '2027-01-05T16:00:00Z' },
+      { start: '2027-01-05T18:00:00Z', end: '2027-01-05T18:00:00Z' },
+      null,
+    ].map((busy): [string, Setup['fakes']['override']] => [
+      `a busy time is ${JSON.stringify(busy)}`,
+      { freebusy: () => Response.json({ calendars: { [MAIN]: { busy: [busy] }, [BOOKINGS]: { busy: [] } } }) },
+    ]),
+  ] as [string, Setup['fakes']['override']][])('is unavailable, and not cached, when %s', async (_name, override) => {
     t.fakes.override = override;
     const response = await t.slots();
     expect(response.status).toBe(503);
@@ -134,6 +144,10 @@ describe('GET slots', () => {
   it('answers 404 for anything else', async () => {
     expect((await t.call('nothing')).status).toBe(404);
     expect((await t.call('slots', { method: 'POST' })).status).toBe(404);
-    expect((await t.call('requests')).status).toBe(404);
+    for (const [path, method] of [['requests', 'GET'], ['requests', 'OPTIONS'], ['review', 'OPTIONS'], ['review', 'PUT']] as const) {
+      const response = await t.call(path, { method });
+      expect(response.status).toBe(404);
+      expect(response.headers.has('access-control-allow-origin')).toBe(false);
+    }
   });
 });

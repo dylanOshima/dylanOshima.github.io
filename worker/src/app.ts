@@ -62,7 +62,8 @@ export function createWorker(deps: Deps) {
         return await route(request, env, ctx);
       } catch (error) {
         const { pathname } = new URL(request.url);
-        logFailure(pathname.slice(BASE.length + 1), error);
+        const where = (['slots', 'requests', 'review'] as const).find((name) => pathname === `${BASE}/${name}`);
+        logFailure(where ?? 'other', error);
         return pathname === `${BASE}/review`
           ? message(503, 'Not available', 'Something we need did not answer. The link still works, so try again.')
           : json(503, { error: 'unavailable' });

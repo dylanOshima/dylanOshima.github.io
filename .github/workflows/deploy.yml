@@ -34,7 +34,18 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Check the Turnstile site key is set
+        env:
+          SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
+        run: |
+          if [ -z "$SITE_KEY" ]; then
+            echo "::error::The repository variable PUBLIC_TURNSTILE_SITE_KEY is empty, so nobody could book. See worker/README.md, step 3."
+            exit 1
+          fi
+
       - name: Build
+        env:
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
         run: npm run build
 
       - name: Upload Pages artifact
@@ -69,7 +80,7 @@ jobs:
         run: npm test
 
   deploy:
-    needs: build
+    needs: [build, worker]
     runs-on: ubuntu-latest
     permissions:
       pages: write

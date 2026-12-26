@@ -1,14 +1,15 @@
 import { config, DAY, MINUTE } from './config.ts';
 import { ipGroup, keyedHash, randomToken, sha256 } from './crypto.ts';
-import { type Deps, type Env, logFailure, Unavailable } from './env.ts';
+import { type Deps, emailFailure, type Env, logFailure, Unavailable } from './env.ts';
 import type { Google } from './google.ts';
 import { escapeHtml } from './html.ts';
 import { hasType, json, readText } from './http.ts';
 import { candidateSlots, describeTime, isFree, toIso, withBuffer } from './slots.ts';
-import { deleteRequest, insertRequest, type NewRequest, underCaps } from './store.ts';
+import { deleteRequest, insertRequest, markSent, type NewRequest, underCaps } from './store.ts';
 import { passesBotCheck } from './turnstile.ts';
 
 const MAX_BODY_BYTES = 16_384;
+const EMAIL_TIMEOUT_MS = 15_000;
 // One plain address: no display name, list, quotes or control characters.
 const EMAIL = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$/;
 const TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.000)?Z$/;
@@ -94,6 +95,7 @@ export async function createRequest(
   }
 
   const token = randomToken();
+  const storedAt = deps.now(); // the checks above can take seconds
   const row: NewRequest = {
     id: crypto.randomUUID(),
     start_at: input.start,
@@ -103,28 +105,41 @@ export async function createRequest(
     note: input.note,
     ip_hash,
     token_hash: await sha256(token),
-    created_at: now,
-    expires_at: Math.min(now + config.pendingDays * DAY, input.start),
+    created_at: storedAt,
+    expires_at: Math.min(storedAt + config.pendingDays * DAY, input.start),
   };
   // Finish even if the visitor leaves, so a stored request always has an email.
-  const stored = storeAndTell(env, row, token, now);
+  const stored = storeAndTell(env, row, token);
   ctx.waitUntil(stored.catch(() => {}));
   return (await stored) ? json(202, { status: 'pending' }) : json(429, { error: 'too_many' });
 }
 
-async function storeAndTell(env: Env, row: NewRequest, token: string, now: number): Promise<boolean> {
-  if (!(await insertRequest(env.DB, row, now, config))) return false;
+/** The request can be reviewed only after both steps. If one fails, it is deleted now or by the daily clean-up. */
+async function storeAndTell(env: Env, row: NewRequest, token: string): Promise<boolean> {
+  if (!(await insertRequest(env.DB, row, row.created_at, config))) return false;
   try {
-    await env.EMAIL.send(ownerEmail(env, row, token));
-  } catch (error) {
-    await deleteRequest(env.DB, row.id).catch(async (first: unknown) => {
-      logFailure('delete_after_email', first);
-      await deleteRequest(env.DB, row.id);
+    await sendWithin(EMAIL_TIMEOUT_MS, env.EMAIL.send(ownerEmail(env, row, token))).catch((error: unknown) => {
+      throw emailFailure(error);
     });
-    const code = (error as { code?: unknown } | null)?.code;
-    throw new Unavailable(`email_${typeof code === 'string' ? code : 'failed'}`);
+    const sent = await markSent(env.DB, row.id).catch(() => markSent(env.DB, row.id));
+    if (!sent) throw new Unavailable('claim_lost');
+  } catch (error) {
+    await deleteRequest(env.DB, row.id).catch((failure: unknown) => logFailure('delete_unsent', failure));
+    throw error;
   }
   return true;
+}
+
+async function sendWithin(ms: number, sending: Promise<unknown>): Promise<void> {
+  let timer: number | null = null;
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => reject(new Unavailable('email_timeout')), ms);
+  });
+  try {
+    await Promise.race([sending, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** The subject is the same for every visitor, so nothing typed can reach a header. */

@@ -287,7 +287,7 @@ describe('when Google fails during an approval', () => {
   it('refuses to decline once the event is found', async () => {
     const token = await lostAnswer(true);
     t.clock.now += 2 * MINUTE;
-    expect(await (await t.decide(token, 'decline')).text()).toContain('Approved');
+    expect(await (await t.decide(token, 'decline')).text()).toContain('Not declined');
     expect(await statuses()).toEqual(['approved']);
   });
 
@@ -321,7 +321,8 @@ describe('when Google fails during an approval', () => {
       const [row] = await t.rows();
       // Not seen as busy, so the insert is what finds it.
       t.fakes.override.freebusy = () => {
-        t.fakes.events.set(row!.id.replaceAll('-', ''), { status, start: { dateTime: SLOT }, end: { dateTime: SLOT } } as never);
+        const id = row!.id.replaceAll('-', '');
+        t.fakes.events.set(id, { id, status, start: { dateTime: SLOT }, end: { dateTime: SLOT } } as never);
         t.fakes.override = {};
         return Response.json({ calendars: { [MAIN]: { busy: [] }, [BOOKINGS]: { busy: [] } } });
       };
@@ -329,6 +330,153 @@ describe('when Google fails during an approval', () => {
       expect(await statuses()).toEqual([result]);
     },
   );
+});
+
+describe('answers from Google that settle nothing', () => {
+  const unclear: [string, () => Response][] = [
+    ['refused', refuse(403)],
+    ['not found', refuse(404)],
+    ['a server error', refuse(500)],
+    ['no answer', drop],
+    ['empty', () => Response.json({})],
+    ['null', () => Response.json(null)],
+  ];
+
+  it.each(unclear)('an insert conflict, then a lookup that is %s, keeps the claim', async (_name, event_get) => {
+    const token = await booked();
+    t.fakes.override = { event_insert: refuse(409), event_get };
+    expect((await t.decide(token, 'approve')).status).toBe(503);
+    expect((await t.decide(token, 'decline')).status).toBe(409);
+    expect(await statuses()).toEqual(['approving']);
+  });
+
+  it('an insert conflict, then a refused token refresh, keeps the claim', async () => {
+    const token = await booked();
+    t.fakes.override = {
+      event_insert: () => {
+        t.fakes.override.token = refuse(400);
+        return refuse(409)();
+      },
+      event_get: refuse(401),
+    };
+    expect((await t.decide(token, 'approve')).status).toBe(503);
+    expect(t.fakes.calls.at(-1)).toBe('token');
+    expect(await statuses()).toEqual(['approving']);
+  });
+
+  it('keeps the claim when a retry sees no event, then a conflict, then a refused lookup', async () => {
+    const token = await booked();
+    t.fakes.override.event_insert = drop;
+    await t.decide(token, 'approve');
+    t.clock.now += 2 * MINUTE;
+    let lookups = 0;
+    t.fakes.override = { event_insert: refuse(409), event_get: () => refuse(++lookups === 1 ? 404 : 403)() };
+    expect((await t.decide(token, 'approve')).status).toBe(503);
+    expect(lookups).toBe(2);
+    expect((await t.decide(token, 'decline')).status).toBe(409);
+    expect(await statuses()).toEqual(['approving']);
+  });
+
+  const incomplete = [
+    { status: 'confirmed' },
+    { status: 'confirmed', start: {} },
+    { status: 'confirmed', start: { dateTime: 'soon' } },
+    { start: { dateTime: '2027-01-07T09:00:00Z' } },
+    { status: 'unheard of', start: { dateTime: '2027-01-07T09:00:00Z' } },
+    { id: 'another', status: 'cancelled' },
+  ];
+
+  it.each(incomplete)('%j never frees the time of an approved event', async (answer) => {
+    const first = await booked();
+    const second = await booked();
+    await t.decide(first, 'approve');
+    const [id] = t.fakes.events.keys();
+    t.fakes.override.event_get = () => Response.json({ id, ...answer });
+    expect((await t.decide(second, 'approve')).status).toBe(409);
+    expect((await statuses()).sort()).toEqual(['approved', 'pending']);
+  });
+
+  it.each(incomplete)('%j does not settle an interrupted approval', async (answer) => {
+    const token = await booked();
+    const [row] = await t.rows();
+    t.fakes.override.event_insert = drop;
+    await t.decide(token, 'approve');
+    t.clock.now += 2 * MINUTE;
+    t.fakes.override = { event_get: () => Response.json({ id: row!.id.replaceAll('-', ''), ...answer }) };
+    for (const action of ['approve', 'decline']) {
+      expect((await t.decide(token, action)).status).toBe(503);
+      expect(await statuses()).toEqual(['approving']);
+      t.clock.now += 2 * MINUTE;
+    }
+  });
+
+  it('a missing event keeps its time held', async () => {
+    const first = await booked();
+    const second = await booked();
+    await t.decide(first, 'approve');
+    t.fakes.events.clear();
+    expect((await t.decide(second, 'approve')).status).toBe(409);
+    expect((await statuses()).sort()).toEqual(['approved', 'pending']);
+  });
+
+  it('an event moved to a whole day frees its time', async () => {
+    const first = await booked();
+    const second = await booked();
+    await t.decide(first, 'approve');
+    const [event] = t.fakes.events.values();
+    Object.assign(event!, { start: { date: '2027-01-08' }, end: { date: '2027-01-09' } });
+    t.fakes.override.freebusy = () => Response.json({ calendars: { [MAIN]: { busy: [] }, [BOOKINGS]: { busy: [] } } });
+    expect((await t.decide(second, 'approve')).status).toBe(200);
+  });
+});
+
+describe('an approval still unclear when the request expires', () => {
+  const start = '2027-01-15T17:00:00Z';
+
+  async function expired(): Promise<string> {
+    const token = await booked(start);
+    t.fakes.override.event_insert = () => {
+      const body = t.fakes.bodies.event_insert as { id: string };
+      t.fakes.events.set(body.id, { ...body, status: 'confirmed' } as never);
+      return drop();
+    };
+    await t.decide(token, 'approve');
+    t.fakes.override = {};
+    t.clock.now += 7 * DAY;
+    return token;
+  }
+
+  it.each(['before', 'after'])('sends the owner to the calendar, %s the daily clean-up', async (when) => {
+    const token = await expired();
+    if (when === 'after') await t.cron();
+    for (const response of [await t.open(token), await t.decide(token, 'approve'), await t.decide(token, 'decline')]) {
+      expect(response.status).toBe(410);
+      const text = await response.text();
+      expect(text).toContain('Check your calendar');
+      expect(text).not.toContain('Nothing was added');
+    }
+    expect(await statuses()).toEqual(['approving']);
+  });
+
+  it('holds its time until the event is clearly gone', async () => {
+    await expired();
+    calendarLooksFree(); // so the claim alone decides
+    const other = await booked(start);
+    expect((await t.decide(other, 'approve')).status).toBe(409);
+    for (const event of t.fakes.events.values()) event.status = 'cancelled';
+    expect((await t.decide(other, 'approve')).status).toBe(200);
+    expect((await statuses()).sort()).toEqual(['approved', 'released']);
+  });
+
+  it('is deleted 30 days after the request', async () => {
+    await expired();
+    t.clock.now += 23 * DAY - 1;
+    await t.cron();
+    expect(await t.rows()).toHaveLength(1);
+    t.clock.now += 1;
+    await t.cron();
+    expect(await t.rows()).toEqual([]);
+  });
 });
 
 describe('decline', () => {
