@@ -67,7 +67,7 @@ Form post with `token` and `action` (`approve` or `decline`). Approve checks the
 
 - Before calling Google, one atomic D1 statement claims the time: it succeeds only if no other request that overlaps, buffer included, is being approved or is approved. Two requests for one time can never both become events.
 - The event id is derived from the request id, so a retry after a lost reply or a half-finished approval finds the same event instead of making a second one. "Already exists" from Google counts as success.
-- If the owner later deletes or moves an approved event in Google, its request becomes `released` and no longer holds the time for other requests.
+- If the owner later deletes or moves an approved event in Google, the next approval that overlaps it notices, marks it `released`, and may use the time.
 - A claim left by a crash can be retried from the same link. A retry looks up the event id first; if the event exists and is not cancelled, the request is approved without checking the calendar again, because our own event would look busy.
 - Only a definite refusal from Google puts the request back to pending. After a timeout or an unclear answer the claim stays, and Decline is refused, until the event id has been looked up.
 - The review pages send `Cache-Control: no-store`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY` and a strict content security policy, and load nothing from other hosts.
