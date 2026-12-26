@@ -17,7 +17,7 @@ This is the contract between the page (`src/pages/book.astro`) and the Worker (`
 
 ## Settings
 
-In `worker/src/config.ts`: time zone, bookable weekdays and hours, meeting length, buffer, minimum notice, how far ahead, and the caps below. Defaults: Europe/London, Monday to Friday 10:00 to 17:00, 30 minutes, 15 minute buffer, 24 hours' notice, 21 days ahead.
+In `worker/src/config.ts`: time zone, bookable weekdays and hours, meeting length, buffer, minimum notice, how far ahead, and the caps below. Defaults: Europe/London, Monday to Friday 17:00 to 20:00, 30 minutes, 15 minute buffer, 24 hours' notice, 21 days ahead.
 
 Secrets and private values are Worker secrets, never in this public repository: owner's email address, calendar id, Google client id, client secret and refresh token, Turnstile secret, hash key. The Turnstile site key is public and is given to the page as `PUBLIC_TURNSTILE_SITE_KEY`.
 
