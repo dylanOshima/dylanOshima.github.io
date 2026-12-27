@@ -1,6 +1,15 @@
 ---
 import { bookingOpen } from '../lib/booking/open';
+import '@fontsource/karla/latin-600.css';
+import '@fontsource/lato/latin-400.css';
+import '@fontsource/lato/latin-700.css';
+import '@fontsource/lato/latin-400-italic.css';
+import '@fontsource/ubuntu-mono/latin-400.css';
+import '../../brand/tokens/tokens.css';
 import '../styles/global.css';
+import wordmark from '../../brand/assets/logo-wordmark.svg?url';
+import mark from '../../brand/assets/logo-mark.svg?url';
+import plot from '../../brand/assets/harmonograph.svg?url';
 import { getCollection } from 'astro:content';
 
 interface Props {
@@ -9,20 +18,17 @@ interface Props {
   ogImage?: string;
   /** Show the DRAFT banner. */
   draft?: boolean;
-  /** Render the site name as the page's h1 (home only); otherwise a plain link. */
-  siteTitleAsH1?: boolean;
-  /** Use the large home-page title styling. */
   home?: boolean;
-  /** Render the harmonograph background. */
+  compact?: boolean;
   background?: boolean;
 }
 
 const {
   title,
-  description = 'DRO: software engineer, tinkerer, harmonograph enthusiast.',
+  description = 'Software, project notes and experiments by Dylan R. Oshima.',
   ogImage = '/favicon/android-chrome-256x256.png',
   draft = false,
-  siteTitleAsH1 = false,
+  compact = false,
   home = false,
   background = true,
 } = Astro.props;
@@ -36,9 +42,10 @@ const pages = await getCollection('pages', (p) => p.data.nav !== undefined && (i
 const navItems = [
   ...pages.map((p) => ({ label: p.data.title, href: `/${p.id}/`, order: p.data.nav as number })),
   { label: 'Blog', href: '/blog/', order: 2 },
+  { label: 'Lab', href: '/lab/', order: 4 },
 ].sort((a, b) => a.order - b.order);
 const pathname = Astro.url.pathname;
-const Title = siteTitleAsH1 ? 'h1' : 'p';
+
 ---
 <!doctype html>
 <html lang="en">
@@ -55,54 +62,50 @@ const Title = siteTitleAsH1 ? 'h1' : 'p';
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogUrl} />
     <meta name="twitter:card" content="summary" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Karla&family=Lato&family=Ubuntu+Mono&display=swap"
-    />
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png" />
+    <link rel="icon" type="image/svg+xml" href={mark} />
     <link rel="manifest" href="/favicon/site.webmanifest" />
     <meta name="theme-color" content="#ffffff" />
     <slot name="head" />
   </head>
-  <body>
+  <body class:list={{ home, compact }}>
     {draft && <div class="draft-banner">DRAFT</div>}
-    {background && <div class="bg-harmonograph" id="bg-harmonograph" aria-hidden="true"></div>}
-    <header>
-      <Title class:list={['site-title', { 'title-home': home }]}><a class="plain-link" href="/">DRO</a></Title>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="masthead">
+      <a class="site-title" href="/" aria-label="DRO home">
+        <img src={wordmark} width="306" height="80" alt="DRO" />
+      </a>
       <nav aria-label="Main">
-        <ul class:list={['site-nav', { 'site-nav-compact': !home }]}>
+        <ul class="site-nav">
           {navItems.map((n) => (
-            <>
-              <li class:list={['nav-item', { 'current-nav-item': pathname.startsWith(n.href) }]}>
-                <a class="plain-link" href={n.href} aria-current={pathname.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>
-              </li>
-              {/* whitespace between inline-block items lets text-align: justify spread them */}
-              {' '}
-            </>
+            <li><a href={n.href} aria-current={pathname.startsWith(n.href) ? 'page' : undefined}>{n.label}</a></li>
           ))}
         </ul>
       </nav>
+      {compact && background && (
+        <div id="bg-harmonograph" aria-hidden="true"><img src={plot} alt="" width="978" height="1047" /></div>
+      )}
     </header>
-    <main>
+    <main id="main">
+      {Astro.slots.has('heading') && (
+        <div class="introduction">
+          <div><slot name="heading" /></div>
+          {background && (
+            <div class="figure">
+              <img src={plot} alt="" width="978" height="1047" />
+              {home && <a href="/lab/harmonograph-playground/">Fig. 01 · Harmonograph ↗</a>}
+            </div>
+          )}
+        </div>
+      )}
       <slot />
     </main>
     <footer class="site-footer">
-      {bookingOpen && pathname !== '/book/' && pathname !== '/book' && <p><a href="/book/">Request a meeting</a></p>}
-      {home && <p><a href="/privacy/">Privacy policy</a></p>}
-      &copy; {new Date().getFullYear()} DRO
+      <span>&copy; {new Date().getFullYear()} DRO</span>
+      {bookingOpen && pathname !== '/book/' && pathname !== '/book' && <a href="/book/">Request a meeting</a>}
+      {home && <a href="/privacy/">Privacy policy</a>}
     </footer>
-    {background && (
-      <script>
-        import { registry } from '../widgets/registry';
-        const el = document.getElementById('bg-harmonograph');
-        if (el) {
-          registry.harmonograph.load().then((m) => m.mount(el, registry.harmonograph.props.parse({ height: window.innerHeight })));
-        }
-      </script>
-    )}
   </body>
 </html>

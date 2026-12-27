@@ -1,52 +1,31 @@
 ---
 title: Work
 date: 2026-12-18
-description: Professional experience, projects and open source work.
+description: Projects, open source and engineering experience.
 nav: 3
 ---
 
-I am a frontend software engineer currently working for Facebook. I graduated with a degree in Computer Science and Artificial Intelligence from the University of Edinburgh. Outside of work I spend my time contributing to open source projects, participating in hackathons, or working on startups! Take a look at some of the work I've done.
+## Publishing from Obsidian
 
-## Professional Experience
+I wanted to publish this site without leaving Obsidian, so I built a plugin. I can check the notes I’ve changed and send them to GitHub Pages from the same editor I use to write them.
 
-### 2020 - Facebook Frontend Engineering Intern
+One question came up along the way. What happens when a post links to a draft?
 
-Lorem ipsum dolor sit amet consectetur, adipisicing elit. Laborum explicabo tempora repellendus sit nemo, quia sint voluptatum totam corrupti eum ducimus amet numquam, pariatur exercitationem! Eum soluta sequi totam consequuntur.
+Say I type `[[harmonographs]]`. I can follow that link in my notebook the moment I create the note. Until I publish it, the same link on this page would take you nowhere.
 
-### 2019 - Tomorrow Explored Fullstack Freelance Engineer
+The site builds a list of pages when it starts. While I’m writing, the list includes drafts. When I publish, it leaves them out. If a link points to a missing page, the build stops and tells me which note to fix.
 
-Lorem ipsum dolor sit amet consectetur, adipisicing elit. Laborum explicabo tempora repellendus sit nemo, quia sint voluptatum totam corrupti eum ducimus amet numquam, pariatur exercitationem! Eum soluta sequi totam consequuntur.
+[See how the link index works](https://github.com/dylanOshima/dylanOshima.github.io/blob/main/src/lib/markdown/link-index.ts)
 
-### 2018 - Metis PoS
+## Harmonograph
 
-Lorem ipsum dolor sit amet consectetur, adipisicing elit. Laborum explicabo tempora repellendus sit nemo, quia sint voluptatum totam corrupti eum ducimus amet numquam, pariatur exercitationem! Eum soluta sequi totam consequuntur.
+I use the same pendulum model to draw the still figures on this site and the moving curves in the [Lab](/lab/). On a reading page, I pick one moment and save the curve as an SVG. In the [playground](/lab/harmonograph-playground/), you can pause the drawing at a different moment and save your own image.
 
-### 2017 - Consensys Fullstack Freelance Engineer
+## Earlier experience
 
-Lorem ipsum dolor sit amet consectetur, adipisicing elit. Laborum explicabo tempora repellendus sit nemo, quia sint voluptatum totam corrupti eum ducimus amet numquam, pariatur exercitationem! Eum soluta sequi totam consequuntur.
+- **2020** · Frontend engineering intern at Facebook
+- **2019** · Freelance full-stack engineer at Tomorrow Explored
+- **2018** · Metis PoS
+- **2017** · Freelance full-stack engineer at Consensys
 
-## Projects
-
-### LogY
-
-Lorem ipsum dolor sit amet consectetur, adipisicing elit. Laborum explicabo tempora repellendus sit nemo, quia sint voluptatum totam corrupti eum ducimus amet numquam, pariatur exercitationem! Eum soluta sequi totam consequuntur.
-
-### Disaster Help Bot
-
-Lorem ipsum dolor sit amet consectetur, adipisicing elit. Laborum explicabo tempora repellendus sit nemo, quia sint voluptatum totam corrupti eum ducimus amet numquam, pariatur exercitationem! Eum soluta sequi totam consequuntur.
-
-### Geohappiness
-
-Lorem ipsum dolor sit amet consectetur, adipisicing elit. Laborum explicabo tempora repellendus sit nemo, quia sint voluptatum totam corrupti eum ducimus amet numquam, pariatur exercitationem! Eum soluta sequi totam consequuntur.
-
-## Open Source Projects
-
-### eslint-plugin-react
-
-Lorem ipsum dolor sit amet consectetur adipisicing elit. Qui facilis corporis, suscipit deleniti velit eaque maxime veritatis impedit distinctio fugiat reiciendis repellendus. Laudantium possimus cupiditate dolorem quisquam dolorum asperiores nisi.
-
-## Other
-
-### ProgSoc - President
-
-Lorem ipsum dolor sit amet consectetur adipisicing elit. Qui facilis corporis, suscipit deleniti velit eaque maxime veritatis impedit distinctio fugiat reiciendis repellendus. Laudantium possimus cupiditate dolorem quisquam dolorum asperiores nisi.
+My other projects include LogY, Disaster Help Bot and Geohappiness. I’ve also contributed to [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and served as president of ProgSoc.

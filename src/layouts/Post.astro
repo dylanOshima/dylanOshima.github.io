@@ -7,13 +7,20 @@ interface Props {
   description?: string;
   tags?: string[];
   draft?: boolean;
+  collection: string;
 }
-const { title, date, description, tags = [], draft = false } = Astro.props;
+const { collection, title, date, description, tags = [], draft = false } = Astro.props;
 ---
 <Base title={title} description={description} draft={draft}>
-  <article class="prose">
-    <h1 class="page-title" style="width:auto;margin-left:0">{title}</h1>
-    <p class="article-date"><time datetime={date.toISOString()}>{date.toISOString().slice(0, 10)}</time>{tags.length > 0 && <span class="article-tags"> &middot; {tags.join(', ')}</span>}</p>
-    <slot />
-  </article>
+  <Fragment slot="heading">
+    {collection !== 'pages' && <p class="eyebrow">{collection === 'experiments' ? 'Lab' : 'Blog'}</p>}
+    <h1>{title}</h1>
+    {collection !== 'pages' && (
+      <p class="article-date">
+        <time datetime={date.toISOString()}>{date.toISOString().slice(0, 10)}</time>
+        {tags.length > 0 && <span> · {tags.join(', ')}</span>}
+      </p>
+    )}
+  </Fragment>
+  <article class="prose"><slot /></article>
 </Base>

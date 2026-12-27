@@ -1,0 +1,70 @@
+# Fine Line design system
+
+DRO uses a single reading column, an ink wordmark and a drawing made with the site's harmonograph. Let the drawing introduce the work. Once someone starts reading or choosing a meeting time, leave the space around the text and controls clear.
+
+## Foundations
+
+Edit [tokens.json](tokens/tokens.json) and generate [tokens.css](tokens/tokens.css). Each path becomes a CSS custom property. For example, `color.link` becomes `var(--color-link)`. The CSS contains the entire scale and has no runtime dependencies.
+
+From the repository root, set `BRANDY_ROOT` to the installed Brandy plugin directory and run the following command. Pass the two formats together so the generator only produces the files this site uses.
+
+```sh
+bash "$BRANDY_ROOT/scripts/generate-tokens.sh" brand/tokens/tokens.json brand/tokens json,css
+```
+
+If the spectrum changes, regenerate the [harmonograph](assets/harmonograph.svg) with `node --experimental-transform-types brand/generate-art.mjs` on Node 22. Review the icon and logo colours with the new palette.
+
+### Colour
+
+Contrast values below compare each colour with paper. Use ink on paper for reading and paper on ink for a selected choice.
+
+| Role | Token suffix | Value | Contrast |
+| --- | --- | --- | --- |
+| Text, wordmark and strong fills | `ink` | `#191820` | 17.60∶1 |
+| Page and input surfaces | `paper` | `#FFFFFF` | — |
+| Dates, bylines and secondary text | `muted` | `#615B69` | 6.54∶1 |
+| Links and focus outlines | `link` | `#68359D` | 8.12∶1 |
+| Control boundaries | `border` | `#87818E` | 3.78∶1 |
+| Decorative separators | `rule` | `#DDDAE1` | 1.38∶1 |
+| Quiet fills and code backgrounds | `subtle` | `#F6F5F8` | 1.09∶1 |
+| Invalid input or failed action | `error` | `#A02030` | 7.65∶1 |
+| Successful action | `success` | `#176344` | 7.23∶1 |
+| Warning that needs attention | `warning` | `#8B490C` | 6.87∶1 |
+
+Reserve violet `#7038C9`, coral `#F04454` and amber `#F6A52B` for the plotted line and mark. The gradient has low contrast in its brightest section. Keep functional text solid. Use a written status with every colour cue.
+
+### Type and space
+
+| Use | Face | Size at a 16 px root | Treatment |
+| --- | --- | --- | --- |
+| Page title | Karla 600 | 32–43 px | Use `--size-h1` and allow long titles to wrap |
+| Section and subsection | Karla 600 | 26 and 20 px | Keep a 1.1 line height and more space above than below |
+| Body and introduction | Lato 400 | 16 and 18 px | Set reading text at 1.6 line height and aim for a 66ch measure |
+| Metadata and code | Ubuntu Mono 400 | 14 px metadata | Keep dates short and use prose scale for inline code |
+
+Use `--space-1` through `--space-6` in quarter-rem steps. Use `--space-8`, `--space-10`, `--space-12` and `--space-16` for larger separations. Start with 8 px between choices, 16 px around grouped text and 24–32 px between sections. Use white space or a thin rule for separation. Ordinary content sits flat on the page.
+
+## Components
+
+| Component | Appearance and behaviour |
+| --- | --- |
+| Wordmark | Use the supplied SVG as a home link with the accessible name “DRO”. Keep its proportions. Start at 116 px on reading pages, 98 px on narrow screens and 88 px for booking. |
+| Harmonograph | Use the most space on the home page. Beside an article title, give the curve about a third of the header. On booking, keep it within a small corner of the masthead. Hide decorative art from assistive technology. Give an interactive lab experiment a visible title and labelled controls. |
+| Navigation | Use short labels and keep the current page visible in ink with white lettering. Expose the same state through `aria-current="page"`. Let links wrap when space runs out. |
+| Post list | Pair a muted date with a linked title. Put an optional description beneath it. Mark drafts in text in development. The title remains usable without the description. |
+| Article | Use one page heading, then a byline or date, a rule and the reading column. Underline links in prose. Scale images to the column and scroll wide code blocks within it. |
+| Buttons | Use Karla 600, a 7 px corner and a minimum height of 44 px for primary actions and time choices. Fill primary actions with ink. Give secondary actions a visible border. On hover, strengthen the edge or change the fill without moving the label. Disable unavailable actions with the native `disabled` attribute. |
+| Calendar and time choices | Keep seven equal day columns. Give available days circular targets, indicate today with `aria-current="date"` and expose selections with `aria-pressed`. Pair a selected time with the adjacent Next button. Keep the time zone visible. |
+| Fields and status messages | Use solid paper, a border and a persistent label. Connect the inline error to the field with `aria-describedby` and set `aria-invalid`. Announce progress in a status region and a blocking failure in a single alert. Preserve entered details for retries. |
+
+## Behaviour across screens
+
+- **Reading.** Move the drawing above the title when the title needs the full width. Test long words, narrow screens and larger browser text. A decorative drawing can shrink or disappear before a heading loses space.
+- **Booking.** On wide screens, keep the meeting facts, calendar and times visible together. Up to 56rem, put the facts above the picker. At 760 px and below, stack the calendar and times. The breakpoint tokens document the media query values. Keep the literals in the media queries in sync because native CSS variables cannot supply those conditions.
+- **Keyboard.** Use a 3 px focus outline with a gap around the component. Focus and selection must stay distinguishable, including in forced colours. On Next, move focus to the details heading. On Back, return it to the selected time. Focus the first invalid field after a failed validation.
+- **Motion.** Keep decorative curves still while people read or book. Limit optional colour transitions to 150 ms. Honour reduced motion and keep a pause control with animated experiments.
+- **Completion.** Use “Request sent” once the service accepts the request. A meeting still requires Dylan’s approval. Follow the [booking contract](../docs/booking-design.md) for loading, empty, retry, conflict and offline states.
+
+## Change checks
+
+Compare the page at 375 and 1280 px, across each breakpoint and at 200% zoom. Check the local font fallback, keyboard navigation, reduced motion, forced colours and long meeting titles. Verify at least 4.5∶1 for ordinary text and 3∶1 for large text, meaningful boundaries and focus indicators. Test focus and selected states together. Run the site checks, tests and production build after changing the shared CSS.

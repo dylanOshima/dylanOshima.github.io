@@ -5,33 +5,33 @@ import { byDateDesc, published } from '../lib/content';
 
 const recent = (await published('posts')).sort(byDateDesc).slice(0, 5);
 ---
-<Base siteTitleAsH1 home>
-  <p class="paragraph-blurb">
-    <code id="welcome-msg">Welcome</code>! Welcome to my little spot on the internet.
-    I'm a <code id="curr-age">22</code> year old
-    software engineer currently in <b id="curr-loc">Edinburgh, Scotland</b>.
-    <br />
-    <br />
-    I am currently finishing my last semester of University graduating with a degree
-    in Computer Science and Artificial Intelligence. Come get to know me!
-  </p>
+<Base home>
+  <Fragment slot="heading">
+    <h1><span id="welcome-msg" lang="fil">Mabuhay</span>!<br />I’m Dylan R. Oshima.</h1>
+    <p class="summary">I build software and write about the decisions behind it.</p>
+  </Fragment>
+  <a class="feature" href="/work/#publishing-from-obsidian">
+    <span class="eyebrow">Project notes &nbsp; / &nbsp; Obsidian</span>
+    <span>How I publish this site from my notebook</span>
+    <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8">
+      <path d="M6 26L25 7M7 7H25V25" />
+    </svg>
+  </a>
   {recent.length > 0 && (
     <section class="recent-posts">
-      <h2>Recent posts</h2>
-      <PostList items={recent.map((p) => ({ href: `/blog/${p.id}/`, title: p.data.title, date: p.data.date, description: p.data.description, draft: p.data.draft }))} />
-      <p><a href="/blog/">All posts &rarr;</a></p>
+      <div class="section-heading">
+        <h2>Recent posts</h2>
+        <a href="/blog/">All posts →</a>
+      </div>
+      <PostList items={recent.map((p) => ({ href: `/blog/${p.id}/`, ...p.data }))} />
     </section>
   )}
 </Base>
 
 <script>
-  // Ported from the 2021 site (src/js/index.ts): dynamic greeting, age and location.
-  const LOCATION = 'the United Kingdom';
-  const GREETINGS = ['Mabuhay', 'ようこそ', 'Bonjour', 'Welcome'];
-  const ageEl = document.getElementById('curr-age');
-  if (ageEl) ageEl.textContent = String(new Date().getFullYear() - 1998);
-  const locEl = document.getElementById('curr-loc');
-  if (locEl) locEl.textContent = LOCATION;
-  const welcomeEl = document.getElementById('welcome-msg');
-  if (welcomeEl) welcomeEl.textContent = GREETINGS[Math.floor(Math.random() * GREETINGS.length)];
+  const greetings = [['fil', 'Mabuhay'], ['ja', 'ようこそ'], ['fr', 'Bonjour'], ['en', 'Welcome']] as const;
+  const [lang, greeting] = greetings[Math.floor(Math.random() * greetings.length)]!;
+  const welcome = document.getElementById('welcome-msg')!;
+  welcome.lang = lang;
+  welcome.textContent = greeting;
 </script>

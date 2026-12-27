@@ -5,12 +5,8 @@ description: Dylan R. Oshima, software engineer.
 nav: 1
 ---
 
-## **D**ylan **R**. **O**shima
+I’m Dylan R. Oshima, a software engineer. I studied Computer Science and Artificial Intelligence at the University of Edinburgh.
 
-Hi! Welcome to my little spot on the internet. I'm a 22 year old software engineer currently in Edinburgh, Scotland.
+I started this site to play with web technology. The drawing beside my name is one of those experiments. It’s a harmonograph, a line traced by a set of virtual pendulums. You can [watch one draw](/lab/harmonograph-playground/) and save the result.
 
-I am finishing my last semester of University in Scotland, I will likely be graduating with a degree in Computer Science and Artificial Intelligence.
-
-This website is mainly so that I could play with various web technologies, but I'm thinking I might add whatever experiments I'm running here as well.
-
-If you want to reach me you can send a chat message above.
+I also use this notebook to explain the decisions behind my [[work]]. The first example is the tool I use to publish these pages.

@@ -29,8 +29,8 @@ const experiments = (await published('experiments')).map((e) => ({
 const items = [...experiments, ...custom].sort((a, b) => byDateDesc({ data: a }, { data: b }));
 ---
 <Base title="Lab" description="Experiments and interactive sketches.">
+  <h1 slot="heading">Lab</h1>
   <article class="prose">
-    <h1 class="page-title">Lab</h1>
     <PostList items={items} />
   </article>
 </Base>

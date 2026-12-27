@@ -6,7 +6,7 @@ export async function GET(context: APIContext) {
   const posts = (await published('posts')).filter((p) => !p.data.draft).sort(byDateDesc);
   return rss({
     title: 'DRO',
-    description: 'DRO: software engineer, tinkerer, harmonograph enthusiast.',
+    description: 'Software, project notes and experiments by Dylan R. Oshima.',
     site: context.site!,
     trailingSlash: true,
     items: posts.map((p) => ({
