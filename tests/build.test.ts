@@ -66,9 +66,11 @@ describe('astro build', () => {
     expect(page).toMatch(/<div[^>]+id="bg-harmonograph"[^>]+aria-hidden="true"/);
   });
 
-  it('links the booking privacy draft from home and the form without disclosing private links', () => {
+  it('links the public privacy policy from home and the form without disclosing private links', () => {
     const policy = html('privacy');
     expect(policy).toContain('Privacy policy');
+    expect(policy).toContain('rel="canonical" href="https://www.dro.place/privacy/"');
+    expect(policy).not.toMatch(/noindex|Draft for review/i);
     expect(policy).toContain('mailto:privacy@dro.place');
     const text = policy.replace(/<[^>]*>/g, '');
     expect(text).toContain('GitHub Pages and Cloudflare');

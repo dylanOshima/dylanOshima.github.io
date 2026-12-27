@@ -6,10 +6,10 @@ Answers `www.dro.place/api/booking/*` for the page at `/book/`. What it must do 
 
 D1 and its migrations, the managed Turnstile widget, the public GitHub site key and all eight Worker secrets are in place. A Google token refresh and availability reads on both calendars succeeded. Skip the initial setup commands for these resources. Do not regenerate HASH_KEY or create a second Bookings calendar.
 
-1. Cloudflare Email Sending is enabled for `book.dro.place`, the approval inbox is verified, and `privacy@dro.place` forwards to that inbox. The zone rate limit in [step 6](#6-protect-the-route-then-deploy) is active. Skip provisioning these resources. Confirm mail delivery in the live test.
-2. Review the [privacy draft](../src/pages/privacy.astro), including the retention periods, purposes and any international processing. Remove the draft label and noindex when approved. Confirm public access to the policy before entering its URL in Google Auth Platform.
+1. Cloudflare Email Sending is enabled for `book.dro.place`, the approval inbox is verified, and `privacy@dro.place` forwards to that inbox. Cloudflare confirmed delivery of one template test to the owner’s mail server. The zone rate limit in [step 6](#6-protect-the-route-then-deploy) is active. Skip provisioning these resources. Confirm mail delivery in the live test.
+2. Use the canonical [homepage](https://www.dro.place/) and [privacy policy](https://www.dro.place/privacy/) under Google Auth Platform → Branding. The bare domain redirects to www. For brand verification, a project owner or editor must [verify ownership](https://support.google.com/webmasters/answer/9008080) of the `dro.place` domain in Search Console. Keep the verification TXT record.
 3. Check [Audience](https://console.cloud.google.com/auth/audience) for the OAuth project. If External in Testing, the current Calendar grant is temporary. After changing to In production, use the same client and the existing calendar ID with `npm run google:setup:mbp -- --calendar "<calendar id>"` over the tunnel below. Replace only GOOGLE_REFRESH_TOKEN with the new token. Skip this if already using a production or Personal grant.
-4. The public and private flows are approved for a combined, unlinked release once setup and policy review are complete. [Verify a real booking](#8-try-it) before adding the footer link.
+4. The public and private flows are approved for a combined, unlinked release after Google setup. [Verify a real booking](#8-try-it) before adding the footer link.
 
 ## Set up from a MacBook Pro
 
@@ -121,6 +121,8 @@ The name at the start of that error is the app’s display name. Check the audie
 2. For **External → Testing**, go to **Test users → Add users**, enter the Google account that owns the calendar, and save. Only the owner signs in. Guests never need to be testers. For **Personal**, use the Google account that created the app. If you still see a testing error, double-check the project and client ID.
 3. While the helper is waiting, reopen its URL on the MBP and select that account. If it exited, restart it in the same SSH session with `npm run google:setup:mbp` and open the new URL.
 4. [Testing access expires after seven days](https://support.google.com/cloud/answer/15549945) for these Calendar permissions. For ongoing use with an External app, set **Audience → Publish app** before generating the final token. This changes who can authorize the Google app. It does not publish the booking page.
+
+**Production and verification are separate.** Only the owner authorises Calendar access. Guests do not sign in. For an External app, check the status in [Audience](https://console.cloud.google.com/auth/audience) before submitting anything for brand verification. Google allows [limited-audience use](https://support.google.com/cloud/answer/13464323) with an unverified-app warning. A Personal app has no publishing switch. The app's display name alone does not tell you the audience type.
 
 If you published the app after getting a token, run the script again because the old token still expires. Use `npm run google:setup:mbp -- --calendar "<calendar id>"` over SSH to keep the same Bookings calendar.
 

@@ -6,10 +6,8 @@ import Base from '../layouts/Base.astro';
   description="How Dylan R. Oshima handles personal information on dro.place and how to get in touch."
   background={false}
 >
-  <Fragment slot="head"><meta name="robots" content="noindex" /></Fragment>
   <article class="prose">
     <h1 class="page-title">Privacy policy</h1>
-    <p class="draft">Draft for review · 27 December 2026</p>
     <p>
       I’m Dylan R. Oshima. This is my personal website. I don’t use analytics or
       advertising trackers, and I don’t sell personal information.
@@ -28,12 +26,14 @@ import Base from '../layouts/Base.astro';
       booking link can see its title.
     </p>
     <p>
-      The site checks my Google Calendar and briefly saves available times.
-      It can’t access your calendar. If I approve, Google uses your email, meeting
-      title and time to send an invitation with a Meet link when available.
-      The invitation omits your note.
+      Only I connect Google Calendar. The site checks when I’m busy and saves
+      available times for one minute. It can’t access your calendar. If I approve,
+      the site sends Google your email, meeting title and time to create an event
+      and invite you, with a Meet link when available. The invitation omits your note.
     </p>
     <p>
+      The site checks events it created for cancellations and changes.
+      Cloudflare protects my calendar credentials as encrypted secrets.
       I use Google Calendar data only for scheduling, in line with the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>,
       including its Limited Use requirements.
     </p>
@@ -59,5 +59,4 @@ import Base from '../layouts/Base.astro';
   article { overflow-wrap: anywhere; }
   h2 { font-size: 1.6rem; line-height: 1.2; text-align: left; margin: 2rem 0 .75rem; padding: 0; }
   a { color: inherit; text-underline-offset: .15em; }
-  .draft { font-size: .9rem; color: #555; }
 </style>
