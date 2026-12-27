@@ -4,6 +4,8 @@ Personal site, built with [Astro](https://astro.build). Posts and pages are writ
 
 Requires Node 22 (see `.nvmrc`; `package.json` needs `>=22.23.4`).
 
+See [Design](design.md) for the Fine Line brand guide, site principles and assets.
+
 ## Develop
 
 ```sh

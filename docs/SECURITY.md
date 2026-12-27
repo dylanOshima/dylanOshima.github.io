@@ -36,7 +36,7 @@ Out of scope: a break-in at Google, Cloudflare or GitHub, someone in control of 
 - **Worker to Google.** The Worker acts as the owner. An approval sends an invite to an address nobody has verified.
 - **Worker to D1, Turnstile and email.** Any of them can fail. A failure must refuse the request, not skip a check.
 - **Laptop to GitHub to Pages.** A push to `main` can publish the site after the build and Worker checks pass. The Obsidian plugin commits and pushes changes under `content/`. The owner deploys the Worker separately.
-- **Page to third parties.** Pages load fonts from Google. The booking page loads Turnstile when a visitor chooses a time.
+- **Page to third parties.** Pages serve fonts locally. The booking page loads Turnstile when a visitor chooses a time.
 
 ## Threats and defences
 

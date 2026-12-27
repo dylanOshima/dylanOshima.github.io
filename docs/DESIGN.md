@@ -1,35 +1,24 @@
 # Design principles
 
-How the product should look, read and behave. Read this before designing or building a screen.
+Start with the [Fine Line kit and assets](../design.md). These principles apply the [brand guide](../brand/brand-guide.md) and [design system](../brand/design-system.md) to dro.place.
 
-Each principle is **decided** (the owner said it and the source is linked) or **proposed** (waiting for the owner).
+## Where readers start
 
-## Principles
+1. **Welcome readers into Dylan’s working notebook.** Keep the changing greeting on [Home](../src/pages/index.astro). Introduce Dylan once, in the first person. Give readers a route to finished work and an experiment they can try.
+2. **Show a decision.** For a project, describe the problem, explain one choice and link to the result. [Publishing from Obsidian](../content/pages/work.md#publishing-from-obsidian) is one example. In the lab, tell visitors what to change and what to watch for.
+3. **Give the line room where it helps.** Pair a large still with the introduction. On reading pages, place it beside the title or above it on narrow screens. End the drawing before the first paragraph. On [booking](booking-design.md), keep a small still in the compact header. Keep motion in experiments with labelled controls and a pause option.
+4. **Keep the next choice clear.** Use a single reading column with one h1 and ordered headings. Give the calendar and times extra width side by side, then stack them on phones. Use paper on ink for the current navigation link or selected date. Expose the state with `aria-current` or `aria-pressed` and keep keyboard focus distinct.
 
-1. **Keep one reading column.** The same rhythm carries visitors from the [home introduction](../src/pages/index.astro) into longer pages. For the [booking flow](booking-design.md), keep the month and times together on wide screens. Stack them on phones. _(proposed)_
-2. **Let type do the organising.** The large DRO link already gives each page its identity. Use a page title and short section headings. Avoid a second oversized banner. _(proposed)_
-3. **Make the current choice obvious.** The navigation reverses black and white for the current page. On the booking page use a filled date and time with a pressed state and an adjacent Next button. Avoid marking selection with a faint border alone. _(proposed)_
-4. **Keep decoration behind the task.** The harmonograph belongs in the background. Give text fields a solid surface. Avoid lines through labels or animated feedback that competes with reading. _(proposed)_
-5. **Write as Dylan.** The home page welcomes readers in the first person. Say “If I accept” and name the next step. Avoid impersonal phrases like “subject to administrator approval”. _(proposed)_
+## Shared components
 
-## The design system
+Use [Base](../src/layouts/Base.astro) for local fonts, the DRO home link, navigation, artwork and footer. [Global CSS](../src/styles/global.css) applies the shared tokens to the column, typography and navigation. Reuse [PostList](../src/components/PostList.astro) for dated entries. Prefer native HTML and keep controls scoped to their page until another page needs them.
 
-[Base](../src/layouts/Base.astro) supplies the document, fonts, DRO link, navigation, optional background and footer.
-[Global CSS](../src/styles/global.css) owns the column and page colour variables, breakpoints, heading styles, prose and navigation.
-Reuse [PostList](../src/components/PostList.astro) for dated entries. Keep single-page controls scoped to their page until a second use warrants sharing. Use native HTML before adding dependencies. _(proposed)_
+## Actions and recovery
 
-## Every screen
+Write short sentences in sentence case. Label the action (“Send request”), report the outcome (“Request sent”) and explain what happens next (“If I accept, I’ll email you a calendar invite”). Reserve “confirmed” for an agreement.
 
-Check the existing light theme at 375 and 1280 px, across the column breakpoint and with zoom. For interactive pages, specify first use, loading, empty, error, offline and completion. Keep entered work through recovery. _(proposed)_
+Cover first use, loading, empty results, errors, offline use and completion. Keep labels visible, announce changes and give a specific recovery action (“Choose another time”). Preserve details through retries for the same meeting. Follow the [booking flow](booking-design.md) when a private link changes or closes.
 
-## Accessibility
+## Review a screen
 
-Use one h1, ordered headings, visible labels and keyboard focus. Keep body copy and the footer copyright at least 1rem. Target 4.5:1 contrast for normal text and 3:1 for large text and control boundaries. Check forced colours, keyboard order, screen reader announcements and reduced motion. Keep decoration out of the accessibility tree. _(proposed)_
-
-## Wording
-
-Use short sentences and sentence case. Name the action on the button (“Send request”), the result in the heading (“Request sent”) and a way forward in an error (“Choose another time”). Reserve “confirmed” for an actual agreement. _(proposed)_
-
-## Open questions
-
-No open questions block the [booking page](booking-design.md). These patterns are inferred from the current site and await owner review.
+Check at 375 and 1280 px, around breakpoints and at 200% zoom. Keep body copy and footer copyright at least 1rem. Check keyboard order, visible focus, screen reader announcements, forced colours and reduced motion. Hide decorative art from assistive technology. Aim for at least 4.5∶1 contrast for ordinary text and 3∶1 for large text, meaningful control boundaries and focus indicators.

@@ -4,9 +4,13 @@ Follow the [site principles](DESIGN.md) and [booking contract](booking.md). Quot
 
 ## Entry and layout
 
-While `bookingOpen` is false, keep the page available by direct URL only, with `noindex` and no sitemap entry. When it is true, allow indexing and include the page in the sitemap. Add an underlined **Request a meeting** link to `/book/` above the copyright in the [Base footer](../src/layouts/Base.astro) on every other page using Base, including home, only when open. This keeps the large main navigation within its existing width. Use the shared DRO masthead, navigation, footer and background harmonograph. Keep the header compact so the month is visible on arrival. Use the site’s Karla headings, Lato text and Ubuntu Mono host name. Soften the lines behind the calendar with translucent white, give inputs solid backgrounds and render a still harmonograph when the visitor prefers reduced motion.
+While `bookingOpen` is false, keep the page available by direct URL only, with `noindex` and no sitemap entry. When it is true, allow indexing and include the page in the sitemap. Add an underlined **Request a meeting** link to `/book/` above the copyright in the [Base footer](../src/layouts/Base.astro) on every other page using Base, including home, only when open.
 
-Follow the [Calendly monthly and daily view](https://calendly.com/blog/new-scheduling-page-ui). Group the host, meeting name, length, Google Meet and approval notice together. At desktop widths put the month and available times beside this group. On tablets put the host above them. At 760 px and below stack all three. Mark available dates with light grey circles, use white on black for the selected date and show a black Next button beside the selected time. Keep keyboard focus distinct from selection.
+Use `<Base compact>` for the shared navigation, 88 px DRO wordmark and small harmonograph still in the header. Leave room for the month on arrival. Keep the calendar, labels and inputs on solid paper. Follow [Fine Line](../brand/design-system.md) for Karla headings and controls, Lato body text and the Ubuntu Mono host name.
+
+Follow the [Calendly monthly and daily view](https://calendly.com/blog/new-scheduling-page-ui). Group the host, meeting name, length, Google Meet and approval notice together. On wide screens put the month and available times beside this group. At 56rem and below put the group above the picker. At 760 px and below stack all three.
+
+Give available dates circular targets with a subtle fill. Use paper on ink for the selected date and the Next button beside the selected time. Mark today with `aria-current="date"` and selections with `aria-pressed`. Keep keyboard focus distinct from selection.
 
 ## Choose a time
 
