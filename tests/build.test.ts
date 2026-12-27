@@ -70,7 +70,11 @@ describe('astro build', () => {
     const policy = html('privacy');
     expect(policy).toContain('Privacy policy');
     expect(policy).toContain('mailto:privacy@dro.place');
-    expect(policy).toContain('Google API Services User Data Policy');
+    const text = policy.replace(/<[^>]*>/g, '');
+    expect(text).toContain('GitHub Pages and Cloudflare');
+    expect(text).toContain('site. Google provides');
+    expect(text).toContain('the Google API Services User Data Policy');
+    expect(html('book').replace(/<[^>]*>/g, '')).toContain('meeting. Privacy policy');
     expect(policy.includes('href="/book/"')).toBe(bookingOpen);
     expect(html('')).toContain('href="/privacy/"');
     expect(html('book')).toMatch(/<a [^>]*href="\/privacy\/"[^>]*rel="noopener noreferrer"/);
