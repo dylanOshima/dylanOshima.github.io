@@ -11,12 +11,12 @@ Follow the [Calendly monthly and daily view](https://calendly.com/blog/new-sched
 ## Choose a time
 
 1. Public heading “Request a meeting”. Explain “A request doesn’t reserve the time. If I accept, I’ll email you a calendar invite.”
-2. Fetch `GET /api/booking/slots` on entry. Use the returned duration and display the guest’s browser time zone with UTC fallback.
+2. Fetch `GET /api/booking/slots` on entry. Offer a grouped choice of 15 min, 30 min and 1 hr in the meeting information when alternatives are present. Default to 30 min. Preserve the selected date when possible, clear the selected time when the length changes and show the chosen length as text during entry of guest details. Use the returned duration and display the guest’s browser time zone with UTC fallback.
 3. Start on the first available local date. Render the full month from Monday, with accessible date labels. Disable unavailable days and month controls outside the range. Selecting another month picks its first available date. Use local calendar dates for the grid and original UTC instants for submissions.
 4. Show all starts on that day in 24-hour time, with offsets for repeated wall times. On phones a date tap moves to the times. Selecting another date clears the time.
 5. Selecting a time reveals Next. Next replaces the picker with Your details and shows the local date, time range and zone, with both dates if needed. Back restores the picker and focuses the selected time. Keep any text already entered and renew the bot check on returning to details.
 
-The owner offers Monday to Friday, 17:00–20:00 London time, in 30-minute meetings. At most six starts per London day, 17:00 through 19:30. On Tuesday 5 January 2027 those become Wednesday 6 January, 02:00 through 04:30 in Tokyo. Friday evening can become Saturday. Render the returned list, including gaps, without generating or truncating choices.
+The owner offers Monday to Friday, 17:00–20:00 London time, with 15, 30 or 60 minute meetings. For 30 minutes there are at most six starts per London day, 17:00 through 19:30. On Tuesday 5 January 2027 those become Wednesday 6 January, 02:00 through 04:30 in Tokyo. Friday evening can become Saturday. Render the returned list, including gaps, without generating or truncating choices.
 
 ## Your details
 

@@ -217,7 +217,8 @@ npm run links -- remove <id>                # for good; asks first
 ```
 
 - **The guest sees the name**, on the page and in the invite.
-- A new link copies the public length, days and hours, so later changes to `src/config.ts` do not reach it.
+- New links offer **15 min, 30 min or 1 hr** with 30 min selected. The 15-minute option starts every quarter hour. Other starts are half-hourly. Each link copies the public days and hours.
+- Set `--minutes 45` (or another number) to fix the length. Older links keep their fixed length. Use `npm run links -- edit <id> --minutes choice` to let guests choose. Already requested meetings keep their length.
 - `--bookings` counts every request that waits or was approved, also meetings you later cancelled. Raise the number to allow more.
 - If a link leaks, switch it off and make a new one. It can only ask for a meeting, and 5 requests can wait at a time.
 - The commands change the live database, using your Wrangler login. Add `--local` for the one of `npm run dev`.
@@ -226,7 +227,7 @@ npm run links -- remove <id>                # for good; asks first
 ## Later
 
 - **Deploy a change:** `npx wrangler d1 migrations apply DB --remote`, then `npx wrangler deploy`. Nothing deploys by itself; GitHub only runs the tests.
-- **Go back:** `npx wrangler rollback`. It does not undo migrations, so a migration must also work with the version before it.
+- **Go back:** `npx wrangler rollback`. This retains database changes. For meeting lengths, revert the site first and keep the duration-aware Worker running for open tabs. Disable requests before rolling back to a Worker that ignores durationMinutes.
 - **Turn booking off:** delete the route in the dashboard. The page then says booking is unavailable.
 - **Nothing is offered, or it says unavailable:** look in the Worker's logs for `code`.
 

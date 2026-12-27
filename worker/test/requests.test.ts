@@ -51,8 +51,35 @@ describe('a good request', () => {
   });
 });
 
+describe('meeting lengths', () => {
+  it.each([15, 30, 60])('uses %i minutes in the review and both invitations', async durationMinutes => {
+    const end = new Date(Date.parse(SLOT) + durationMinutes * 60000).toISOString().replace('.000Z', 'Z');
+    expect((await t.book({ durationMinutes })).status).toBe(202);
+    expect((await t.rows())[0]!.end_at).toBe(Date.parse(end));
+    expect(t.fakes.emails[0]!.text).toContain('17:00 to ' + end.slice(11, 16));
+    expect((await t.decide(t.fakes.token, 'approve')).status).toBe(200);
+    expect([...t.fakes.events.values()][0]).toMatchObject({
+      end: { dateTime: end }, attendees: [{ email: MAIN }, { email: valid.email }],
+    });
+  });
+
+  it('checks the full range and buffer, closing time, allowed lengths and start interval', async () => {
+    t.fakes.busy[MAIN] = [{ start: '2027-01-05T17:45:00Z', end: '2027-01-05T18:30:00Z' }];
+    expect((await t.book({ durationMinutes: 60 })).status).toBe(409);
+    expect((await t.book({ durationMinutes: 45 })).status).toBe(409);
+    expect((await t.book({ durationMinutes: 60, start: '2027-01-05T19:30:00Z' })).status).toBe(409);
+    expect((await t.book({ durationMinutes: 30, start: '2027-01-05T19:15:00Z' })).status).toBe(409);
+    expect(await t.rows()).toEqual([]);
+    expect((await t.book({ durationMinutes: 15, start: '2027-01-05T19:45:00Z' })).status).toBe(202);
+  });
+});
+
 describe('bad input is 400', () => {
   it.each([
+    ['durationMinutes', { durationMinutes: '15' }],
+    ['durationMinutes', { durationMinutes: null }],
+    ['durationMinutes', { durationMinutes: 0 }],
+    ['durationMinutes', { durationMinutes: 15.5 }],
     ['start', { start: 'tomorrow' }],
     ['start', { start: '2027-02-31T17:00:00Z' }],
     ['start', { start: '2027-01-05T17:00:00+00:00' }],

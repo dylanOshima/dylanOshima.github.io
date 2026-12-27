@@ -23,6 +23,20 @@ function book(code?: string, start = SLOT): Promise<Response> {
 }
 
 describe('slots of a link', () => {
+  it('restricts choices to flexible links and keeps the requested length through later edits', async () => {
+    const code = await t.link();
+    expect(await slotsOf(code)).not.toHaveProperty('alternatives');
+    expect((await t.book({ durationMinutes: 60 }, undefined, code)).status).toBe(409);
+    await DB.prepare('UPDATE links SET flexible = 1 WHERE code = ?').bind(code).run();
+    expect(await slotsOf(code)).toMatchObject({ alternatives: [{ durationMinutes: 15 }, { durationMinutes: 60 }] });
+    expect((await t.book({ durationMinutes: 60 }, undefined, code)).status).toBe(202);
+    await DB.prepare('UPDATE links SET flexible = 0 WHERE code = ?').bind(code).run();
+    expect((await t.decide(t.fakes.token, 'approve')).status).toBe(200);
+    expect([...t.fakes.events.values()][0]).toMatchObject({
+      summary: 'Mentoring with Sam', end: { dateTime: '2027-01-05T18:00:00Z' },
+    });
+  });
+
   it('use its name, length, days and hours', async () => {
     const code = await t.link({ minutes: 90, weekdays: '3', day_start: '09:00', day_end: '12:00' });
     const body = await slotsOf(code);
@@ -413,6 +427,17 @@ describe('caps', () => {
     expect((await book(await t.link())).status).toBe(429);
     expect(t.fakes.calls).toEqual([]);
   });
+});
+
+it('keeps old links fixed when the duration choice is added', async () => {
+  await DB.batch(['requests', 'links', 'd1_migrations'].map(table => DB.prepare(`DROP TABLE ${table}`)));
+  await applyD1Migrations(DB, TEST_MIGRATIONS.slice(0, 2));
+  const code = await t.link({ minutes: 45 });
+  await applyD1Migrations(DB, TEST_MIGRATIONS);
+  expect(await slotsOf(code)).toMatchObject({ durationMinutes: 45 });
+  expect(await slotsOf(code)).not.toHaveProperty('alternatives');
+  expect((await t.book({ durationMinutes: 15 }, undefined, code)).status).toBe(409);
+  expect((await t.book({ durationMinutes: 45 }, undefined, code)).status).toBe(202);
 });
 
 it('the migration keeps old requests working, and the version before it too', async () => {

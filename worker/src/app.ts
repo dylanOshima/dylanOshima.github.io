@@ -1,9 +1,9 @@
-import { type Config, config } from './config.ts';
+import { config } from './config.ts';
 import { type Deps, type Env, logFailure } from './env.ts';
 import { Google } from './google.ts';
 import { message } from './html.ts';
 import { json } from './http.ts';
-import { findLink, findOpenLink, type Link, linkConfig } from './links.ts';
+import { findLink, findOpenLink, type Link, meetingOptions } from './links.ts';
 import { createRequest, LINK_HEADER } from './requests.ts';
 import { decide, showReview } from './review.ts';
 import { candidateSlots, endOf, isFree, toIso, withBuffer } from './slots.ts';
@@ -15,19 +15,26 @@ export function createWorker(deps: Deps) {
   const google = new Google(deps);
 
   /** Bookable times only, never what is in the calendar. */
-  async function freeSlots(env: Env, settings: Config) {
-    const candidates = candidateSlots(deps.now(), settings).map((start) => ({
-      start,
-      wanted: withBuffer(start, endOf(start, settings), settings),
-    }));
-    const first = candidates[0];
-    const last = candidates.at(-1);
-    const busy = first && last ? await google.busy(env, { start: first.wanted.start, end: last.wanted.end }) : [];
-    return {
-      timeZone: settings.timeZone,
+  async function freeSlots(env: Env, link: Link | null) {
+    const now = deps.now();
+    const groups = meetingOptions(link).map(settings => ({
       durationMinutes: settings.durationMinutes,
+      candidates: candidateSlots(now, settings).map(start => ({
+        start,
+        wanted: withBuffer(start, endOf(start, settings), settings),
+      })),
+    }));
+    // Read both calendars once, including the edges of every option's buffer.
+    const windows = groups.flatMap(group => group.candidates.map(slot => slot.wanted));
+    const busy = windows.length ? await google.busy(env, {
+      start: Math.min(...windows.map(w => w.start)),
+      end: Math.max(...windows.map(w => w.end)),
+    }) : [];
+    const [primary, ...alternatives] = groups.map(({ durationMinutes, candidates }) => ({
+      durationMinutes,
       slots: candidates.filter(({ wanted }) => isFree(wanted, busy)).map(({ start }) => toIso(start)),
-    };
+    }));
+    return { timeZone: config.timeZone, ...primary, ...(alternatives.length ? { alternatives } : {}) };
   }
 
   /** The slots of a private link, or of the public page. */
@@ -36,7 +43,7 @@ export function createWorker(deps: Deps) {
     const cached = await caches.default.match(key);
     if (cached) return cached.json();
 
-    const body = await freeSlots(env, link ? linkConfig(link) : config);
+    const body = await freeSlots(env, link);
     // Only this cache keeps the answer. Browsers must not, so a reload after a 409 is fresh.
     const copy = Response.json(body, { headers: { 'cache-control': `public, max-age=${config.slotsCacheSeconds}` } });
     ctx.waitUntil(caches.default.put(key, copy));
@@ -107,5 +114,5 @@ function slotsCacheKey(env: Env, link: Link | null): string {
   const key = `${env.SITE_ORIGIN}${BASE}/slots`;
   if (!link) return key;
   const { id, minutes, weekdays, day_start, day_end, last_day } = link;
-  return `${key}?link=${encodeURIComponent(JSON.stringify([id, minutes, weekdays, day_start, day_end, last_day]))}`;
+  return `${key}?link=${encodeURIComponent(JSON.stringify([id, link.flexible, minutes, weekdays, day_start, day_end, last_day]))}`;
 }

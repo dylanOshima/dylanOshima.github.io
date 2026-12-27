@@ -7,6 +7,7 @@ export interface Link {
   code: string;
   title: string;
   minutes: number;
+  flexible: number;
   weekdays: string;
   day_start: string;
   day_end: string;
@@ -51,6 +52,17 @@ export function linkConfig(link: Link): Config {
     dayEnd: link.day_end,
     lastDay: link.last_day,
   };
+}
+
+// The first option is also the default for older clients that omit the duration.
+export function meetingOptions(link: Link | null): Config[] {
+  const base = link ? linkConfig(link) : config;
+  if (link && !link.flexible) return [base];
+  return [
+    base,
+    { ...base, durationMinutes: 15, startEveryMinutes: 15 },
+    { ...base, durationMinutes: 60 },
+  ];
 }
 
 /** For the owner's own requests, so it also finds a closed link. */

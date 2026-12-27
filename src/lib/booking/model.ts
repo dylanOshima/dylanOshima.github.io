@@ -46,11 +46,28 @@ function instant(value: unknown): value is string {
     && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 19) === value.slice(0, 19);
 }
 
-export function availability(status: number, data: unknown) {
-  if (status !== 200 || !record(data) || typeof data.timeZone !== 'string' || !data.timeZone
-      || typeof data.durationMinutes !== 'number' || !Number.isSafeInteger(data.durationMinutes)
+export type LengthOption = { minutes: number; starts: string[] };
+
+function lengthOption(data: unknown): LengthOption | null {
+  if (!record(data) || typeof data.durationMinutes !== 'number' || !Number.isSafeInteger(data.durationMinutes)
       || data.durationMinutes <= 0 || !Array.isArray(data.slots) || !data.slots.every(instant)) return null;
-  return { starts: data.slots, minutes: data.durationMinutes, title: data.title };
+  return { minutes: data.durationMinutes, starts: data.slots };
+}
+
+export function availability(status: number, data: unknown) {
+  if (status !== 200 || !record(data) || typeof data.timeZone !== 'string' || !data.timeZone) return null;
+  const primary = lengthOption(data);
+  if (!primary) return null;
+  const result = { ...primary, title: data.title };
+  if (data.alternatives === undefined) return { ...result, alternatives: undefined };
+  if (!Array.isArray(data.alternatives) || data.alternatives.length !== 2 || primary.minutes !== 30) return null;
+  const alternatives: LengthOption[] = [];
+  for (const entry of data.alternatives) {
+    const option = lengthOption(entry);
+    if (!option || ![15, 60].includes(option.minutes) || alternatives.some(o => o.minutes === option.minutes)) return null;
+    alternatives.push(option);
+  }
+  return { ...result, alternatives };
 }
 
 export function outcome(status: number, data: unknown) {

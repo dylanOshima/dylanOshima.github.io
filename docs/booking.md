@@ -29,7 +29,7 @@ Secrets and private values are Worker secrets, never in this public repository: 
 
 ## Which times are offered
 
-- Starts every 30 minutes from the start of the day, in the owner's time zone. The meeting must end by the end of the day on the clock, also when the clocks change during it.
+- Flexible meetings offer 15, 30 (default) and 60 minutes. Start every 15 minutes for the 15-minute option. All other meetings start every 30 minutes from the start of the day, in the owner's time zone. The meeting must end by the end of the day on the clock, also when the clocks change during it.
 - The buffer applies before and after everything busy.
 - Google's free/busy answer decides what is busy: all-day events marked busy block the day, events marked free do not.
 - An error for the calendar inside a successful free/busy answer counts as unavailable.
@@ -42,11 +42,13 @@ All bodies are JSON. Times are UTC, ISO 8601. Errors are `{"error": "<code>"}`.
 
 `200 {"timeZone": "Europe/London", "durationMinutes": 30, "slots": ["2027-01-05T10:00:00Z"]}`
 
-Slots are in order, and only times that can be requested now. An empty list means nothing is free. Cached for about a minute, ignoring query strings. A `409` on a request also clears that cache where it can, and the page itself hides a time that was just refused. `503 unavailable` if the calendar cannot be read: never guess that a time is free.
+The default length and starts remain at the top level. Flexible meetings also return `alternatives`, a list of `{durationMinutes, slots}` for the other lengths. All options use one free/busy read. Slots are in order, and only times that can be requested now. An empty list means nothing is free. Cached for about a minute, ignoring query strings. A `409` on a request also clears that cache where it can, and the page itself hides a time that was just refused. `503 unavailable` if the calendar cannot be read: never guess that a time is free.
 
 ### `POST /api/booking/requests`
 
 `{"start": "2027-01-05T10:00:00Z", "name": "…", "email": "…", "note": "…", "turnstileToken": "…"}`
+
+`durationMinutes` is an optional integer. Omission selects the default. Validate against the current public or link options and compute the end on the server. A changed link or unavailable combination returns 409.
 
 `name` 1 to 80 characters, `email` up to 254, `note` optional and up to 500.
 
@@ -113,13 +115,13 @@ A link lets someone ask, never book, so the code is stored as it is and the owne
 | Setting | Default | Limits |
 |---|---|---|
 | Name | required | 1 to 80 characters. **The guest sees it**, on the page and in the invite |
-| Minutes | the public length | 15 to 180, in steps of 5 |
+| Minutes | guest choice of 15, 30 or 60 | `--minutes choice` or a fixed 15 to 180 in steps of 5 |
 | Days and hours | the public ones | Owner's time zone, same day, long enough for one meeting |
 | Bookings | no limit | 1 to 999999. Counts requests that wait, are being approved, or are approved |
 | Last day | none | The last day a meeting can be on |
 | On or off | on | |
 
-A new link copies the public length, days and hours when it is made, so changing those later does not change existing links.
+New links copy the public days and hours. Existing links retain their fixed length until edited. A fixed link does not accept a different length.
 
 A booking stays counted after its personal data is deleted: the daily cleanup adds each approved request that it deletes to a plain number on the link, in the same transaction. An approval that Google never answered clearly counts until its row is deleted. A meeting that the owner cancels in Google still counts; raise the number with `edit`.
 

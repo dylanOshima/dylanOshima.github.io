@@ -38,8 +38,9 @@ afterAll(() => folders.forEach((folder) => rmSync(folder, { recursive: true, for
 describe('options', () => {
   const today = '2027-01-04';
   it.each([
-    [{ minutes: '15' }, { minutes: 15 }],
-    [{ minutes: '180' }, { minutes: 180 }],
+    [{ minutes: 'choice' }, { flexible: 1, minutes: 30 }],
+    [{ minutes: '15' }, { flexible: 0, minutes: 15 }],
+    [{ minutes: '180' }, { flexible: 0, minutes: 180 }],
     [{ days: 'Wed, mon,wed' }, { weekdays: '1,3' }],
     [{ hours: '09:00-12:30' }, { day_start: '09:00', day_end: '12:30' }],
     [{ bookings: '1' }, { max_bookings: 1 }],
@@ -96,7 +97,7 @@ describe.concurrent('with a local database', () => {
 
     const plain = await links(['new', 'Coffee']);
     expect(plain.stderr).toBe('');
-    expect(plain.stdout).toMatch(/^[0-9a-f]{6}  Coffee\n  30 minutes, mon,tue,wed,thu,fri 17:00-20:00\n  Bookings: no limit\. Last day: none\.\n  0 waiting, 0 used\n  Works\n  http:\/\/localhost:4321\/book\/#[\w-]{22}\n$/);
+    expect(plain.stdout).toMatch(/^[0-9a-f]{6}  Coffee\n  15\/30\/60 minutes, mon,tue,wed,thu,fri 17:00-20:00\n  Bookings: no limit\. Last day: none\.\n  0 waiting, 0 used\n  Works\n  http:\/\/localhost:4321\/book\/#[\w-]{22}\n$/);
 
     const name = `Sam's "talk"; DROP TABLE links; -- $(id) \`x\` 😀`;
     const made = await links(['new', name, '--minutes', '45', '--days', 'mon,wed', '--hours', '09:00-12:00', '--bookings', '5', '--until', '2099-03-31']);
@@ -109,6 +110,8 @@ describe.concurrent('with a local database', () => {
     const renamed = `O'Neil; ''`;
     expect((await links(['edit', id, '--name', renamed, '--until', 'none'])).stdout).toContain(`${renamed}\n  60 minutes, mon,wed 09:00-12:00\n  Bookings: no limit. Last day: none.`);
 
+    expect((await links(['edit', id, '--minutes', 'choice'])).stdout).toContain('15/30/60 minutes');
+    expect((await links(['edit', id, '--minutes', '60'])).stdout).toContain('  60 minutes');
     expect((await links(['off', id])).stdout).toContain('Does not work: switched off');
 
     // Everything that must be refused, and then: nothing changed.

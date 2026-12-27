@@ -69,6 +69,19 @@ describe('GET slots', () => {
     expect(response.headers.get('cache-control')).toBe('no-store');
   });
 
+  it('checks all lengths with one read and handles a gap only a short meeting fits', async () => {
+    t.fakes.busy[MAIN] = [{ start: '2027-01-05T17:30:00Z', end: '2027-01-05T18:30:00Z' }];
+    const result = await (await t.slots()).json<{ slots: string[]; alternatives: { durationMinutes: number; slots: string[] }[] }>();
+    expect(result.slots).not.toContain('2027-01-05T17:00:00Z');
+    const [short, long] = result.alternatives;
+    expect(short!.durationMinutes).toBe(15);
+    expect(short!.slots).toContain('2027-01-05T17:00:00Z');
+    expect(short!.slots).toContain('2027-01-05T19:45:00Z');
+    expect(long!.durationMinutes).toBe(60);
+    expect(long!.slots).not.toContain('2027-01-05T19:30:00Z');
+    expect(t.fakes.calls).toEqual(['token', 'freebusy']);
+  });
+
   it('keeps the buffer before and after busy times in either calendar', async () => {
     t.fakes.busy[MAIN] = [{ start: '2027-01-05T18:00:00Z', end: '2027-01-05T18:30:00Z' }];
     t.fakes.busy[BOOKINGS] = [{ start: '2027-01-06T20:14:00+00:00', end: '2027-01-06T21:00:00Z' }];

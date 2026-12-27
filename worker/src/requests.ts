@@ -4,7 +4,7 @@ import { type Deps, emailFailure, type Env, logFailure, Unavailable } from './en
 import type { Google } from './google.ts';
 import { escapeHtml } from './html.ts';
 import { hasType, json, readText } from './http.ts';
-import { findOpenLink, type Link, linkConfig } from './links.ts';
+import { findOpenLink, type Link, meetingOptions } from './links.ts';
 import { candidateSlots, describeTime, endOf, isFree, toIso, withBuffer } from './slots.ts';
 import { deleteRequest, insertRequest, type NewRequest, underCaps } from './store.ts';
 import { isPlainLine } from './text.ts';
@@ -21,6 +21,7 @@ const TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.000)?Z$/;
 const UNSAFE_IN_NOTE = /(?!\n)[\p{Cc}\u202A-\u202E\u2066-\u2069]/gu;
 
 interface Input {
+  durationMinutes?: number;
   start: number;
   name: string;
   email: string;
@@ -50,6 +51,9 @@ export function parseInput(text: string | null): Input | { fields: string[] } {
     if (!ok && !fields.includes(field)) fields.push(field);
   };
 
+  const durationMinutes = typeof body.durationMinutes === 'number' ? body.durationMinutes : undefined;
+  if (body.durationMinutes !== undefined && (durationMinutes === undefined || !Number.isSafeInteger(durationMinutes)
+      || durationMinutes < 15 || durationMinutes > 180 || durationMinutes % 5 !== 0)) fields.push('durationMinutes');
   const startText = read('start');
   const start = TIME.test(startText) ? Date.parse(startText) : NaN;
   // Date.parse turns 31 February into March on some engines.
@@ -64,7 +68,7 @@ export function parseInput(text: string | null): Input | { fields: string[] } {
   const turnstileToken = read('turnstileToken', true);
   check('turnstileToken', turnstileToken.length <= 2048);
 
-  return fields.length ? { fields } : { start, name, email, note, turnstileToken };
+  return fields.length ? { fields } : { start, name, email, note, turnstileToken, durationMinutes };
 }
 
 /** Open to anyone. The order of checks is part of the contract in docs/booking.md. */
@@ -96,7 +100,9 @@ export async function createRequest(
     : await underCaps(env.DB, { email: input.email, ip_hash }, now, config);
   if (!underCap) return json(429, { error: 'too_many' });
 
-  const settings = link ? linkConfig(link) : config;
+  const settings = meetingOptions(link).find(option =>
+    input.durationMinutes === undefined || input.durationMinutes === option.durationMinutes);
+  if (!settings) return json(409, { error: 'slot_taken' });
   const end = endOf(input.start, settings);
   const wanted = withBuffer(input.start, end, settings);
   const offered = candidateSlots(now, settings).includes(input.start);

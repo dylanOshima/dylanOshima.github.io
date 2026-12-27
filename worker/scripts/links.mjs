@@ -19,7 +19,7 @@ const USAGE = `Usage:
   npm run links -- remove <id>
 
 Options:
-  --minutes 45          15 to 180, in steps of 5
+  --minutes choice      guest picks 15, 30 or 60 (default), or give a fixed 15 to 180 in steps of 5
   --days mon,wed        in ${config.timeZone} time
   --hours 09:00-12:00
   --bookings 5          or none
@@ -37,7 +37,11 @@ export function readSettings(options, today) {
     settings.title = name.trim();
     if (!isPlainLine(settings.title, 80)) throw new Refused('The name must be one line of 1 to 80 characters.');
   }
-  if (minutes !== undefined) {
+  if (minutes === 'choice') {
+    settings.flexible = 1;
+    settings.minutes = config.durationMinutes;
+  } else if (minutes !== undefined) {
+    settings.flexible = 0;
     settings.minutes = /^\d{1,3}$/.test(minutes) ? Number(minutes) : 0;
     if (settings.minutes < 15 || settings.minutes > 180 || settings.minutes % 5) {
       throw new Refused('--minutes must be 15 to 180, in steps of 5.');
@@ -113,7 +117,7 @@ function describe(link, local, now) {
   const full = link.waiting >= config.maxPendingPerLink;
   return [
     `${link.id}  ${link.title}`,
-    `  ${link.minutes} minutes, ${days} ${link.day_start}-${link.day_end}`,
+    `  ${link.flexible ? '15/30/60' : link.minutes} minutes, ${days} ${link.day_start}-${link.day_end}`,
     `  Bookings: ${link.max_bookings ?? 'no limit'}. Last day: ${link.last_day ?? 'none'}.`,
     `  ${link.waiting} waiting, ${link.used - link.waiting} used`,
     `  ${closed ? `Does not work: ${closed}` : full ? 'Takes no more requests until you decide the waiting ones' : 'Works'}`,
@@ -173,6 +177,7 @@ async function main(argv) {
       id: randomBytes(3).toString('hex'),
       code: randomBytes(16).toString('base64url'),
       minutes: config.durationMinutes,
+      flexible: 1,
       weekdays: config.weekdays.join(','),
       day_start: config.dayStart,
       day_end: config.dayEnd,

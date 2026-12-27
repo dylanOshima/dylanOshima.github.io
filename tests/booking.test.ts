@@ -30,6 +30,18 @@ it('distinguishes unavailable slots from an empty list', () => {
   }
 });
 
+it('requires a complete set of valid length options when offered', () => {
+  const data = { timeZone: 'Europe/London', durationMinutes: 30, slots: [] };
+  const short = { durationMinutes: 15, slots: ['2027-01-05T19:45:00Z'] };
+  const long = { durationMinutes: 60, slots: [] };
+  expect(availability(200, { ...data, alternatives: [short, long] })?.alternatives).toEqual([
+    { minutes: 15, starts: short.slots }, { minutes: 60, starts: [] },
+  ]);
+  for (const alternatives of [null, [short], [short, short], [short, data], [short, { ...long, slots: ['bad'] }]]) {
+    expect(availability(200, { ...data, alternatives })).toBeNull();
+  }
+});
+
 it('accepts only documented response combinations', () => {
   expect(outcome(202, { status: 'pending' })).toBe('pending');
   expect(outcome(400, { error: 'invalid', fields: ['email'] })).toEqual(['email']);

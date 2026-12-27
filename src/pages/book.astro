@@ -9,7 +9,8 @@ import Base from '../layouts/Base.astro';
       <p class="host">Dylan R. Oshima</p>
       <h1>Request a meeting</h1>
       <div id="meta" hidden>
-        <div class="fact">
+        <div id="lengths" role="group" aria-label="Meeting length" hidden></div>
+        <div class="fact" id="fixed-length">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
           <span id="duration"></span>
         </div>
@@ -180,6 +181,23 @@ import Base from '../layouts/Base.astro';
   .booking :global(button:hover:enabled) { border-color: black; box-shadow: inset 0 0 0 1px black; }
   .booking :global(button:disabled) { cursor: default; }
   .booking :global(:focus-visible) { outline: 3px solid black; outline-offset: 2px; }
+  #lengths {
+    display: flex;
+    width: min(100%, 15rem);
+    background: white;
+    border: 1px solid #797979;
+    border-radius: 8px;
+  }
+  #lengths :global(button) {
+    flex: 1;
+    border: 0;
+    border-radius: 7px;
+    font-size: .95rem;
+    padding: .5rem .125rem;
+    white-space: nowrap;
+  }
+  #lengths :global([aria-pressed=true]) { color: white; background: black; }
+  #lengths :global(button:focus-visible) { position: relative; }
   .month-nav { justify-content: center; gap: 1rem; }
   #month { min-width: 9rem; text-align: center; font-size: 1.125rem; }
   .month-nav button, #back { border-radius: 50%; width: 44px; padding: 0; display: grid; place-items: center; flex: none; }

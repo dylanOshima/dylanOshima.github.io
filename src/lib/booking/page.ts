@@ -1,4 +1,4 @@
-import { availability, errors, groupSlots, outcome, type Field } from './model';
+import { availability, errors, groupSlots, outcome, type Field, type LengthOption } from './model';
 import { bookingApi, watchMeeting } from './link';
 import { challenge } from './challenge';
 import { calendarMonths, type Slots } from './calendar';
@@ -19,7 +19,13 @@ const summary = el('summary');
 const reload = el('reload');
 const retry = el('retry');
 const progress = el('progress');
-const refused = new Set<number>();
+const refused = new Set<string>();
+const lengths = el('lengths');
+const fixedLength = el('fixed-length');
+let minutes: number | undefined;
+let selectedDate = '';
+const slotKey = (iso: string) => minutes + '/' + Date.parse(iso);
+const lengthLabel = (value: number) => value === 60 ? '1 hr' : value + ' min';
 const heading = document.querySelector('h1')!;
 const intro = el('intro');
 const publicTitle = document.title;
@@ -65,6 +71,8 @@ function clearChoice() {
   summary.hidden = true;
   details.hidden = true;
   picker.hidden = false;
+  lengths.hidden = !lengths.childElementCount;
+  fixedLength.hidden = !lengths.hidden;
   bot.clear();
   token = '';
   enable();
@@ -85,6 +93,7 @@ function button(text: string) {
 
 function renderTimes(slots: Slots) {
   times.replaceChildren();
+  times.scrollTop = 0;
   const proceed = button('Next');
   proceed.className = 'next-time';
   for (const slot of slots) {
@@ -102,6 +111,8 @@ function renderTimes(slots: Slots) {
         summary.hidden = false;
         failure.textContent = '';
         picker.hidden = true;
+        lengths.hidden = true;
+        fixedLength.hidden = false;
         details.hidden = false;
         el('details-title').focus();
         bot.load();
@@ -114,6 +125,7 @@ function renderTimes(slots: Slots) {
 
 function renderCalendar(days: Map<string, Slots>) {
   const months = calendarMonths(days, zone);
+  const preferred = months.findIndex(month => month.days.some(day => day.slots && day.label === selectedDate));
   function renderMonth(index: number) {
     const month = months[index];
     el('month').textContent = month.title;
@@ -122,6 +134,8 @@ function renderCalendar(days: Map<string, Slots>) {
     prev.onclick = () => { renderMonth(index - 1); focusDay(); };
     next.onclick = () => { renderMonth(index + 1); focusDay(); };
     grid.replaceChildren();
+    const initial = month.days.find(day => day.slots && day.label === selectedDate)
+      ?? month.days.find(day => day.slots);
     for (let i = 0; i < month.padding; i++) grid.append(document.createElement('span'));
     for (const { day, slots, label, heading, today } of month.days) {
       const date = button(String(day));
@@ -136,6 +150,7 @@ function renderCalendar(days: Map<string, Slots>) {
       const select = () => {
         grid.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed', 'false');
         date.setAttribute('aria-pressed', 'true');
+        selectedDate = label;
         el('time-heading').textContent = heading;
         renderTimes(slots);
       };
@@ -147,10 +162,10 @@ function renderCalendar(days: Map<string, Slots>) {
           el('time-panel').scrollIntoView({ block: 'start' });
         }
       };
-      if (!grid.querySelector('[aria-pressed=true]')) select();
+      if (label === initial?.label) select();
     }
   }
-  renderMonth(0);
+  renderMonth(Math.max(0, preferred));
 }
 
 function focusDay() {
@@ -166,6 +181,28 @@ function closed() {
   document.title = publicTitle;
   alertAt('This link doesn’t work any more. Please ask me for a new one.', 'notice');
   failure.focus();
+}
+
+function showLength(option: LengthOption, focus: boolean) {
+  minutes = option.minutes;
+  el('duration').textContent = lengthLabel(minutes);
+  for (const control of lengths.querySelectorAll('button')) {
+    control.setAttribute('aria-pressed', String(Number(control.value) === minutes));
+  }
+  const days = groupSlots(option.starts.filter(s => !refused.has(slotKey(s))), minutes, zone);
+  form.hidden = !days.size;
+  reload.hidden = !!days.size;
+  if (days.size) {
+    progress.textContent = '';
+    renderCalendar(days);
+    if (focus) focusDay();
+  } else {
+    progress.textContent = lengths.hidden
+      ? 'I don’t have any free times right now. Please check back later.'
+      : 'No times available for this length. Try another duration.';
+    reload.textContent = 'Check again';
+    if (focus) reload.focus();
+  }
 }
 
 async function load(focus = false, conflict = false) {
@@ -187,20 +224,26 @@ async function load(focus = false, conflict = false) {
       heading.textContent = document.title = title;
       intro.hidden = false;
     } else if (result.title !== undefined) throw new Error();
-    const days = groupSlots(result.starts.filter(s => !refused.has(Date.parse(s))), result.minutes, zone);
-    el('duration').textContent = result.minutes + ' min';
+    const options = [result, ...(result.alternatives ?? [])].sort((a, b) => a.minutes - b.minutes);
+    lengths.replaceChildren();
+    lengths.hidden = options.length === 1;
+    fixedLength.hidden = !lengths.hidden;
+    if (!lengths.hidden) {
+      for (const option of options) {
+        const control = button(lengthLabel(option.minutes));
+        control.value = String(option.minutes);
+        control.onclick = () => {
+          if (option.minutes === minutes || picker.hidden || controls.disabled) return;
+          failure.textContent = '';
+          showLength(option, false);
+        };
+        lengths.append(control);
+      }
+    }
     el('zone').textContent = zone;
     meta.hidden = false;
-    if (days.size) {
-      progress.textContent = '';
-      renderCalendar(days);
-      form.hidden = false;
-      if (focus) focusDay();
-      return;
-    }
-    failure.textContent = '';
-    progress.textContent = 'I don’t have any free times right now. Please check back later.';
-    reload.textContent = 'Check again';
+    showLength(options.find(option => option.minutes === minutes) ?? result, focus);
+    return;
   } catch {
     if (active !== meeting) return;
     progress.textContent = '';
@@ -268,7 +311,7 @@ function busy(value: boolean) {
 async function request(code: string) {
   try {
     const response = await bookingApi(code, JSON.stringify({
-      start, name: input('name').value.trim(), email: input('email').value.trim(),
+      start, durationMinutes: minutes, name: input('name').value.trim(), email: input('email').value.trim(),
       note: input('note').value.trim(), turnstileToken: token,
     }));
     return response.closed ? 'link_closed' : outcome(response.status, response.data);
@@ -301,7 +344,7 @@ form.onsubmit = async event => {
     return;
   }
   if (result === 'slot_taken') {
-    refused.add(Date.parse(start));
+    refused.add(slotKey(start));
     return load(true, true);
   }
   if (Array.isArray(result)) invalid(result);
@@ -318,6 +361,8 @@ form.onsubmit = async event => {
 watchMeeting(code => {
   meeting = { code };
   refused.clear();
+  minutes = undefined;
+  selectedDate = '';
   form.reset();
   for (const field of fields) mark(field, false);
   busy(false);
