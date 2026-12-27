@@ -262,6 +262,29 @@ describe('failures keep nothing', () => {
     };
   }
 
+  it('a stored request whose insert reply is lost is taken back, so a retry works', async () => {
+    const db = t.env.DB;
+    t.env.DB = {
+      prepare(sql: string) {
+        const statement = db.prepare(sql);
+        if (!sql.startsWith('INSERT')) return statement;
+        return {
+          bind: (...values: unknown[]) => ({
+            run: async () => {
+              await statement.bind(...values).run();
+              throw new Error('D1_ERROR: reply lost');
+            },
+          }),
+        };
+      },
+    } as unknown as D1Database;
+    expect(await answer(await t.book())).toEqual([503, { error: 'unavailable' }]);
+    expect(await t.rows()).toEqual([]);
+    expect(t.fakes.emails).toEqual([]);
+    t.env.DB = db;
+    expect((await t.book()).status).toBe(202);
+  });
+
   it('writes nothing after the email is accepted', async () => {
     failing(/^(DELETE|UPDATE)/);
     expect((await t.book()).status).toBe(202);

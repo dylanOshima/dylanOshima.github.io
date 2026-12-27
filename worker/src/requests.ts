@@ -116,12 +116,15 @@ export async function createRequest(
 
 /** Nothing is written after the email is accepted, so a stored request the owner heard about always stays. */
 async function storeAndTell(env: Env, row: NewRequest, token: string): Promise<boolean> {
-  if (!(await insertRequest(env.DB, row, row.created_at, config))) return false;
   try {
-    await sendWithin(EMAIL_TIMEOUT_MS, env.EMAIL.send(ownerEmail(env, row, token)));
+    // Inside the try, because the insert can succeed and only its reply be lost.
+    if (!(await insertRequest(env.DB, row, row.created_at, config))) return false;
+    await sendWithin(EMAIL_TIMEOUT_MS, env.EMAIL.send(ownerEmail(env, row, token))).catch((error: unknown) => {
+      throw emailFailure(error);
+    });
   } catch (error) {
     await deleteRequest(env.DB, row.id).catch((failure: unknown) => logFailure('delete_unsent', failure));
-    throw emailFailure(error);
+    throw error;
   }
   return true;
 }
