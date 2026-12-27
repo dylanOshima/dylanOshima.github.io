@@ -86,7 +86,8 @@ describe.concurrent('with a local database', () => {
     }
   });
 
-  it('makes, lists, changes, switches and removes links', async () => {
+  // Each command starts Wrangler and a local D1 process. The full sequence can exceed 30s on CI.
+  it('makes, lists, changes, switches and removes links', { timeout: 120_000 }, async () => {
     const { links, wrangler } = setUp();
     const early = await links(['list']);
     expect(early.code).toBe(1);
