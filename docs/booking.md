@@ -119,6 +119,10 @@ A link lets someone ask, never book, so the code is stored as it is and the owne
 | Last day | none | The last day a meeting can be on |
 | On or off | on | |
 
+A new link copies the public length, days and hours when it is made, so changing those later does not change existing links.
+
+A booking stays counted after its personal data is deleted: the daily cleanup adds each approved request that it deletes to a plain number on the link, in the same transaction. An approval that Google never answered clearly counts until its row is deleted. A meeting that the owner cancels in Google still counts; raise the number with `edit`.
+
 Everything else, such as notice, buffer, start times and days ahead, is as for the public page.
 
 ### API changes
