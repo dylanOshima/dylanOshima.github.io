@@ -29,7 +29,8 @@ export function mount(el: HTMLElement, props: HarmonographProps): () => void {
 
   let t = 1;
   let raf: number | undefined;
-  let paused = false;
+  // Decorative backgrounds can stay on their first frame. The lab has its own controls.
+  let paused = !props.controls && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const size = () => {
     const rect = el.getBoundingClientRect();

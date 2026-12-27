@@ -15,7 +15,6 @@ interface Props {
   home?: boolean;
   /** Render the harmonograph background. */
   background?: boolean;
-  showHeader?: boolean;
 }
 
 const {
@@ -26,7 +25,6 @@ const {
   siteTitleAsH1 = false,
   home = false,
   background = true,
-  showHeader = true,
 } = Astro.props;
 
 const siteName = 'DRO';
@@ -73,7 +71,7 @@ const Title = siteTitleAsH1 ? 'h1' : 'p';
   <body>
     {draft && <div class="draft-banner">DRAFT</div>}
     {background && <div class="bg-harmonograph" id="bg-harmonograph" aria-hidden="true"></div>}
-    {showHeader && <header>
+    <header>
       <Title class:list={['site-title', { 'title-home': home }]}><a class="plain-link" href="/">DRO</a></Title>
       <nav aria-label="Main">
         <ul class:list={['site-nav', { 'site-nav-compact': !home }]}>
@@ -88,7 +86,7 @@ const Title = siteTitleAsH1 ? 'h1' : 'p';
           ))}
         </ul>
       </nav>
-    </header>}
+    </header>
     <main>
       <slot />
     </main>

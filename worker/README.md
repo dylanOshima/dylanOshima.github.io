@@ -102,6 +102,15 @@ npx wrangler d1 migrations apply DB --remote
 3. Under **Clients**, create a **Desktop app** client if onboarding did not create one. Keep the client ID and secret for step 5.
 4. Run `npm run google:setup -- --port 53682` over the MBP tunnel, or `npm run google:setup` when the browser and terminal are on the same Mac. Enter the client ID and secret when prompted. Use the account whose calendar will take the bookings. It asks for two permissions: to see when you are busy, and to manage calendars it created itself. It creates a calendar named **Bookings**, then prints a refresh token and that calendar's id.
 
+**If Google says “only be accessed by developer-approved testers”**
+
+The name at the start of that error is the app’s display name. Check the audience separately.
+
+1. On the MBP open [Google Auth Platform → Clients](https://console.cloud.google.com/auth/clients) and select the project containing the exact Desktop client ID you entered. Then open [Audience](https://console.cloud.google.com/auth/audience).
+2. For **External → Testing**, go to **Test users → Add users**, enter the Google account that owns the calendar, and save. Only the owner signs in. Guests never need to be testers. For **Personal**, use the Google account that created the app. If you still see a testing error, double-check the project and client ID.
+3. While the helper is waiting, reopen its URL on the MBP and select that account. If it exited, restart it in the same SSH session with `npm run google:setup -- --port 53682` and open the new URL.
+4. [Testing access expires after seven days](https://support.google.com/cloud/answer/15549945) for these Calendar permissions. For ongoing use with an External app, set **Audience → Publish app** before generating the final token. This changes who can authorize the Google app. It does not publish the booking page.
+
 If you published the app after getting a token, run the script again because the old token still expires. Use `npm run google:setup -- --port 53682 --calendar "<calendar id>"` over SSH to keep the same Bookings calendar.
 
 Google also ends a refresh token that is unused for six months, or if you remove the app's access.

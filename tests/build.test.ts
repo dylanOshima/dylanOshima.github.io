@@ -59,6 +59,13 @@ describe('astro build', () => {
     }
   });
 
+  it('keeps the shared masthead and decorative harmonograph on the booking page', () => {
+    const page = html('book');
+    expect(page).toContain('class="site-title"');
+    expect(page).toContain('aria-label="Main"');
+    expect(page).toMatch(/<div[^>]+id="bg-harmonograph"[^>]+aria-hidden="true"/);
+  });
+
   it('controls discovery in both launch states without disabling direct access', () => {
     function verify(dir: string, open: boolean) {
       const read = (file: string) => readFileSync(join(dir, file), 'utf8');
