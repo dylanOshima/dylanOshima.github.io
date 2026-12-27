@@ -4,12 +4,21 @@ Answers `www.dro.place/api/booking/*` for the page at `/book/`. What it must do 
 
 ## Resume the dro.place setup
 
-D1 and its migrations, the managed Turnstile widget, the public GitHub site key and all eight Worker secrets are in place. A Google token refresh and availability reads on both calendars succeeded. Skip the initial setup commands for these resources. Do not regenerate HASH_KEY or create a second Bookings calendar.
+D1 and its migrations, the managed Turnstile widget, the public GitHub site key and all eight Worker secrets are in place. The original personal account passed a Google token refresh and both availability reads. Follow the [dedicated account steps](#dedicated-booking-account) for the switch. Skip initial provisioning and keep HASH_KEY unchanged.
 
 1. Cloudflare Email Sending is enabled for `book.dro.place`, the approval inbox is verified, and `privacy@dro.place` forwards to that inbox. Cloudflare confirmed delivery of one template test to the owner’s mail server. The zone rate limit in [step 6](#6-protect-the-route-then-deploy) is active. Skip provisioning these resources. Confirm mail delivery in the live test.
 2. Use the canonical [homepage](https://www.dro.place/) and [privacy policy](https://www.dro.place/privacy/) under Google Auth Platform → Branding. The bare domain redirects to www. For brand verification, a project owner or editor must [verify ownership](https://support.google.com/webmasters/answer/9008080) of the `dro.place` domain in Search Console. Keep the verification TXT record.
-3. Check [Audience](https://console.cloud.google.com/auth/audience) for the OAuth project. If External in Testing, the current Calendar grant is temporary. After changing to In production, use the same client and the existing calendar ID with `npm run google:setup:mbp -- --calendar "<calendar id>"` over the tunnel below. Replace only GOOGLE_REFRESH_TOKEN with the new token. Skip this if already using a production or Personal grant.
+3. The `booking@dro.place` alias forwards to the verified inbox. The Google account and calendar require separate setup. Keep the current configuration until the checks below pass.
 4. The public and private flows are approved for a combined, unlinked release after Google setup. [Verify a real booking](#8-try-it) before adding the footer link.
+
+## Dedicated booking account
+
+1. [Create a Google Account using an existing email address](https://support.google.com/accounts/answer/27441) with `booking@dro.place`. Verify it through the forwarded email. Keep recovery options and two-step verification up to date.
+2. From the personal calendar, [share with the booking account](https://support.google.com/calendar/answer/37082) using **See only free/busy (hide details)**. Accept the share as the booking account. This blocks personal conflicts without exposing event details.
+3. Check [Audience](https://console.cloud.google.com/auth/audience) on the OAuth project. An External app in production can use the new account. A Personal project can only be used by its creator. If the existing app is Personal under a different account, create a dedicated Personal project under the booking account, enable Calendar API and use its Desktop client. Do not change an existing Personal project's audience.
+4. Use the SSH tunnel and working directory in [MacBook Pro setup](#set-up-from-a-macbook-pro). Run `npm run google:setup:mbp -- --booking-account`. Enter the personal calendar ID and the Desktop client credentials. Check the Google consent screen shows **booking@dro.place** before granting access. This mode requests availability on shared calendars and management of calendars created by this app. It checks personal availability, creates **Website bookings** and verifies its owner before printing credentials. For another run, append `--calendar "<Website bookings calendar ID>"`. If creation may already have happened, check Calendar settings for the ID first.
+5. From **Website bookings** share back to the personal account with **See event details**. Accept the invitation and choose a distinctive colour. Keep the calendar private. No copying or automatic invitation of the personal address is needed.
+6. Before deploying, confirm free/busy works for both calendar IDs. Keep `OWNER_EMAIL` as the verified personal inbox and `GOOGLE_CALENDAR_ID` as the personal calendar ID. Update `GOOGLE_REFRESH_TOKEN` and `GOOGLE_BOOKINGS_CALENDAR_ID` together, plus the Google client pair only if the project changed. Preserve the old calendar. Run the live test below and check the organiser shown to the guest, Meet access from the personal account and a busy time on the personal calendar.
 
 ## Set up from a MacBook Pro
 

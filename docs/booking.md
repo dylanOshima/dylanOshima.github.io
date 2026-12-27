@@ -11,7 +11,7 @@ This is the contract between the page (`src/pages/book.astro`) and the Worker (`
 - **D1**: requests and their status.
 - **Turnstile**: bot check, verified by the Worker.
 - **Cloudflare Email**: mail to the owner only. On the free plan it cannot reach guests.
-- **Google Calendar**: free/busy, and the event on approval. Uses the owner's OAuth refresh token with the scopes `calendar.freebusy` and `calendar.app.created` only, and a separate Bookings calendar that the setup script creates. Free/busy asks both the owner's main calendar and the Bookings calendar. If invites turn out not to work with these scopes, tell the lead before using a wider one.
+- **Google Calendar**: free/busy, and the event on approval. Only the account handling bookings signs in. Its `calendar.app.created` grant lets the app create a separate calendar and manage events there. For bookings under the personal account use `calendar.freebusy`. For the dedicated booking account use `calendar.events.freebusy` instead, with the owner's personal calendar shared as free/busy only. Check both the personal and booking calendars for conflicts. Keep the approval inbox separate from the calendar credentials. Never invite the owner's personal address as a workaround for sharing.
 
 The Worker is deployed by hand with the owner's login, never from the Pages workflow. `workers.dev` and preview URLs are off, so the only way in is the route. The route fails closed.
 
