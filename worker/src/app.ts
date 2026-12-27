@@ -3,7 +3,7 @@ import { type Deps, type Env, logFailure } from './env.ts';
 import { Google } from './google.ts';
 import { message } from './html.ts';
 import { json } from './http.ts';
-import { findOpenLink, linkConfig } from './links.ts';
+import { findLink, findOpenLink, type Link, linkConfig } from './links.ts';
 import { createRequest, LINK_HEADER } from './requests.ts';
 import { decide, showReview } from './review.ts';
 import { candidateSlots, endOf, isFree, toIso, withBuffer } from './slots.ts';
@@ -30,42 +30,49 @@ export function createWorker(deps: Deps) {
     };
   }
 
-  /** Open to anyone. */
-  async function publicSlots(env: Env, ctx: ExecutionContext): Promise<Response> {
-    const key = slotsCacheKey(env);
+  /** The slots of a private link, or of the public page. */
+  async function cachedSlots(env: Env, ctx: ExecutionContext, link: Link | null): Promise<object> {
+    const key = slotsCacheKey(env, link);
     const cached = await caches.default.match(key);
-    if (cached) return json(200, await cached.json());
+    if (cached) return cached.json();
 
-    const body = await freeSlots(env, config);
+    const body = await freeSlots(env, link ? linkConfig(link) : config);
     // Only this cache keeps the answer. Browsers must not, so a reload after a 409 is fresh.
     const copy = Response.json(body, { headers: { 'cache-control': `public, max-age=${config.slotsCacheSeconds}` } });
     ctx.waitUntil(caches.default.put(key, copy));
-    return json(200, body);
+    return body;
   }
 
-  /** For whoever holds a private link. Never cached, so switching the link off works at once. */
-  async function linkSlots(env: Env, code: string): Promise<Response> {
+  /** For whoever holds a private link. Reads the link before the cache, so switching it off works at once. */
+  async function linkSlots(env: Env, ctx: ExecutionContext, code: string): Promise<Response> {
     const link = await findOpenLink(env.DB, code, deps.now());
     if (!link) return json(404, { error: 'link_closed' });
-    return json(200, { ...(await freeSlots(env, linkConfig(link))), title: link.title });
+    return json(200, { ...(await cachedSlots(env, ctx, link)), title: link.title });
   }
 
   async function route(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
-    const clearSlotsCache = async () => {
-      await caches.default.delete(slotsCacheKey(env)).catch((error: unknown) => logFailure('slots_cache', error));
+    const clearSlots = async (link: Link | null) => {
+      await caches.default.delete(slotsCacheKey(env, link)).catch((error: unknown) => logFailure('slots_cache', error));
+    };
+    // Other links may show the time for up to a minute more. A request for it gets a 409.
+    const clearAfterReview = async (linkId: string | null) => {
+      await clearSlots(null);
+      if (linkId === null) return;
+      const link = await findLink(env.DB, linkId, deps.now()).catch((error: unknown) => logFailure('slots_cache', error));
+      if (link) await clearSlots(link);
     };
     switch (`${request.method} ${url.pathname}`) {
       case `GET ${BASE}/slots`: {
         const code = request.headers.get(LINK_HEADER);
-        return code === null ? publicSlots(env, ctx) : linkSlots(env, code);
+        return code === null ? json(200, await cachedSlots(env, ctx, null)) : linkSlots(env, ctx, code);
       }
       case `POST ${BASE}/requests`:
-        return createRequest(request, env, ctx, deps, google, clearSlotsCache);
+        return createRequest(request, env, ctx, deps, google, clearSlots);
       case `GET ${BASE}/review`:
         return showReview(url, env, deps);
       case `POST ${BASE}/review`:
-        return decide(request, env, ctx, deps, google, clearSlotsCache);
+        return decide(request, env, ctx, deps, google, clearAfterReview);
       default:
         return json(404, { error: 'not_found' });
     }
@@ -95,6 +102,10 @@ export function createWorker(deps: Deps) {
   };
 }
 
-function slotsCacheKey(env: Env): string {
-  return `${env.SITE_ORIGIN}${BASE}/slots`;
+/** Covers every setting that `linkConfig` takes from a link, so an edit never finds the old slots. */
+function slotsCacheKey(env: Env, link: Link | null): string {
+  const key = `${env.SITE_ORIGIN}${BASE}/slots`;
+  if (!link) return key;
+  const { id, minutes, weekdays, day_start, day_end, last_day } = link;
+  return `${key}?link=${encodeURIComponent(JSON.stringify([id, minutes, weekdays, day_start, day_end, last_day]))}`;
 }

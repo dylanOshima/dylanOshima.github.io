@@ -89,7 +89,7 @@ export class Google {
     const event = {
       id: eventId(request.id),
       summary: request.title ?? config.eventTitle,
-      description: config.eventDescription,
+      description: request.title === null ? config.eventDescription : config.linkEventDescription,
       start: { dateTime: toIso(request.start_at), timeZone: config.timeZone },
       end: { dateTime: toIso(request.end_at), timeZone: config.timeZone },
       attendees: [{ email: request.email }],

@@ -54,14 +54,15 @@ describe('slots of a link', () => {
   });
 
   it('keep local hours when the clocks change', async () => {
-    const code = await t.link({ weekdays: '0,1,5', day_start: '09:00', day_end: '10:00' });
+    // One link for each season, because the cache does not follow the test clock.
+    const link = () => t.link({ weekdays: '0,1,5', day_start: '09:00', day_end: '10:00' });
     t.clock.now = Date.parse('2027-03-20T12:00:00Z');
-    const spring = (await slotsOf(code)).slots;
+    const spring = (await slotsOf(await link())).slots;
     expect(spring).toContain('2027-03-26T09:00:00Z');
     expect(spring).toContain('2027-03-28T08:00:00Z');
     expect(spring).toContain('2027-03-29T08:00:00Z');
     t.clock.now = Date.parse('2027-10-23T12:00:00Z');
-    const autumn = (await slotsOf(code)).slots;
+    const autumn = (await slotsOf(await link())).slots;
     expect(autumn).toContain('2027-10-29T08:00:00Z');
     expect(autumn).toContain('2027-10-31T09:00:00Z');
   });
@@ -84,6 +85,80 @@ describe('slots of a link', () => {
   });
 });
 
+describe('the slots cache of a link', () => {
+  const googleReads = () => t.fakes.calls.filter((call) => call === 'freebusy').length;
+  const busyAtSlot = () => (t.fakes.busy[MAIN] = [{ start: SLOT, end: '2027-01-05T17:30:00Z' }]);
+
+  it('asks Google once for many reads', async () => {
+    const code = await t.link();
+    const first = await slotsOf(code);
+    for (let n = 0; n < 20; n++) expect(await slotsOf(code)).toEqual(first);
+    expect(googleReads()).toBe(1);
+  });
+
+  it('is not shared with another link or the public page, even with the same settings', async () => {
+    const codes = [await t.link({ title: 'One' }), undefined, await t.link({ title: 'Two' })];
+    for (let round = 0; round < 2; round++) {
+      const titles = [];
+      for (const code of codes) titles.push((await slotsOf(code)).title);
+      expect(titles).toEqual(['One', undefined, 'Two']);
+    }
+    expect(googleReads()).toBe(3);
+  });
+
+  it.each([
+    ['switched off', 'enabled = 0'],
+    ['past its last day', "last_day = '2027-01-03'"],
+    ['used up', 'max_bookings = 1, past_bookings = 1'],
+  ])('does not keep a link open that is %s', async (_name, set) => {
+    const code = await t.link();
+    await slotsOf(code);
+    await change(set);
+    expect(await answer(await t.slots('', code))).toEqual(CLOSED);
+  });
+
+  it.each([
+    ['minutes', 'minutes = 60', (body) => expect(body.slots).not.toContain('2027-01-05T19:30:00Z')],
+    ['days', "weekdays = '3'", (body) => expect(body.slots[0]).toBe('2027-01-06T17:00:00Z')],
+    ['start', "day_start = '18:00'", (body) => expect(body.slots[0]).toBe('2027-01-05T18:00:00Z')],
+    ['end', "day_end = '18:00'", (body) => expect(body.slots[2]).toBe('2027-01-06T17:00:00Z')],
+    ['last day', "last_day = '2027-01-05'", (body) => expect(body.slots.at(-1)).toBe('2027-01-05T19:30:00Z')],
+    ['name', "title = 'New name'", (body) => expect(body.title).toBe('New name')],
+  ] as [string, string, (body: Awaited<ReturnType<typeof slotsOf>>) => void][])('shows a new %s at once', async (_name, set, check) => {
+    const code = await t.link();
+    await slotsOf(code);
+    await change(set);
+    check(await slotsOf(code));
+  });
+
+  it('is cleared by a 409, for that link only', async () => {
+    const code = await t.link();
+    const other = await t.link();
+    for (const each of [code, other, undefined]) await slotsOf(each);
+    busyAtSlot();
+    expect((await book(code)).status).toBe(409);
+    expect((await slotsOf(code)).slots).not.toContain(SLOT);
+    expect((await slotsOf(other)).slots).toContain(SLOT);
+    expect((await slotsOf()).slots).toContain(SLOT);
+  });
+
+  it('is cleared by an approval, with the public one', async () => {
+    const code = await t.link();
+    await book(code);
+    for (const each of [code, undefined]) expect((await slotsOf(each)).slots).toContain(SLOT);
+    expect((await t.decide(t.fakes.token, 'approve')).status).toBe(200);
+    for (const each of [code, undefined]) expect((await slotsOf(each)).slots).not.toContain(SLOT);
+  });
+
+  it('does not keep a failure', async () => {
+    const code = await t.link();
+    t.fakes.override.freebusy = drop;
+    expect((await t.slots('', code)).status).toBe(503);
+    t.fakes.override = {};
+    expect((await t.slots('', code)).status).toBe(200);
+  });
+});
+
 describe('a request through a link', () => {
   it('has the length and name of the link, in the row, email, review page and event', async () => {
     const code = await t.link({ minutes: 45, title: 'Tea & <b>"talk"</b> 😀' });
@@ -103,7 +178,7 @@ describe('a request through a link', () => {
     const [event] = t.fakes.events.values();
     expect(event).toMatchObject({
       summary: 'Tea & <b>"talk"</b> 😀',
-      description: config.eventDescription,
+      description: 'If you cannot make it, please decline this invite.',
       end: { dateTime: '2027-01-05T17:45:00Z' },
     });
     expect(JSON.stringify(event)).not.toContain('Ada');

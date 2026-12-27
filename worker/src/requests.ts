@@ -74,7 +74,7 @@ export async function createRequest(
   ctx: ExecutionContext,
   deps: Deps,
   google: Google,
-  clearSlotsCache: () => Promise<void>,
+  clearSlots: (link: Link | null) => Promise<void>,
 ): Promise<Response> {
   // Asking for JSON also stops other sites from posting here, because browsers check with us first.
   if (!hasType(request, 'application/json')) return json(400, { error: 'invalid', fields: [] });
@@ -101,7 +101,7 @@ export async function createRequest(
   const wanted = withBuffer(input.start, end, settings);
   const offered = candidateSlots(now, settings).includes(input.start);
   if (!offered || !isFree(wanted, await google.busy(env, wanted))) {
-    await clearSlotsCache();
+    await clearSlots(link);
     return json(409, { error: 'slot_taken' });
   }
 

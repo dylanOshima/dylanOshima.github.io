@@ -91,7 +91,7 @@ export async function decide(
   ctx: ExecutionContext,
   deps: Deps,
   google: Google,
-  clearSlotsCache: () => Promise<void>,
+  clearSlots: (linkId: string | null) => Promise<void>,
 ): Promise<Response> {
   const text = hasType(request, 'application/x-www-form-urlencoded') ? await readText(request, 1024) : null;
   const form = new URLSearchParams(text ?? '');
@@ -109,7 +109,7 @@ export async function decide(
   }
   // Finish even if the owner closes the page.
   const work = resolve(action, row, env, deps, google);
-  ctx.waitUntil(work.then(clearSlotsCache, () => {}));
+  ctx.waitUntil(work.then(() => clearSlots(row.link_id), () => {}));
   return work;
 }
 

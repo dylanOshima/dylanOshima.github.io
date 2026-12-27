@@ -53,6 +53,11 @@ export function linkConfig(link: Link): Config {
   };
 }
 
+/** For the owner's own requests, so it also finds a closed link. */
+export async function findLink(db: D1Database, id: string, now: number): Promise<Link | null> {
+  return db.prepare(`${SELECT_LINKS} WHERE id = ?2`).bind(now, id).first<Link>();
+}
+
 /** The link with this code, unless it is closed for any reason. */
 export async function findOpenLink(db: D1Database, code: string, now: number): Promise<Link | null> {
   if (!/^[A-Za-z0-9_-]{22}$/.test(code)) return null;

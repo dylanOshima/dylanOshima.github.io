@@ -31,6 +31,8 @@ export const config = {
   /** Guests see these in the invite. Never add anything a visitor typed. */
   eventTitle: 'Meeting with Dylan',
   eventDescription: 'Booked at https://www.dro.place/book/. If you cannot make it, please decline this invite.',
+  /** For private links, whose guests did not use the public page. */
+  linkEventDescription: 'If you cannot make it, please decline this invite.',
 };
 
 export type Config = typeof config;
