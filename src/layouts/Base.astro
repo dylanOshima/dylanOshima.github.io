@@ -89,7 +89,10 @@ const Title = siteTitleAsH1 ? 'h1' : 'p';
     <main>
       <slot />
     </main>
-    <footer class="site-footer">&copy; {new Date().getFullYear()} DRO</footer>
+    <footer class="site-footer">
+      {home && <p><a href="/privacy/">Privacy policy</a></p>}
+      &copy; {new Date().getFullYear()} DRO
+    </footer>
     {background && (
       <script>
         import { registry } from '../widgets/registry';

@@ -42,6 +42,15 @@ describe('astro build', () => {
     expect(existsSync(join(out, 'rss.xml'))).toBe(true);
   });
 
+  it('links the public privacy policy from the homepage', () => {
+    const policy = html('privacy');
+    expect(html('')).toContain('href="/privacy/"');
+    expect(policy).toContain('rel="canonical" href="https://www.dro.place/privacy/"');
+    expect(policy).not.toMatch(/noindex|Draft for review/i);
+    expect(policy).toContain('mailto:privacy@dro.place');
+    expect(policy).toContain('Google API Services User Data Policy');
+  });
+
   it('excludes the fixture draft from dist and rss.xml', () => {
     expect(exists('blog/draft-fixture')).toBe(false);
     const rss = readFileSync(join(out, 'rss.xml'), 'utf8');

@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base
+  title="Privacy policy"
+  description="How Dylan R. Oshima handles personal information on dro.place and how to get in touch."
+  background={false}
+>
+  <article class="prose">
+    <h1 class="page-title">Privacy policy</h1>
+    <p>
+      I’m Dylan R. Oshima. This is my personal website. I don’t use analytics or
+      advertising trackers, and I don’t sell personal information.
+    </p>
+    <p>
+      <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a> and <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> use your IP address
+      and browser information to deliver and protect this site. <a href="https://policies.google.com/privacy">Google</a> provides the fonts.
+      These services may process data outside the UK.
+    </p>
+
+    <h2>Booking a meeting</h2>
+    <p>
+      I have a legitimate interest in arranging meetings and preventing spam.
+      Cloudflare checks the page address for abuse, stores your request and emails
+      me your name, email, chosen time and optional note. Anyone with a private
+      booking link can see its title.
+    </p>
+    <p>
+      Only I connect Google Calendar. The site checks when I’m busy and saves
+      available times for one minute. It can’t access your calendar. If I approve,
+      the site sends Google your email, meeting title and time to create an event
+      and invite you, with a Meet link when available. The invitation omits your note.
+    </p>
+    <p>
+      The site checks events it created for cancellations and changes.
+      Cloudflare protects my calendar credentials as encrypted secrets.
+      I use Google Calendar data only for scheduling, in line with the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>,
+      including its Limited Use requirements.
+    </p>
+
+    <h2>How long I keep information</h2>
+    <p>
+      The booking database clears your name, email and note when I decide or at
+      the next daily cleanup after your request expires. Daily cleanup removes
+      masked IP addresses from public requests after one day and scheduling records 30 days after the
+      meeting or unsuccessful request. Backups can last seven more days.
+      Emails, calendar entries and private link titles stay until I delete them.
+    </p>
+
+    <h2>Your rights</h2>
+    <p>
+      Email <a href="mailto:privacy@dro.place">privacy@dro.place</a> to access, correct
+      or delete your information, object to its use or ask me to restrict it.
+      You can also <a href="https://ico.org.uk/make-a-complaint/">complain to the UK Information Commissioner’s Office</a>.
+    </p>
+  </article>
+</Base>
+<style>
+  article { overflow-wrap: anywhere; }
+  h2 { font-size: 1.6rem; line-height: 1.2; text-align: left; margin: 2rem 0 .75rem; padding: 0; }
+  a { color: inherit; text-underline-offset: .15em; }
+</style>
