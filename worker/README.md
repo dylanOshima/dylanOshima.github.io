@@ -2,6 +2,43 @@
 
 Answers `www.dro.place/api/booking/*` for the page at `/book/`. What it must do is in [docs/booking.md](../docs/booking.md). Change that first.
 
+## Set up from a MacBook Pro
+
+Use the MBP for the browser and the Mac mini for the code and credentials. The preview uses simulated services. You only need the provider sign-ins to go live.
+
+**MBP Terminal.** Connect both Macs to Tailscale. Use your SSH destination for the mini in place of `mini` if needed.
+
+```sh
+ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:53682:127.0.0.1:53682 mini
+```
+
+**Inside that SSH session.** Use the checkout with the calendar and private links. The old public-only checkout lacks the port option. Keep this session open through Google sign-in.
+
+```sh
+cd ~/Documents/code/dylanOshima.github.io-links/worker
+git branch --show-current
+node --version
+npx wrangler login --device --browser=false
+```
+
+Expect `booking-links` and Node 22.24 or newer. Dependencies are already installed on the mini. Open the verification URL in the MBP browser and enter the code printed in this session. Run `npx wrangler whoami` on the mini and confirm the account owns `dro.place`. Skip login if already authenticated to that account. [Wrangler device sign-in](https://developers.cloudflare.com/workers/wrangler/commands/general/) needs no browser on the mini.
+
+**Owner checklist** when working with the release lead
+
+1. Leave the D1 commands in step 1 to the lead. Keep using the same mini account.
+2. Follow [Google](#2-google) in the MBP browser. At the terminal step run the following in the SSH session.
+
+   ```sh
+   npm run google:setup -- --port 53682
+   ```
+
+   Open the entire printed Google URL on the MBP. The [desktop app callback](https://developers.google.com/identity/protocols/oauth2/resources/loopback-migration) goes through SSH to the mini. Keep the terminal private. It displays credentials. No public callback, Google redirect URL entry or Tailscale Serve change is needed.
+3. In the MBP browser complete [Turnstile](#3-turnstile), [email](#4-email) and the rate limit in [step 6](#6-protect-the-route-then-deploy). Use only the production hostname for the real widget.
+4. In SSH run the seven secret prompts in [Secrets](#5-secrets), one at a time. Clear terminal scrollback with ⌘K when finished. Keep the client secret, refresh token, widget secret and login codes out of chat.
+5. Tell the lead when done and whether the GitHub site key variable is set. If it is missing, share only the **public site key**. The lead handles D1, the initial hash key, the Worker deployment and the unlinked site release once approved. Try [the real booking](#8-try-it) on the MBP before linking the page. After launch, use the same SSH destination without the port forward for [link management](#private-links).
+
+If port 53682 is occupied, choose a free port on both Macs. Update both numbers in the SSH forward and the helper’s port to match. If Google cannot connect, confirm the SSH terminal is still running the helper, and the browser is on the MBP that started SSH. If the helper already created a calendar, reuse it with `npm run google:setup -- --port 53682 --calendar "<calendar id>"`. Close SSH with `exit` once finished.
+
 ## Run it locally
 
 ```sh
@@ -9,7 +46,15 @@ cd worker && npm ci   # once
 npm run dev
 ```
 
-Serves `http://localhost:8787/api/booking/slots`. Google, Turnstile and email are fakes, so it needs no account. The owner's email, with its review link, is printed in the terminal.
+This starts the API at `http://localhost:8787/api/booking/slots`. To run the page too, use a second terminal in the site root with the public Turnstile test key.
+
+```sh
+PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA npm run dev -- --host 127.0.0.1 --port 4321
+```
+
+For a private preview from the MBP, forward the page port from MBP Terminal with `ssh -N -L 127.0.0.1:4321:127.0.0.1:4321 mini` and open [the booking page](http://127.0.0.1:4321/book/). Skip this if the mini already serves the preview over Tailscale. The browser calls the page’s own origin for slots and requests. Keep the Worker port local.
+
+Google, Turnstile and email are fakes, so it needs no account. The owner's email, with its review link, is printed in the terminal.
 
 - Any Turnstile token passes, except `fail`.
 - The caps apply here too. Delete `worker/.wrangler` to start again.
@@ -32,39 +77,40 @@ Serves `http://localhost:8787/api/booking/slots`. Google, Turnstile and email ar
 
 ## First set-up
 
-For the owner. Every step is free. Run commands in `worker/`.
+Full checklist for the person deploying. Use the free plans. Run commands in `worker/` on the mini. Skip completed steps and use the authenticated account from the MBP instructions above.
 
 ### 1. Cloudflare storage
 
 ```sh
-npx wrangler login
-npx wrangler d1 create dro-booking
+npx wrangler whoami
+npx wrangler d1 list
 ```
 
-Put the `database_id` it prints in `wrangler.jsonc`. It is not a secret. Then create the table:
+For a new database, run `npx wrangler d1 create dro-booking --update-config=false`. If it exists, reuse its UUID. Replace the all-zero `database_id` on the existing DB binding in `wrangler.jsonc`. Leave `wrangler.dev.jsonc` alone. Review pending migrations, then apply them once (requests and links on this branch).
 
 ```sh
+npx wrangler d1 migrations list DB --remote
 npx wrangler d1 migrations apply DB --remote
 ```
 
 ### 2. Google
 
 1. In [Google Cloud](https://console.cloud.google.com/), make a new project just for this, and turn on the **Google Calendar API**.
-2. Under **Google Auth Platform**, set who can use the app. Choose one:
+2. Under [Google Auth Platform](https://support.google.com/cloud/answer/15544987), set who can use the app. Choose one:
    - **Personal**, if it is offered. Only your own account can use it, it needs no review, and its token does not have the 7-day limit. It can only be chosen when the project is new.
    - **External**. Then go to **Audience** and press **Publish app**, so that it says **In production**. While it says **Testing**, the refresh token stops working after 7 days. You do not need Google's verification for your own use, but you will click through an "unverified app" warning.
-3. Under **Clients**, create a client of type **Desktop app**.
-4. Run `npm run google:setup` and follow it. It asks for two permissions: to see when you are busy, and to manage calendars it created itself. It creates a calendar named **Bookings**, then prints a refresh token and that calendar's id.
+3. Under **Clients**, create a **Desktop app** client if onboarding did not create one. Keep the client ID and secret for step 5.
+4. Run `npm run google:setup -- --port 53682` over the MBP tunnel, or `npm run google:setup` when the browser and terminal are on the same Mac. Enter the client ID and secret when prompted. Use the account whose calendar will take the bookings. It asks for two permissions: to see when you are busy, and to manage calendars it created itself. It creates a calendar named **Bookings**, then prints a refresh token and that calendar's id.
 
-If you published the app after getting a token, run the script again, because the old token still expires. Add `-- --calendar <id>` to keep the same Bookings calendar.
+If you published the app after getting a token, run the script again because the old token still expires. Use `npm run google:setup -- --port 53682 --calendar "<calendar id>"` over SSH to keep the same Bookings calendar.
 
 Google also ends a refresh token that is unused for six months, or if you remove the app's access.
 
 ### 3. Turnstile
 
-In the Cloudflare dashboard, add a Turnstile widget for the hostname `www.dro.place` only. Its secret goes in step 5.
+In the [Cloudflare dashboard](https://dash.cloudflare.com/), [add a Managed Turnstile widget](https://developers.cloudflare.com/turnstile/get-started/widget-management/dashboard/) for the hostname `www.dro.place` only. Its secret goes in step 5.
 
-Its site key is public. Save it as a GitHub repository variable (not a secret), which the Pages build passes to the page. The build fails without it:
+Its site key is public. Save it as a GitHub repository variable (not a secret), which the Pages build passes to the page. The build fails without it. In the [GitHub Actions variables](https://github.com/dylanOshima/dylanOshima.github.io/settings/variables/actions), add `PUBLIC_TURNSTILE_SITE_KEY` or run the following command.
 
 ```sh
 gh variable set PUBLIC_TURNSTILE_SITE_KEY --body "<site key>"
@@ -72,32 +118,37 @@ gh variable set PUBLIC_TURNSTILE_SITE_KEY --body "<site key>"
 
 ### 4. Email
 
-Under **Compute > Email Service**:
+Under [Compute > Email Service](https://developers.cloudflare.com/email-service/get-started/send-emails/) in Cloudflare, check existing senders before confirming DNS changes.
 
-1. In **Email Sending**, onboard `dro.place`. Let Cloudflare add its SPF, DKIM and DMARC records, and check that all three are there. Its DMARC policy rejects mail that fails, so if `dro.place` sends mail from anywhere else, set that up first.
+1. In **Email Sending**, onboard `dro.place`. Let Cloudflare add its SPF, DKIM and DMARC records, and check that all three are there. If no DMARC record exists, Cloudflare adds a reject policy. Preserve existing mail records and check alignment for any other senders first.
 2. In **Email Routing > Destination Addresses**, add your own address and open the link Cloudflare sends. On the free plan, mail reaches only verified addresses.
 
 ### 5. Secrets
 
-Run each one and paste the value when it asks:
+Run each command separately and paste the value at its prompt. On first use Wrangler may offer to create a draft Worker. Check the account and name `dro-booking` before accepting. Use your verified destination for OWNER_EMAIL, the actual primary calendar ID (usually your Gmail address) for GOOGLE_CALENDAR_ID, and the ID printed by the helper for GOOGLE_BOOKINGS_CALENDAR_ID. Use the Desktop client credentials and refresh token from step 2 and the private widget secret from step 3.
 
 ```sh
-npx wrangler secret put OWNER_EMAIL                   # the address verified in step 4
-npx wrangler secret put GOOGLE_CALENDAR_ID            # your main calendar, usually your Gmail address, not "primary"
-npx wrangler secret put GOOGLE_BOOKINGS_CALENDAR_ID   # from step 2
+npx wrangler secret put OWNER_EMAIL
+npx wrangler secret put GOOGLE_CALENDAR_ID
+npx wrangler secret put GOOGLE_BOOKINGS_CALENDAR_ID
 npx wrangler secret put GOOGLE_CLIENT_ID
 npx wrangler secret put GOOGLE_CLIENT_SECRET
-npx wrangler secret put GOOGLE_REFRESH_TOKEN          # from step 2
-npx wrangler secret put TURNSTILE_SECRET              # from step 3
+npx wrangler secret put GOOGLE_REFRESH_TOKEN
+npx wrangler secret put TURNSTILE_SECRET
+```
+
+The release lead generates HASH_KEY once on first deployment. Skip this command if it is already set.
+
+```sh
 openssl rand -hex 32 | npx wrangler secret put HASH_KEY
 ```
 
-Then clear the terminal, because it still shows the refresh token.
+Check the names with `npx wrangler secret list`. Clear the terminal scrollback because the Google step displays the refresh token.
 
 ### 6. Protect the route, then deploy
 
-1. **Rate limit.** The free plan has one rate limiting rule for the whole zone. Under **Security > Security rules**, check that it is not already in use. Then add: path starts with `/api/booking/`, 5 requests in 10 seconds for each IP address, block for 10 seconds.
-2. Deploy: `npx wrangler deploy`
+1. **Rate limit.** The free plan has one rate limiting rule for the whole zone. Under **Security > Security rules**, check that it is not already in use. If occupied, leave the existing rule intact and review before deploying. For an unused rule, match paths starting with `/api/booking/` and block for 10 seconds after 5 requests in 10 seconds per IP address.
+2. Check that the DNS entry for `www.dro.place` is proxied by Cloudflare and all eight secret names are present. Deploy with `npx wrangler deploy`.
 3. **Fail closed.** In the Worker's route settings, set the failure mode to **Fail closed**. Otherwise, once the daily limit is used up, requests skip the Worker and go to GitHub Pages. Check this again after any change to the route.
 
 ### 7. Put the page live, without links to it

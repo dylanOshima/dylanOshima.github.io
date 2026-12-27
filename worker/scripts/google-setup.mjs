@@ -1,5 +1,6 @@
 // Gets a Google refresh token and creates the Bookings calendar. Run it on your own computer:
 //   npm run google:setup
+//   npm run google:setup -- --port 53682   (browser on another computer, see README)
 //   npm run google:setup -- --calendar <id>   (new token, keep the calendar from an earlier run)
 import { createHash, randomBytes } from 'node:crypto';
 import { createServer } from 'node:http';
@@ -11,7 +12,12 @@ const SCOPES = [
   'https://www.googleapis.com/auth/calendar.app.created',
 ];
 
-const { values } = parseArgs({ options: { calendar: { type: 'string' } } });
+const { values } = parseArgs({ options: { calendar: { type: 'string' }, port: { type: 'string' } } });
+// Prefer an OS-assigned port unless the browser needs an SSH forward.
+const port = values.port === undefined ? 0 : Number(values.port);
+if (values.port !== undefined && (!/^\d+$/.test(values.port) || port < 1024 || port > 65535)) {
+  throw new Error('Use --port with a number from 1024 to 65535.');
+}
 
 const prompt = createInterface({ input: process.stdin, output: process.stdout });
 const clientId = (await prompt.question('Google client id: ')).trim();
@@ -37,7 +43,8 @@ const { code, redirectUri } = await new Promise((resolve, reject) => {
     if (code) resolve({ code, redirectUri });
     else reject(new Error(`Google refused: ${url.searchParams.get('error')}`));
   });
-  server.listen(0, '127.0.0.1', () => {
+  server.once('error', reject);
+  server.listen(port, '127.0.0.1', () => {
     const query = new URLSearchParams({
       client_id: clientId,
       redirect_uri: `http://127.0.0.1:${server.address().port}`,
