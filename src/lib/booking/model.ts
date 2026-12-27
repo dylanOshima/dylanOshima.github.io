@@ -50,7 +50,7 @@ export function availability(status: number, data: unknown) {
   if (status !== 200 || !record(data) || typeof data.timeZone !== 'string' || !data.timeZone
       || typeof data.durationMinutes !== 'number' || !Number.isSafeInteger(data.durationMinutes)
       || data.durationMinutes <= 0 || !Array.isArray(data.slots) || !data.slots.every(instant)) return null;
-  return { starts: data.slots, minutes: data.durationMinutes };
+  return { starts: data.slots, minutes: data.durationMinutes, title: data.title };
 }
 
 export function outcome(status: number, data: unknown) {

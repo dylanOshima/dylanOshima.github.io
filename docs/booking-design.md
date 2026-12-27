@@ -70,3 +70,13 @@ Only on 202 with status pending, hide the introduction and replace the picker an
 > Wednesday 6 January 2027, 02:00–02:30 (Asia/Tokyo)
 >
 > This is a request. If I accept, you’ll get a calendar invite by email. If you haven’t received an invite within seven days or by the meeting’s start, whichever comes first, please take that as a no.
+
+## Private links
+
+For a [private meeting link](booking.md#private-links), use the returned name as plain text for both the h1 and browser title. Let long names wrap. Show “Pick a time and I’ll send a calendar invite if I accept. A request doesn’t reserve the time.” Use the returned length and times. Keep the same local summary, details, recovery and sent states.
+
+If the code is malformed or either call returns `404 link_closed`, hide the introduction, picker and form. Focus a single alert saying “This link doesn’t work any more. Please ask me for a new one.” Do not offer public times or a public booking link.
+
+When the fragment changes, clear the previous meeting and entered details before loading the next one. Keep codes out of the rendered page and third-party URLs. Send them only in the booking API header.
+
+Before loading Turnstile, replace the code in the address bar with `#private`. Keep the code with that browser history entry for reload and back navigation. To share a meeting, use the original link from the owner.

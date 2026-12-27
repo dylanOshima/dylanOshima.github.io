@@ -1,4 +1,5 @@
 import { availability, errors, groupSlots, outcome, type Field } from './model';
+import { bookingApi, watchMeeting } from './link';
 import { challenge } from './challenge';
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -13,6 +14,12 @@ const reload = el('reload');
 const retry = el('retry');
 const progress = el('progress');
 const refused = new Set<number>();
+const heading = document.querySelector('h1')!;
+const intro = el('intro');
+const publicTitle = document.title;
+const publicHeading = heading.textContent;
+const publicIntro = intro.textContent;
+let meeting: { code: string | null };
 let zone: string | undefined;
 try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { /* fall back to UTC */ }
 let days: ReturnType<typeof groupSlots>;
@@ -86,15 +93,36 @@ day.onchange = () => {
   renderDay();
 };
 
+function closed() {
+  clearChoice();
+  form.reset();
+  intro.hidden = form.hidden = reload.hidden = true;
+  progress.textContent = '';
+  heading.textContent = publicHeading;
+  document.title = publicTitle;
+  alertAt('This link doesn’t work any more. Please ask me for a new one.', 'notice');
+  failure.focus();
+}
+
 async function load(focus = false, conflict = false) {
+  const active = meeting;
+  if (active.code === null) return closed();
   clearChoice();
   form.hidden = reload.hidden = true;
   alertAt(conflict ? 'That time is no longer available. Choose another time.' : '', 'notice');
   progress.textContent = 'Finding available times…';
   try {
-    const response = await fetch('/api/booking/slots', { signal: AbortSignal.timeout(15000) });
-    const result = availability(response.status, await response.json());
+    const { status, data, closed: isClosed } = await bookingApi(active.code);
+    if (active !== meeting) return;
+    if (isClosed) return closed();
+    const result = availability(status, data);
     if (!result) throw new Error();
+    if (active.code) {
+      const title = result.title;
+      if (typeof title !== 'string' || !title.trim() || [...title].length > 80) throw new Error();
+      heading.textContent = document.title = title;
+      intro.hidden = false;
+    } else if (result.title !== undefined) throw new Error();
     days = groupSlots(result.starts.filter(s => !refused.has(Date.parse(s))), result.minutes, zone || 'UTC');
     if (days.size) {
       progress.textContent = result.minutes + ' minutes · Times shown in ' + (zone ? 'your time zone (' + zone + ').' : 'UTC.');
@@ -108,6 +136,7 @@ async function load(focus = false, conflict = false) {
     progress.textContent = 'I don’t have any free times right now. Please check back later.';
     reload.textContent = 'Check again';
   } catch {
+    if (active !== meeting) return;
     progress.textContent = '';
     alertAt('I couldn’t load available times. Check your connection and try again.', 'notice');
     reload.textContent = 'Try again';
@@ -168,32 +197,30 @@ function busy(value: boolean) {
   enable();
 }
 
-async function request() {
+async function request(code: string) {
   try {
-    const response = await fetch('/api/booking/requests', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        start, name: input('name').value.trim(), email: input('email').value.trim(),
-        note: input('note').value.trim(), turnstileToken: token,
-      }),
-      signal: AbortSignal.timeout(30000),
-    });
-    return outcome(response.status, await response.json());
+    const response = await bookingApi(code, JSON.stringify({
+      start, name: input('name').value.trim(), email: input('email').value.trim(),
+      note: input('note').value.trim(), turnstileToken: token,
+    }));
+    return response.closed ? 'link_closed' : outcome(response.status, response.data);
   } catch { return 'unavailable' as const; }
 }
 
 form.onsubmit = async event => {
   event.preventDefault();
-  if (send.disabled || controls.disabled) return;
+  const active = meeting;
+  if (send.disabled || controls.disabled || active.code === null) return;
   const bad = fields.filter(field => !valid(field));
   if (bad.length) return invalid(bad);
   if (!navigator.onLine) return alertAt(offline);
   failure.textContent = '';
   busy(true);
-  const result = await request();
+  const result = await request(active.code);
+  if (active !== meeting) return;
   token = '';
   busy(false);
+  if (result === 'link_closed') return closed();
   if (result === 'pending') {
     el('intro').hidden = true;
     el('chosen').textContent = summary.textContent;
@@ -220,4 +247,19 @@ form.onsubmit = async event => {
   if (!details.hidden) bot.reset();
 };
 
-void load();
+watchMeeting(code => {
+  meeting = { code };
+  refused.clear();
+  form.reset();
+  for (const field of fields) mark(field, false);
+  busy(false);
+  el('sent').hidden = true;
+  el('chosen').textContent = '';
+  heading.textContent = publicHeading;
+  document.title = publicTitle;
+  intro.hidden = meeting.code !== '';
+  intro.textContent = meeting.code
+    ? 'Pick a time and I’ll send a calendar invite if I accept. A request doesn’t reserve the time.'
+    : publicIntro;
+  void load();
+});
