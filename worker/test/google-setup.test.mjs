@@ -39,6 +39,9 @@ it.each([false, true])('uses a loopback callback with a forwarded port set to %s
     expect(callback.hostname).toBe('127.0.0.1');
     expect(callback.port).toBeTruthy();
     if (forwarded) expect(callback.port).toBe(args[2]);
+    const ready = await fetch(new URL('/ready', callback));
+    expect(await ready.text()).toContain('Connected to the booking helper');
+    expect(ready.headers.get('cache-control')).toBe('no-store');
     // Simulate a denial so the helper never contacts Google.
     callback.searchParams.set('error', 'access_denied');
     expect((await fetch(callback)).status).toBe(404);

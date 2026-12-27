@@ -1,6 +1,6 @@
 // Gets a Google refresh token and creates the Bookings calendar. Run it on your own computer:
 //   npm run google:setup
-//   npm run google:setup -- --port 53682   (browser on another computer, see README)
+//   npm run google:setup:mbp   (browser on another computer, see README)
 //   npm run google:setup -- --calendar <id>   (new token, keep the calendar from an earlier run)
 import { createHash, randomBytes } from 'node:crypto';
 import { createServer } from 'node:http';
@@ -30,12 +30,18 @@ const state = randomBytes(24).toString('base64url');
 const { code, redirectUri } = await new Promise((resolve, reject) => {
   const server = createServer((request, response) => {
     const url = new URL(request.url, 'http://127.0.0.1');
+    response.setHeader('content-type', 'text/plain');
+    response.setHeader('cache-control', 'no-store');
+    response.setHeader('referrer-policy', 'no-referrer');
+    if (url.pathname === '/ready') {
+      response.end('Connected to the booking helper. Open the Google link from your terminal now.');
+      return;
+    }
     if (url.pathname !== '/' || url.searchParams.get('state') !== state) {
       response.writeHead(404).end();
       return;
     }
-    response.setHeader('content-type', 'text/plain');
-    response.end('Done. You can close this tab and go back to the terminal.');
+    response.end('Google returned to the booking helper. Check your terminal for the result. Keep this URL private.');
     const redirectUri = `http://127.0.0.1:${server.address().port}`;
     server.close();
     server.closeAllConnections();
@@ -56,6 +62,10 @@ const { code, redirectUri } = await new Promise((resolve, reject) => {
       code_challenge: createHash('sha256').update(verifier).digest('base64url'),
       code_challenge_method: 'S256',
     });
+    if (port) {
+      console.log(`Check the tunnel first in your browser: http://127.0.0.1:${port}/ready`);
+      console.log('Continue only if it says “Connected to the booking helper”. Keep the callback URL private.');
+    }
     console.log(`\nOpen this link, choose the account whose calendar takes the bookings, and tick every box:\n`);
     console.log(`https://accounts.google.com/o/oauth2/v2/auth?${query}\n`);
   });

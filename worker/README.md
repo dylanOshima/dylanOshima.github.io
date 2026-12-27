@@ -29,15 +29,17 @@ Expect `booking-links` and Node 22.24 or newer. Dependencies are already install
 2. Follow [Google](#2-google) in the MBP browser. At the terminal step run the following in the SSH session.
 
    ```sh
-   npm run google:setup -- --port 53682
+   npm run google:setup:mbp
    ```
+
+   On the MBP, first visit [the local connection check](http://127.0.0.1:53682/ready) while the helper is running. Expect “Connected to the booking helper”. If it fails, check the SSH forward before granting access. The plain `npm run google:setup` command picks a random port, so it will miss this tunnel.
 
    Open the entire printed Google URL on the MBP. The [desktop app callback](https://developers.google.com/identity/protocols/oauth2/resources/loopback-migration) goes through SSH to the mini. Keep the terminal private. It displays credentials. No public callback, Google redirect URL entry or Tailscale Serve change is needed.
 3. In the MBP browser complete [Turnstile](#3-turnstile), [email](#4-email) and the rate limit in [step 6](#6-protect-the-route-then-deploy). Use only the production hostname for the real widget.
 4. In SSH run the seven secret prompts in [Secrets](#5-secrets), one at a time. Clear terminal scrollback with ⌘K when finished. Keep the client secret, refresh token, widget secret and login codes out of chat.
 5. Tell the lead when done and whether the GitHub site key variable is set. If it is missing, share only the **public site key**. The lead handles D1, the initial hash key, the Worker deployment and the unlinked site release once approved. Try [the real booking](#8-try-it) on the MBP before linking the page. After launch, use the same SSH destination without the port forward for [link management](#private-links).
 
-If port 53682 is occupied, choose a free port on both Macs. Update both numbers in the SSH forward and the helper’s port to match. If Google cannot connect, confirm the SSH terminal is still running the helper, and the browser is on the MBP that started SSH. If the helper already created a calendar, reuse it with `npm run google:setup -- --port 53682 --calendar "<calendar id>"`. Close SSH with `exit` once finished.
+If port 53682 is occupied, choose a free port on both Macs. Update both numbers in the SSH forward and run `npm run google:setup -- --port <chosen-port>` with the same port. Use the connection check printed by the helper. If Google cannot connect, confirm the SSH terminal is still running the helper, and the browser is on the MBP that started SSH. If the helper already created a calendar, reuse it with `npm run google:setup:mbp -- --calendar "<calendar id>"`. The terminal must show both GOOGLE_REFRESH_TOKEN and GOOGLE_BOOKINGS_CALENDAR_ID before you count the setup as successful. If the browser lands on a failed callback, keep the full address private. Check only the port against the SSH tunnel. If they differ, stop that helper with Control-C and use the MBP command for a fresh login. Close SSH with `exit` once finished.
 
 ## Run it locally
 
@@ -100,7 +102,7 @@ npx wrangler d1 migrations apply DB --remote
    - **Personal**, if it is offered. Only your own account can use it, it needs no review, and its token does not have the 7-day limit. It can only be chosen when the project is new.
    - **External**. Then go to **Audience** and press **Publish app**, so that it says **In production**. While it says **Testing**, the refresh token stops working after 7 days. You do not need Google's verification for your own use, but you will click through an "unverified app" warning.
 3. Under **Clients**, create a **Desktop app** client if onboarding did not create one. Keep the client ID and secret for step 5.
-4. Run `npm run google:setup -- --port 53682` over the MBP tunnel, or `npm run google:setup` when the browser and terminal are on the same Mac. Enter the client ID and secret when prompted. Use the account whose calendar will take the bookings. It asks for two permissions: to see when you are busy, and to manage calendars it created itself. It creates a calendar named **Bookings**, then prints a refresh token and that calendar's id.
+4. Run `npm run google:setup:mbp` over the MBP tunnel, or `npm run google:setup` when the browser and terminal are on the same Mac. Enter the client ID and secret when prompted. Use the account whose calendar will take the bookings. It asks for two permissions: to see when you are busy, and to manage calendars it created itself. It creates a calendar named **Bookings**, then prints a refresh token and that calendar's id.
 
 **If Google says “only be accessed by developer-approved testers”**
 
@@ -108,10 +110,10 @@ The name at the start of that error is the app’s display name. Check the audie
 
 1. On the MBP open [Google Auth Platform → Clients](https://console.cloud.google.com/auth/clients) and select the project containing the exact Desktop client ID you entered. Then open [Audience](https://console.cloud.google.com/auth/audience).
 2. For **External → Testing**, go to **Test users → Add users**, enter the Google account that owns the calendar, and save. Only the owner signs in. Guests never need to be testers. For **Personal**, use the Google account that created the app. If you still see a testing error, double-check the project and client ID.
-3. While the helper is waiting, reopen its URL on the MBP and select that account. If it exited, restart it in the same SSH session with `npm run google:setup -- --port 53682` and open the new URL.
+3. While the helper is waiting, reopen its URL on the MBP and select that account. If it exited, restart it in the same SSH session with `npm run google:setup:mbp` and open the new URL.
 4. [Testing access expires after seven days](https://support.google.com/cloud/answer/15549945) for these Calendar permissions. For ongoing use with an External app, set **Audience → Publish app** before generating the final token. This changes who can authorize the Google app. It does not publish the booking page.
 
-If you published the app after getting a token, run the script again because the old token still expires. Use `npm run google:setup -- --port 53682 --calendar "<calendar id>"` over SSH to keep the same Bookings calendar.
+If you published the app after getting a token, run the script again because the old token still expires. Use `npm run google:setup:mbp -- --calendar "<calendar id>"` over SSH to keep the same Bookings calendar.
 
 Google also ends a refresh token that is unused for six months, or if you remove the app's access.
 

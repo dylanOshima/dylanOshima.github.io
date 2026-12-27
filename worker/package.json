@@ -12,6 +12,7 @@
     "test": "vitest run",
     "build": "wrangler deploy --dry-run --outdir dist",
     "google:setup": "node scripts/google-setup.mjs",
+    "google:setup:mbp": "node scripts/google-setup.mjs --port 53682",
     "links": "node --disable-warning=ExperimentalWarning scripts/links.mjs"
   },
   "devDependencies": {
