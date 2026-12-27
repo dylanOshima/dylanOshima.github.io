@@ -153,4 +153,3 @@ export async function cleanUp(db: D1Database, now: number, config: Config): Prom
     db.prepare(`DELETE FROM requests WHERE status IN ('declined', 'expired', 'approving') AND created_at <= ?`).bind(cutoff),
   ]);
 }
-
