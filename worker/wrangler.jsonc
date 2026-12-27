@@ -24,8 +24,7 @@
     {
       "binding": "DB",
       "database_name": "dro-booking",
-      // Replace with the id printed by `wrangler d1 create dro-booking`. It is not a secret.
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      "database_id": "cbe526d2-23ff-4a83-a64f-2a4b978f78ad"
     }
   ],
   "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["booking@dro.place"] }],
