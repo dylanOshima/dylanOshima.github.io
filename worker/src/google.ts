@@ -86,13 +86,20 @@ export class Google {
     env: Env,
     request: { id: string; start_at: number; end_at: number; email: string; title: string | null },
   ): Promise<CalendarEvent> {
+    const owner = env.OWNER_EMAIL.trim();
+    const attendees = [{ email: owner }];
+    if (request.email.toLowerCase() !== owner.toLowerCase()) attendees.push({ email: request.email });
+
     const event = {
       id: eventId(request.id),
       summary: request.title ?? config.eventTitle,
       description: request.title === null ? config.eventDescription : config.linkEventDescription,
       start: { dateTime: toIso(request.start_at), timeZone: config.timeZone },
       end: { dateTime: toIso(request.end_at), timeZone: config.timeZone },
-      attendees: [{ email: request.email }],
+      attendees,
+      // The owner edits via calendar sharing. Guest permissions apply to everyone.
+      guestsCanModify: false,
+      guestsCanSeeOtherGuests: false,
       guestsCanInviteOthers: false,
     };
     const path = `${eventsPath(env)}?sendUpdates=all&conferenceDataVersion=1`;

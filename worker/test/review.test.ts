@@ -74,7 +74,7 @@ describe('the review page', () => {
 });
 
 describe('approve', () => {
-  it('creates one event with fixed wording and invites the guest', async () => {
+  it('creates one event with fixed wording and invites the owner and guest', async () => {
     const token = await booked();
     const [{ id } = { id: '' }] = await t.rows();
     expect((await t.decide(token, 'approve')).status).toBe(200);
@@ -87,7 +87,9 @@ describe('approve', () => {
         description: config.eventDescription,
         start: { dateTime: SLOT, timeZone: 'Europe/London' },
         end: { dateTime: '2027-01-05T17:30:00Z', timeZone: 'Europe/London' },
-        attendees: [{ email: `guest${people}@example.com` }],
+        attendees: [{ email: MAIN }, { email: `guest${people}@example.com` }],
+        guestsCanModify: false,
+        guestsCanSeeOtherGuests: false,
         guestsCanInviteOthers: false,
         hangoutLink: 'https://meet.google.com/fake-link',
         conferenceData: {
@@ -100,6 +102,13 @@ describe('approve', () => {
       },
     ]);
     expect(id.replaceAll('-', '')).toMatch(/^[0-9a-v]{5,1024}$/);
+  });
+
+  it('invites the approval inbox just once when the owner books with a different case', async () => {
+    t.env.OWNER_EMAIL = 'Inbox@example.com';
+    expect((await t.book({ start: SLOT, email: 'inbox@example.com' })).status).toBe(202);
+    expect((await t.decide(t.fakes.token, 'approve')).status).toBe(200);
+    expect([...t.fakes.events.values()][0]!.attendees).toEqual([{ email: 'Inbox@example.com' }]);
   });
 
   it('works once', async () => {
@@ -184,6 +193,7 @@ describe('the Meet link', () => {
     expect(await response.text()).toContain(NO_LINK);
     expect((await t.decide(token, 'approve')).status).toBe(410);
     expect(t.fakes.events.size).toBe(1);
+    expect([...t.fakes.events.values()][0]!.attendees).toEqual([{ email: MAIN }, { email: `guest${people}@example.com` }]);
     expect(await statuses()).toEqual(['approved']);
   });
 

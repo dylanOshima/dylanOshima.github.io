@@ -1,6 +1,6 @@
 # Booking page
 
-A visitor asks for a time on `/book/`. The owner approves or declines from an email. Only an approval creates a calendar event, and Google then sends the guest the invite.
+A visitor asks for a time on `/book/`. The owner approves or declines from an email. Only an approval creates a calendar event, and Google then invites the guest and the owner.
 
 This is the contract between the page (`src/pages/book.astro`) and the Worker (`worker/`). Change it here first.
 
@@ -11,7 +11,7 @@ This is the contract between the page (`src/pages/book.astro`) and the Worker (`
 - **D1**: requests and their status.
 - **Turnstile**: bot check, verified by the Worker.
 - **Cloudflare Email**: mail to the owner only. On the free plan it cannot reach guests.
-- **Google Calendar**: free/busy, and the event on approval. Only the account handling bookings signs in. Its `calendar.app.created` grant lets the app create a separate calendar and manage events there. For bookings under the personal account use `calendar.freebusy`. For the dedicated booking account use `calendar.events.freebusy` instead, with the owner's personal calendar shared as free/busy only. Check both the personal and booking calendars for conflicts. Keep the approval inbox separate from the calendar credentials. Never invite the owner's personal address as a workaround for sharing.
+- **Google Calendar**: free/busy, and the event on approval. Only the account handling bookings signs in. Its `calendar.app.created` grant lets the app create a separate calendar and manage events there. For bookings under the personal account use `calendar.freebusy`. For the dedicated booking account use `calendar.events.freebusy` instead, with the owner's personal calendar shared as free/busy only. Check both the personal and booking calendars for conflicts. Keep the approval inbox separate from the calendar credentials. Invite the verified approval inbox on each approved event. Grant the owner editing rights on Website bookings through Google Calendar sharing. Keep guest editing, inviting others and guest list visibility off.
 
 The Worker is deployed by hand with the owner's login, never from the Pages workflow. `workers.dev` and preview URLs are off, so the only way in is the route. The route fails closed.
 
@@ -67,7 +67,7 @@ Page for the owner, from the email. It shows the request with Approve and Declin
 
 ### `POST /api/booking/review`
 
-Form post with `token` and `action` (`approve` or `decline`). Approve checks the calendar again, creates the event with the guest invited, and marks it approved. The page shows the guest's full address and says that it is not verified. The invite has a fixed title and description from the settings: nothing the visitor typed. The event gets a Google Meet link in the same call, so the guest has a way to join. If Google makes none, the approval stands and the page tells the owner to add one. Decline tells the guest nothing.
+Form post with `token` and `action` (`approve` or `decline`). Approve checks the calendar again, creates the event with the guest and owner invited, and marks it approved. The page shows the guest's full address and says that it is not verified. The invite has a fixed title and description from the settings: nothing the visitor typed. The event gets a Google Meet link in the same call, so the guest has a way to join. If Google makes none, the approval stands and the page tells the owner to add one. Decline tells the guest nothing.
 
 - Before calling Google, one atomic D1 statement claims the time: it succeeds only if no other request that overlaps, buffer included, is being approved or is approved. Two requests for one time can never both become events.
 - The event id is derived from the request id, so a retry after a lost reply or a half-finished approval finds the same event instead of making a second one. "Already exists" from Google counts as success.

@@ -181,6 +181,10 @@ describe('a request through a link', () => {
     expect(event).toMatchObject({
       summary: 'Tea & <b>"talk"</b> 😀',
       description: 'If you cannot make it, please decline this invite.',
+      attendees: [{ email: MAIN }, { email: `guest${people}@example.com` }],
+      guestsCanModify: false,
+      guestsCanInviteOthers: false,
+      guestsCanSeeOtherGuests: false,
       end: { dateTime: '2027-01-05T17:45:00Z' },
     });
     expect(JSON.stringify(event)).not.toContain('Ada');
