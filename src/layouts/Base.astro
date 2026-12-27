@@ -23,6 +23,8 @@ interface Props {
   background?: boolean;
 }
 
+const pathname = Astro.url.pathname;
+const isBooking = pathname === '/book/' || pathname === '/book';
 const {
   title,
   description = 'Software, project notes and experiments by Dylan R. Oshima.',
@@ -44,7 +46,6 @@ const navItems = [
   { label: 'Blog', href: '/blog/', order: 2 },
   { label: 'Lab', href: '/lab/', order: 4 },
 ].sort((a, b) => a.order - b.order);
-const pathname = Astro.url.pathname;
 
 ---
 <!doctype html>
@@ -104,7 +105,7 @@ const pathname = Astro.url.pathname;
     </main>
     <footer class="site-footer">
       <span>&copy; {new Date().getFullYear()} DRO</span>
-      {bookingOpen && pathname !== '/book/' && pathname !== '/book' && <a href="/book/">Request a meeting</a>}
+      {bookingOpen && !isBooking && <a href="/book/">Request a meeting</a>}
       {home && <a href="/privacy/">Privacy policy</a>}
     </footer>
   </body>

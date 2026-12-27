@@ -1,3 +1,4 @@
+import { color } from '../../../brand/tokens/tokens.json';
 import { Harmonograph, generatePendulumParams } from './model';
 import type { HarmonographProps } from './props';
 
@@ -29,8 +30,9 @@ export function mount(el: HTMLElement, props: HarmonographProps): () => void {
 
   let t = 1;
   let raf: number | undefined;
-  // Decorative backgrounds can stay on their first frame. The lab has its own controls.
-  let paused = !props.controls && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let paused = motion.matches;
+  let pause: HTMLButtonElement | undefined;
 
   const size = () => {
     const rect = el.getBoundingClientRect();
@@ -53,9 +55,9 @@ export function mount(el: HTMLElement, props: HarmonographProps): () => void {
       else ctx.lineTo(x, y);
     }
     const gradient = ctx.createRadialGradient(cx, cy, 20, cx, cy, dim / 2);
-    gradient.addColorStop(0, '#833ab4');
-    gradient.addColorStop(0.45, '#fd1d1d');
-    gradient.addColorStop(1, '#fcb045');
+    gradient.addColorStop(0, color.violet);
+    gradient.addColorStop(0.45, color.coral);
+    gradient.addColorStop(1, color.amber);
     ctx.strokeStyle = gradient;
     ctx.globalAlpha = 0.3;
     ctx.stroke();
@@ -63,7 +65,11 @@ export function mount(el: HTMLElement, props: HarmonographProps): () => void {
 
   const tick = () => {
     raf = undefined;
-    if (paused || t > NUM_POINTS) return;
+    if (paused) return;
+    if (t >= NUM_POINTS) {
+      setPaused(true);
+      return;
+    }
     t += 1;
     draw();
     raf = requestAnimationFrame(tick);
@@ -72,9 +78,21 @@ export function mount(el: HTMLElement, props: HarmonographProps): () => void {
     if (raf === undefined && !paused) raf = requestAnimationFrame(tick);
   };
 
+  const setPaused = (value: boolean) => {
+    paused = value;
+    if (pause) pause.textContent = paused ? 'Play' : 'Pause';
+    if (!paused) {
+      if (t >= NUM_POINTS) t = 0;
+      start();
+    }
+  };
+  const onMotionChange = () => {
+    if (motion.matches || !props.controls) setPaused(motion.matches);
+  };
+  motion.addEventListener('change', onMotionChange);
+
   size();
   draw();
-  start();
 
   const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { size(); draw(); }) : undefined;
   observer?.observe(el);
@@ -82,14 +100,9 @@ export function mount(el: HTMLElement, props: HarmonographProps): () => void {
   let bar: HTMLElement | undefined;
   if (props.controls) {
     bar = document.createElement('div');
-    const pause = document.createElement('button');
+    pause = document.createElement('button');
     pause.type = 'button';
-    pause.textContent = 'Pause';
-    pause.addEventListener('click', () => {
-      paused = !paused;
-      pause.textContent = paused ? 'Play' : 'Pause';
-      if (!paused) start();
-    });
+    pause.addEventListener('click', () => setPaused(!paused));
     const save = document.createElement('button');
     save.type = 'button';
     save.textContent = 'Save PNG';
@@ -103,7 +116,10 @@ export function mount(el: HTMLElement, props: HarmonographProps): () => void {
     el.appendChild(bar);
   }
 
+  setPaused(paused);
+
   return () => {
+    motion.removeEventListener('change', onMotionChange);
     paused = true;
     if (raf !== undefined) cancelAnimationFrame(raf);
     observer?.disconnect();
