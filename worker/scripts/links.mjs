@@ -54,7 +54,7 @@ export function readSettings(options, today) {
     [, settings.day_start, settings.day_end] = match;
   }
   if (bookings !== undefined) {
-    if (!/^(none|[1-9]\d{0,5})$/.test(bookings)) throw new Refused('--bookings must be 1 or more, or none.');
+    if (!/^(none|[1-9]\d{0,5})$/.test(bookings)) throw new Refused('--bookings must be 1 to 999999, or none.');
     settings.max_bookings = bookings === 'none' ? null : Number(bookings);
   }
   if (until !== undefined) {
@@ -115,7 +115,7 @@ function describe(link, local, now) {
     `${link.id}  ${link.title}`,
     `  ${link.minutes} minutes, ${days} ${link.day_start}-${link.day_end}`,
     `  Bookings: ${link.max_bookings ?? 'no limit'}. Last day: ${link.last_day ?? 'none'}.`,
-    `  ${link.waiting} waiting, ${link.used - link.waiting} approved`,
+    `  ${link.waiting} waiting, ${link.used - link.waiting} used`,
     `  ${closed ? `Does not work: ${closed}` : full ? 'Takes no more requests until you decide the waiting ones' : 'Works'}`,
     `  ${origin}/book/#${link.code}`,
   ].join('\n');
@@ -155,6 +155,11 @@ async function main(argv) {
     (!takesOptions && Object.keys(options).length)
   ) {
     throw new Refused(USAGE);
+  }
+
+  // A blank id, such as an unset shell variable, must never mean another link.
+  if (!['new', 'list'].includes(command) && !/^[0-9a-f]{6}$/.test(subject)) {
+    throw new Refused(`${JSON.stringify(subject)} is not a link id. See "list".`);
   }
 
   const now = Date.now();

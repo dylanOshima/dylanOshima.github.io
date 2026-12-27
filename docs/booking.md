@@ -29,7 +29,7 @@ Secrets and private values are Worker secrets, never in this public repository: 
 
 ## Which times are offered
 
-- Starts every 30 minutes from the start of the day, in the owner's time zone. The meeting must end by the end of the day.
+- Starts every 30 minutes from the start of the day, in the owner's time zone. The meeting must end by the end of the day on the clock, also when the clocks change during it.
 - The buffer applies before and after everything busy.
 - Google's free/busy answer decides what is busy: all-day events marked busy block the day, events marked free do not.
 - An error for the calendar inside a successful free/busy answer counts as unavailable.
@@ -115,7 +115,7 @@ A link lets someone ask, never book, so the code is stored as it is and the owne
 | Name | required | 1 to 80 characters. **The guest sees it**, on the page and in the invite |
 | Minutes | the public length | 15 to 180, in steps of 5 |
 | Days and hours | the public ones | Owner's time zone, same day, long enough for one meeting |
-| Bookings | no limit | 1 or more. Counts requests that wait, are being approved, or are approved |
+| Bookings | no limit | 1 to 999999. Counts requests that wait, are being approved, or are approved |
 | Last day | none | The last day a meeting can be on |
 | On or off | on | |
 
@@ -138,7 +138,7 @@ Without the header, everything works as described above. With it:
 
 1. Order of checks for a request: as above, with the link looked up after Turnstile and before the caps. Its limits are enforced inside the same conditional insert, so simultaneous requests cannot pass the last booking together, and switching a link off takes effect at once.
 2. A link has its own cap of 5 waiting requests, in place of the caps per email, per IP address and in total. So strangers who fill the public page cannot block a link, and a leaked link cannot close the public page. The first rate limit, Turnstile and approval still apply.
-3. A request keeps a copy of the link's name and its own start and end. Changing, switching off or removing a link later does not change requests that were already made.
+3. A request keeps a copy of the link's name and its own start and end. Changing, switching off or removing a link later does not change requests that were already made. A request that is being sent during an edit may still use the settings from just before it: the owner sees its name and time before approving.
 4. Times are compared with every other claim, public or not, whatever their lengths.
 5. The invite has the link's name as its title. Its description only asks the guest to decline if they cannot make it, and does not name the public page. Still nothing the visitor typed.
 6. The owner's email and the review page say which link was used. The email subject stays the same for all.
@@ -158,7 +158,7 @@ npm run links -- on <id>
 npm run links -- remove <id>
 ```
 
-- `new` prints the full link. `list` shows for each: short id, name, settings, waiting and approved counts, whether it works and why not, and the full link.
+- `new` prints the full link. `list` shows for each: short id, name, settings, how many requests wait and how many bookings are used, whether it works and why not, and the full link.
 - `edit` changes only what is given. `--bookings none` and `--until none` take a limit away.
 - `remove` asks first. It is for good; `off` is not.
 - Bad input is refused with a plain message and changes nothing. Names with quotes, emoji and semicolons work and cannot change the SQL.

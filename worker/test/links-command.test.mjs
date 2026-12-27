@@ -77,6 +77,15 @@ describe('options', () => {
 });
 
 describe.concurrent('with a local database', () => {
+  it.each(['edit', 'on', 'off', 'remove'])('%s refuses a blank or malformed id before it reaches the database', async (command) => {
+    const { links } = setUp();
+    for (const id of ['', ' ', 'abc', "a' OR 1=1"]) {
+      const answer = await links([command, id, ...(command === 'edit' ? ['--minutes', '45'] : [])], 'yes\n');
+      expect(answer.code).toBe(1);
+      expect(answer.stderr).toContain('is not a link id');
+    }
+  });
+
   it('makes, lists, changes, switches and removes links', async () => {
     const { links, wrangler } = setUp();
     const early = await links(['list']);
@@ -86,7 +95,7 @@ describe.concurrent('with a local database', () => {
 
     const plain = await links(['new', 'Coffee']);
     expect(plain.stderr).toBe('');
-    expect(plain.stdout).toMatch(/^[0-9a-f]{6}  Coffee\n  30 minutes, mon,tue,wed,thu,fri 17:00-20:00\n  Bookings: no limit\. Last day: none\.\n  0 waiting, 0 approved\n  Works\n  http:\/\/localhost:4321\/book\/#[\w-]{22}\n$/);
+    expect(plain.stdout).toMatch(/^[0-9a-f]{6}  Coffee\n  30 minutes, mon,tue,wed,thu,fri 17:00-20:00\n  Bookings: no limit\. Last day: none\.\n  0 waiting, 0 used\n  Works\n  http:\/\/localhost:4321\/book\/#[\w-]{22}\n$/);
 
     const name = `Sam's "talk"; DROP TABLE links; -- $(id) \`x\` 😀`;
     const made = await links(['new', name, '--minutes', '45', '--days', 'mon,wed', '--hours', '09:00-12:00', '--bookings', '5', '--until', '2099-03-31']);
@@ -140,7 +149,7 @@ describe.concurrent('with a local database', () => {
     await wrangler('execute', 'DB', '--command',
       `INSERT INTO requests (id, status, start_at, end_at, name, email, note, ip_hash, token_hash, created_at, expires_at, link_id) VALUES ${rows.join()}; UPDATE links SET past_bookings = 1 WHERE id = '${id}'`);
     const full = (await links(['list'])).stdout;
-    expect(full).toContain('5 waiting, 3 approved\n  Takes no more requests until you decide the waiting ones');
+    expect(full).toContain('5 waiting, 3 used\n  Takes no more requests until you decide the waiting ones');
     expect((await links(['edit', id, '--bookings', '8'])).stdout).toContain('Does not work: all its bookings are used');
   });
 });

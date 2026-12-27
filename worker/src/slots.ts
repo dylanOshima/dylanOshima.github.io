@@ -61,7 +61,12 @@ export function candidateSlots(now: number, config: Config): number[] {
           ? times[0]
           : times.filter((time) => time + offsetAt(time, timeZone) === local).sort((a, b) => a - b)[0];
       // A time skipped when the clocks go forward has no start.
-      if (start !== undefined && start >= now + config.noticeHours * HOUR) slots.push(start);
+      if (start === undefined || start < now + config.noticeHours * HOUR) continue;
+      // A meeting during that change ends an hour later on the clock.
+      const end = endOf(start, config);
+      const closes = day + minutesOf(config.dayEnd) * MINUTE;
+      if (offsets.length > 1 && end + offsetAt(end, timeZone) > closes) continue;
+      slots.push(start);
     }
   }
   return slots;

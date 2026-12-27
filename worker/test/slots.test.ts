@@ -44,6 +44,13 @@ describe('offered times', () => {
       '2027-10-31T02:00:00Z',
     ]);
   });
+
+  it('offers no meeting that ends too late because the clocks change during it', () => {
+    const night = { weekdays: [0], dayStart: '00:30', dayEnd: '02:30', durationMinutes: 60 };
+    // From 00:30 to 02:30 on the clock is one hour that night.
+    expect(on('2027-03-20T12:00:00Z', '2027-03-28', night)).toEqual(['2027-03-28T00:30:00Z']);
+    expect(on('2027-03-20T12:00:00Z', '2027-03-28', { ...night, durationMinutes: 120 })).toEqual([]);
+  });
 });
 
 describe('GET slots', () => {
