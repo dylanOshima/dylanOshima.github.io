@@ -96,7 +96,7 @@ code, pre, kbd, .eyebrow, .article-date, .post-list-date, .figure a {
   border-bottom: 1px solid var(--color-rule);
 }
 .figure { text-align: center; }
-.figure img { max-height: 12rem; object-fit: contain; }
+.figure img { margin-inline: auto; max-height: 12rem; object-fit: contain; }
 .home .introduction {
   grid-template-columns: minmax(0, 1fr) 38%;
   padding-block: var(--space-5) var(--space-10);
@@ -129,7 +129,7 @@ code, pre, kbd, .eyebrow, .article-date, .post-list-date, .figure a {
 .prose :is(h2,h3) { scroll-margin-top: var(--space-6); }
 .prose pre { overflow-x: auto; padding: var(--space-4); }
 .prose :not(pre) > code { background: var(--color-subtle); padding: .08em .22em; }
-.prose ul, .prose ol { padding-left: 1.3em; }
+.prose ul:not(.post-list), .prose ol { padding-left: 1.3em; }
 ul.post-list { padding: 0; list-style: none; }
 .post-list-item {
   display: grid;
@@ -186,6 +186,6 @@ ul.post-list { padding: 0; list-style: none; }
   .masthead nav { width: 100%; }
 }
 @media (forced-colors: active) {
-  .site-nav a[aria-current] { outline: 2px solid Highlight; }
+  .site-nav a[aria-current] { border: 2px solid Highlight; }
   .site-title img { background: white; forced-color-adjust: none; }
 }

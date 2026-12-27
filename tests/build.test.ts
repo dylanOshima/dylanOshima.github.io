@@ -74,7 +74,7 @@ describe('astro build', () => {
     expect(policy).toContain('mailto:privacy@dro.place');
     const text = policy.replace(/<[^>]*>/g, '');
     expect(text).toContain('GitHub Pages and Cloudflare');
-    expect(text).toContain('site. Google provides');
+    expect(text).toContain('The fonts are served from this site.');
     expect(text).toContain('the Google API Services User Data Policy');
     expect(html('book').replace(/<[^>]*>/g, '')).toContain('meeting. Privacy policy');
     expect(policy.includes('href="/book/"')).toBe(bookingOpen);
@@ -93,7 +93,7 @@ describe('astro build', () => {
     // Build the opposite setting in isolation, leaving the actual site untouched.
     const root = mkdtempSync(join(tmpdir(), 'dro-launch-'));
     try {
-      for (const file of ['src', 'content', 'astro.config.mjs', 'package.json', 'tsconfig.json']) {
+      for (const file of ['src', 'content', 'brand', 'astro.config.mjs', 'package.json', 'tsconfig.json']) {
         cpSync(file, join(root, file), { recursive: true });
       }
       symlinkSync(join(process.cwd(), 'node_modules'), join(root, 'node_modules'), 'junction');
@@ -128,25 +128,51 @@ describe('astro build', () => {
   });
 });
 
-describe('home page fidelity (regressions from the 2021 site)', () => {
-  it('keeps the original intro blurb with its dynamic greeting, age and location', () => {
+describe('Fine Line home page', () => {
+  const styles = () => [...html('').matchAll(/href="(\/_astro\/[^"]+\.css)"/g)]
+    .map((m) => readFileSync(join(out, m[1]!), 'utf8')).join('\n');
+
+  it('introduces Dylan and links to the published project and experiment', () => {
     const home = html('');
     expect(home).toContain('id="welcome-msg"');
-    expect(home).toContain('id="curr-age"');
-    expect(home).toContain('id="curr-loc"');
-    expect(home).toContain('Come get to know me!');
+    expect(home).toContain('I’m Dylan R. Oshima.');
+    expect(home).toContain('I build software and write about the decisions behind it.');
+    expect(home).toContain('href="/work/#publishing-from-obsidian"');
+    expect(html('work')).toContain('<h2 id="publishing-from-obsidian">Publishing from Obsidian</h2>');
+    expect(home).toContain('href="/lab/harmonograph-playground/"');
   });
 
-  it('orders the nav Bio, Blog, Work with whitespace between items so text-align: justify spreads them', () => {
+  it('includes Lab in the main navigation and marks the active section', () => {
     const nav = html('').match(/<ul[^>]*site-nav[^>]*>([\s\S]*?)<\/ul>/)?.[1] ?? '';
-    const labels = [...nav.matchAll(/<a[^>]*>([^<]+)<\/a>/g)].map((m) => m[1].trim());
-    expect(labels).toEqual(['Bio', 'Blog', 'Work']);
-    expect(nav).not.toMatch(/<\/li><li/);
+    const labels = [...nav.matchAll(/<a[^>]*>([^<]+)<\/a>/g)].map((m) => m[1]!.trim());
+    expect(labels).toEqual(['Bio', 'Blog', 'Work', 'Lab']);
+    expect(html('lab/harmonograph-playground')).toContain('href="/lab/" aria-current="page"');
+  });
+
+  it('ships the fonts locally', () => {
+    const css = styles();
+    expect(html('') + css).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
+    const fonts = [...css.matchAll(/url\(["']?(\/_astro\/[^"')]+\.woff2)/g)].map((m) => m[1]!);
+    for (const family of ['karla', 'lato', 'ubuntu-mono']) {
+      expect(fonts.some((url) => url.startsWith('/_astro/' + family + '-'))).toBe(true);
+    }
+    for (const font of fonts) expect(existsSync(join(out, font)), font).toBe(true);
+  });
+
+  it('renders the icon, wordmark and still drawing as SVGs', () => {
+    const home = html('');
+    const icon = home.match(/type="image\/svg\+xml" href="([^"]+)"/)?.[1];
+    const images = [...home.matchAll(/<img src="([^"]+)"/g)].map((m) => m[1]);
+    expect(images).toHaveLength(2);
+    for (const url of [icon, ...images]) {
+      expect(url).toMatch(/^(data:image\/svg\+xml,|\/_astro\/.*\.svg$)/);
+      const svg = url!.startsWith('data:') ? decodeURIComponent(url!) : readFileSync(join(out, url!), 'utf8');
+      expect(svg).toContain('<svg');
+      expect(svg).not.toMatch(/<(animate|script)/);
+    }
   });
 
   it('constrains main content to the centred text column', () => {
-    const cssFiles = [...html('').matchAll(/href="(\/_astro\/[^"]+\.css)"/g)].map((m) => m[1]);
-    const css = cssFiles.map((f) => readFileSync(join(out, f), 'utf8')).join('\n') + html('');
-    expect(css).toMatch(/main\{[^}]*width:var\(--text-width\)[^}]*\}|main\{[^}]*max-width:var\(--text-width\)/);
+    expect(styles()).toMatch(/main[^{]*\{[^}]*width:var\(--text-width\)[^}]*margin-inline:auto/);
   });
 });
