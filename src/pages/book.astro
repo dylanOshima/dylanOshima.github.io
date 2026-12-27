@@ -193,20 +193,42 @@ import Base from '../layouts/Base.astro';
     justify-self: center;
     width: min(100%, 2.875rem);
     aspect-ratio: 1;
-    background: var(--color-subtle);
+    isolation: isolate;
+    background: transparent;
     border-radius: 50%;
-    border-color: transparent;
+    border: 0;
     padding: 0;
   }
-  #days :global(button:disabled) { color: var(--color-muted); font-weight: normal; background: transparent; }
+  /* Keep the full tap target even when a day column is narrower than 44px. */
+  #days :global(button:enabled::before) {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    box-sizing: border-box;
+    inset: 0;
+    margin: auto;
+    width: calc(100% - var(--space-1));
+    aspect-ratio: 1;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    background: var(--color-subtle);
+  }
+  #days :global(button:hover::before) { border-color: var(--color-link); }
+  #days :global(button:disabled) { color: var(--color-muted); font-weight: normal; }
+  #days :global(button[aria-pressed=true]) { color: var(--color-paper); }
+  #days :global(button[aria-pressed=true]::before) {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+  }
   #days :global([aria-current=date]::after) {
     content: "";
     position: absolute;
-    inset: auto 0 8%;
+    inset: auto 0 20%;
     width: 4px;
     height: 4px;
     margin: auto;
-    background: currentColor;
+    border: 2px solid currentColor;
+    box-sizing: border-box;
     border-radius: 50%;
   }
   .zone { margin-top: var(--space-5); }
@@ -217,7 +239,7 @@ import Base from '../layouts/Base.astro';
   #times :global(button) { flex: 1; padding-inline: var(--space-2); }
   #times :global(.next-time) { flex: 0 0 4.75rem; }
   #times :global([aria-pressed=true]::before) { content: "✓ "; font: .85em system-ui; }
-  #lengths :global(button[aria-pressed=true]), #days :global(button[aria-pressed=true]),
+  #lengths :global(button[aria-pressed=true]),
   #times :global(button[aria-pressed=true]), #times :global(.next-time), #send {
     background: var(--color-ink);
     color: var(--color-paper);
@@ -257,6 +279,7 @@ import Base from '../layouts/Base.astro';
     #send { width: 100%; }
   }
   @media (forced-colors: active) {
+    #days :global(button[aria-pressed=true]::before) { border: 4px double ButtonText; }
     .booking :global([aria-pressed=true]) { outline: 2px solid Highlight; }
     .booking :global(:focus-visible) { outline: 3px dashed CanvasText; }
   }
