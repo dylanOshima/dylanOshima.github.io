@@ -21,7 +21,7 @@ export interface BookingRequest {
   created_at: number;
   expires_at: number;
   claimed_at: number | null;
-  /** The private link and its name when it was used. Null for the public page. */
+  /** The link ID survives for counting. Its title is cleared with the guest details. */
   link_id: string | null;
   title: string | null;
 }
@@ -60,9 +60,9 @@ export async function insertRequest(
   now: number,
   config: Config,
 ): Promise<boolean> {
-  // Both conditions keep the email in ?3 and the IP hash in ?5, for the insert. A link does not use ?7.
+  // Only the public cap needs a stored IP hash (?5). A link does not use ?7.
   const [condition, values] = link
-    ? [LINK_HAS_ROOM, [now, link.id, request.email, config.maxPendingPerLink, request.ip_hash, link.last_day, null]]
+    ? [LINK_HAS_ROOM, [now, link.id, request.email, config.maxPendingPerLink, '', link.last_day, null]]
     : [UNDER_CAPS, capValues(request, now, config)];
   const { meta } = await db
     .prepare(
@@ -122,14 +122,17 @@ export async function overlapping(db: D1Database, id: string, config: Config): P
   return results;
 }
 
-/** Changes the status only if nobody else changed the request since `seen`. */
+const CLEAR_DETAILS = `name = '', email = '', note = '', title = NULL`;
+
+/** Only a successful final decision can erase the details. Failed approvals can return to pending. */
 export async function changeStatus(
   db: D1Database,
   seen: Pick<BookingRequest, 'id' | 'status' | 'claimed_at'>,
   status: Status,
 ): Promise<boolean> {
+  const clear = status === 'pending' || status === 'approving' ? '' : `, ${CLEAR_DETAILS}`;
   const { meta } = await db
-    .prepare('UPDATE requests SET status = ? WHERE id = ? AND status = ? AND claimed_at IS ?')
+    .prepare(`UPDATE requests SET status = ?${clear} WHERE id = ? AND status = ? AND claimed_at IS ?`)
     .bind(status, seen.id, seen.status, seen.claimed_at)
     .run();
   return meta.changes === 1;
@@ -140,6 +143,10 @@ export async function cleanUp(db: D1Database, now: number, config: Config): Prom
   // A batch is one transaction, so a booking is never counted twice or lost.
   await db.batch([
     db.prepare(`UPDATE requests SET status = 'expired' WHERE status = 'pending' AND expires_at <= ?`).bind(now),
+    // Expired approvals still hold their slot but can no longer be retried. Include older decisions too.
+    db.prepare(`UPDATE requests SET ${CLEAR_DETAILS} WHERE email <> ''
+      AND (status NOT IN ('pending', 'approving') OR expires_at <= ?)`).bind(now),
+    db.prepare(`UPDATE requests SET ip_hash = '' WHERE ip_hash <> '' AND (link_id IS NOT NULL OR created_at <= ?)`).bind(now - DAY),
     db.prepare(`UPDATE links SET past_bookings = past_bookings + (SELECT COUNT(*) FROM requests WHERE link_id = links.id
       AND status IN ('approved', 'released') AND end_at <= ?)`).bind(cutoff),
     db.prepare(`DELETE FROM requests WHERE status IN ('approved', 'released') AND end_at <= ?`).bind(cutoff),

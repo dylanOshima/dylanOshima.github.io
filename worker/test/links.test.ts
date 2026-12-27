@@ -165,6 +165,8 @@ describe('a request through a link', () => {
     expect(await answer(await book(code))).toEqual([202, { status: 'pending' }]);
     const [row] = await t.rows();
     expect(row!.end_at - row!.start_at).toBe(45 * MINUTE);
+    expect(row!.ip_hash).toBe('');
+    expect(t.limits[0]).toBeTruthy();
     const email = t.fakes.emails[0]!;
     expect(email.subject).toBe('New booking request');
     expect(email.text).toContain('your private link “Tea & <b>"talk"</b> 😀”');
@@ -182,6 +184,7 @@ describe('a request through a link', () => {
       end: { dateTime: '2027-01-05T17:45:00Z' },
     });
     expect(JSON.stringify(event)).not.toContain('Ada');
+    expect(await t.rows()).toMatchObject([{ link_id: row!.link_id, title: null, name: '', email: '', note: '' }]);
   });
 
   it('says so when a request came from the public page', async () => {
@@ -335,9 +338,14 @@ describe('the number of bookings', () => {
     await book(code);
     t.fakes.override.event_insert = drop;
     await t.decide(t.fakes.token, 'approve');
-    t.clock.now += 8 * DAY;
+    const [row] = await t.rows();
+    t.clock.now = row!.expires_at - 1;
     await t.cron();
-    expect(await statuses()).toEqual(['approving']);
+    expect(await t.rows()).toEqual([row]);
+    expect(row).toMatchObject({ name: 'Ada Example', title: 'Mentoring with Sam', note: 'Hello' });
+    t.clock.now += 1;
+    await t.cron();
+    expect(await t.rows()).toMatchObject([{ status: 'approving', title: null, name: '', email: '', note: '' }]);
     expect((await t.slots('', code)).status).toBe(404);
   });
 

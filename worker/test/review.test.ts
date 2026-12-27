@@ -232,10 +232,11 @@ describe('when Google fails during an approval', () => {
     ['the event is refused', { event_insert: refuse(403) }],
   ])('goes back to pending when %s', async (_name, override) => {
     const token = await booked();
+    const [before] = await t.rows();
     t.clock.now += 2 * 60 * MINUTE; // past the life of the cached access token
     t.fakes.override = override;
     expect((await t.decide(token, 'approve')).status).toBe(503);
-    expect(await statuses()).toEqual(['pending']);
+    expect(await t.rows()).toMatchObject([{ status: 'pending', name: before!.name, email: before!.email, note: before!.note }]);
     t.fakes.override = {};
     expect((await t.decide(token, 'approve')).status).toBe(200);
     expect(t.fakes.events.size).toBe(1);
@@ -330,7 +331,7 @@ describe('when Google fails during an approval', () => {
     for (const event of t.fakes.events.values()) event.status = 'cancelled';
     t.clock.now += 5 * MINUTE;
     expect((await t.decide(token, 'approve')).status).toBe(410);
-    expect(await statuses()).toEqual(['released']);
+    expect(await t.rows()).toMatchObject([{ status: 'released', name: '', email: '', note: '' }]);
   });
 
   it.each([['confirmed', 200, 'approved'], ['cancelled', 410, 'released']])(
@@ -522,6 +523,34 @@ describe('decline', () => {
   });
 });
 
+describe('guest data retention', () => {
+  it.each(['approve', 'decline'])('clears contact details when deciding to %s, keeping the daily IP cap', async (action) => {
+    const token = await booked();
+    const [before] = await t.rows();
+    expect(before!.ip_hash).not.toBe('');
+    expect((await t.decide(token, action)).status).toBe(200);
+    expect(await t.rows()).toMatchObject([{ name: '', email: '', note: '', ip_hash: before!.ip_hash }]);
+    t.clock.now += DAY - 1;
+    await t.cron();
+    expect((await t.rows())[0]!.ip_hash).toBe(before!.ip_hash);
+    t.clock.now += 1;
+    await t.cron();
+    expect((await t.rows())[0]!.ip_hash).toBe('');
+  });
+
+  it('retains review details until expiry, even after the IP cap ends', async () => {
+    const token = await booked();
+    const [before] = await t.rows();
+    t.clock.now += DAY;
+    await t.cron();
+    expect(await t.rows()).toEqual([{ ...before, ip_hash: '' }]);
+    expect((await t.open(token)).status).toBe(200);
+    t.clock.now = before!.expires_at;
+    await t.cron();
+    expect(await t.rows()).toMatchObject([{ status: 'expired', name: '', email: '', note: '' }]);
+  });
+});
+
 describe('expiry and clean-up', () => {
   it.each([
     ["at the meeting's start", SLOT, Date.parse(SLOT)],
@@ -537,7 +566,7 @@ describe('expiry and clean-up', () => {
     expect(t.fakes.events.size).toBe(0);
   });
 
-  it('deletes personal data after 30 days', async () => {
+  it('deletes remaining scheduling records after 30 days', async () => {
     const late = '2027-01-22T17:00:00Z';
     const approved = await booked(late);
     await t.decide(approved, 'approve');
