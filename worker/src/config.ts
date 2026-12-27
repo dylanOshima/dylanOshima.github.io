@@ -11,10 +11,14 @@ export const config = {
   noticeHours: 24,
   /** The last day offered is this many calendar days after today. */
   daysAhead: 21,
+  /** Private links can have one, such as 2027-03-31. */
+  lastDay: null as string | null,
 
   maxPendingPerEmail: 1,
   maxPerIpPerDay: 3,
   maxPending: 20,
+  /** In place of the three caps above, for each private link. */
+  maxPendingPerLink: 5,
   /** A request also expires when its meeting would start. */
   pendingDays: 7,
   keepDays: 30,

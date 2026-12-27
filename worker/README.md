@@ -25,7 +25,8 @@ Serves `http://localhost:8787/api/booking/slots`. Google, Turnstile and email ar
 | `src/slots.ts` | Which times are offered |
 | `src/requests.ts` | A visitor's request, and the order of checks |
 | `src/review.ts` | Approve and decline |
-| `src/store.ts` | All the SQL |
+| `src/store.ts` | The SQL for requests |
+| `src/links.ts`, `scripts/links.mjs` | Private links, and the command that manages them |
 | `src/google.ts`, `src/turnstile.ts` | Calls to other services |
 | `dev/fakes.ts` | Fake services, for tests and `npm run dev` |
 
@@ -115,6 +116,25 @@ Merge the site while `bookingOpen` in `src/lib/booking/open.ts` is `false`. `/bo
 
 When all of step 8 works, set `bookingOpen` to `true` and push to `main`. The site then links to `/book/`.
 
+## Private links
+
+A link offers one kind of meeting, under its own name, to whoever has it. You still approve every request.
+
+```sh
+npm run links -- new "Mentoring with Sam" --minutes 45 --days mon,wed --hours 09:00-12:00 --bookings 5 --until 2027-03-31
+npm run links -- list
+npm run links -- edit <id> --until none     # changes only what you give, also --name
+npm run links -- off <id>                   # or on
+npm run links -- remove <id>                # for good; asks first
+```
+
+- **The guest sees the name**, on the page and in the invite.
+- A new link copies the public length, days and hours, so later changes to `src/config.ts` do not reach it.
+- `--bookings` counts every request that waits or was approved, also meetings you later cancelled. Raise the number to allow more.
+- If a link leaks, switch it off and make a new one. It can only ask for a meeting, and 5 requests can wait at a time.
+- The commands change the live database, using your Wrangler login. Add `--local` for the one of `npm run dev`.
+- To start using links on a Worker that is already live, do **Deploy a change** below first.
+
 ## Later
 
 - **Deploy a change:** `npx wrangler d1 migrations apply DB --remote`, then `npx wrangler deploy`. Nothing deploys by itself; GitHub only runs the tests.
@@ -131,4 +151,4 @@ When all of step 8 works, set `bookingOpen` to `true` and push to `main`. The si
 | `email_other`, `other` | An error the Worker does not know. Its text is left out, because it could hold personal data |
 | `email_E_RECIPIENT_NOT_ALLOWED`, `email_E_RECIPIENT_PLAN_RESTRICTED` | `OWNER_EMAIL` is not a verified address |
 
-- **Personal data** is deleted from D1 after 30 days. Cloudflare can restore a free D1 database to any point in the last 7 days, so a copy exists for up to a week more. Your email and calendar keep theirs.
+- **Personal data** is deleted from D1 after 30 days. Cloudflare can restore a free D1 database to any point in the last 7 days, so a copy exists for up to a week more. Your email and calendar keep theirs. The name of a private link stays until you remove the link.

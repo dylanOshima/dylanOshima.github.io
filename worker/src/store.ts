@@ -1,4 +1,5 @@
 import { type Config, DAY, MINUTE } from './config.ts';
+import { type Link, LINK_HAS_ROOM } from './links.ts';
 
 /**
  * - `approving`: an approval has claimed the time, and Google may or may not have made the event.
@@ -20,15 +21,19 @@ export interface BookingRequest {
   created_at: number;
   expires_at: number;
   claimed_at: number | null;
+  /** The private link and its name when it was used. Null for the public page. */
+  link_id: string | null;
+  title: string | null;
 }
 
 export type NewRequest = Omit<BookingRequest, 'status' | 'claimed_at'>;
 
 const WAITING = `status IN ('pending', 'approving') AND expires_at > ?1`;
+// Public requests only. Private links have a cap of their own.
 const UNDER_CAPS = `
-  (SELECT COUNT(*) FROM requests WHERE ${WAITING}) < ?2
-  AND (SELECT COUNT(*) FROM requests WHERE ${WAITING} AND lower(email) = lower(?3)) < ?4
-  AND (SELECT COUNT(*) FROM requests WHERE ip_hash = ?5 AND created_at > ?6) < ?7`;
+  (SELECT COUNT(*) FROM requests WHERE link_id IS NULL AND ${WAITING}) < ?2
+  AND (SELECT COUNT(*) FROM requests WHERE link_id IS NULL AND ${WAITING} AND lower(email) = lower(?3)) < ?4
+  AND (SELECT COUNT(*) FROM requests WHERE link_id IS NULL AND ip_hash = ?5 AND created_at > ?6) < ?7`;
 
 function capValues({ email, ip_hash }: Pick<NewRequest, 'email' | 'ip_hash'>, now: number, config: Config) {
   return [now, config.maxPending, email, config.maxPendingPerEmail, ip_hash, now - DAY, config.maxPerIpPerDay];
@@ -44,15 +49,28 @@ export async function underCaps(
   return (await db.prepare(`SELECT ${UNDER_CAPS} AS ok`).bind(...capValues(request, now, config)).first('ok')) === 1;
 }
 
-/** Stores the request unless a cap is reached. One statement, so requests at the same moment cannot pass together. */
-export async function insertRequest(db: D1Database, request: NewRequest, now: number, config: Config): Promise<boolean> {
+/**
+ * Stores the request, unless a cap is reached or its link was closed since. One statement, so requests at
+ * the same moment cannot pass together.
+ */
+export async function insertRequest(
+  db: D1Database,
+  request: NewRequest,
+  link: Link | null,
+  now: number,
+  config: Config,
+): Promise<boolean> {
+  // Both conditions keep the email in ?3 and the IP hash in ?5, for the insert. A link does not use ?7.
+  const [condition, values] = link
+    ? [LINK_HAS_ROOM, [now, link.id, request.email, config.maxPendingPerLink, request.ip_hash, link.last_day, null]]
+    : [UNDER_CAPS, capValues(request, now, config)];
   const { meta } = await db
     .prepare(
-      `INSERT INTO requests (email, ip_hash, id, status, start_at, end_at, name, note, token_hash, created_at, expires_at)
-       SELECT ?3, ?5, ?8, 'pending', ?9, ?10, ?11, ?12, ?13, ?14, ?15 WHERE ${UNDER_CAPS}`,
+      `INSERT INTO requests (email, ip_hash, id, status, start_at, end_at, name, note, token_hash, created_at, expires_at, link_id, title)
+       SELECT ?3, ?5, ?8, 'pending', ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17 WHERE ${condition}`,
     )
     .bind(
-      ...capValues(request, now, config),
+      ...values,
       request.id,
       request.start_at,
       request.end_at,
@@ -61,6 +79,8 @@ export async function insertRequest(db: D1Database, request: NewRequest, now: nu
       request.token_hash,
       request.created_at,
       request.expires_at,
+      request.link_id,
+      request.title,
     )
     .run();
   return meta.changes === 1;
@@ -117,8 +137,11 @@ export async function changeStatus(
 
 export async function cleanUp(db: D1Database, now: number, config: Config): Promise<void> {
   const cutoff = now - config.keepDays * DAY;
+  // A batch is one transaction, so a booking is never counted twice or lost.
   await db.batch([
     db.prepare(`UPDATE requests SET status = 'expired' WHERE status = 'pending' AND expires_at <= ?`).bind(now),
+    db.prepare(`UPDATE links SET past_bookings = past_bookings + (SELECT COUNT(*) FROM requests WHERE link_id = links.id
+      AND status IN ('approved', 'released') AND end_at <= ?)`).bind(cutoff),
     db.prepare(`DELETE FROM requests WHERE status IN ('approved', 'released') AND end_at <= ?`).bind(cutoff),
     db.prepare(`DELETE FROM requests WHERE status IN ('declined', 'expired', 'approving') AND created_at <= ?`).bind(cutoff),
   ]);

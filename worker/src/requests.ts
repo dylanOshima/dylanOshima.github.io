@@ -1,20 +1,23 @@
-import { config, DAY, MINUTE } from './config.ts';
+import { config, DAY } from './config.ts';
 import { ipGroup, keyedHash, randomToken, sha256 } from './crypto.ts';
 import { type Deps, emailFailure, type Env, logFailure, Unavailable } from './env.ts';
 import type { Google } from './google.ts';
 import { escapeHtml } from './html.ts';
 import { hasType, json, readText } from './http.ts';
-import { candidateSlots, describeTime, isFree, toIso, withBuffer } from './slots.ts';
+import { findOpenLink, type Link, linkConfig } from './links.ts';
+import { candidateSlots, describeTime, endOf, isFree, toIso, withBuffer } from './slots.ts';
 import { deleteRequest, insertRequest, type NewRequest, underCaps } from './store.ts';
+import { isPlainLine } from './text.ts';
 import { passesBotCheck } from './turnstile.ts';
 
+/** Without this header a request is public. With it, even empty, it never is. */
+export const LINK_HEADER = 'x-booking-link';
 const MAX_BODY_BYTES = 16_384;
 const EMAIL_TIMEOUT_MS = 15_000;
 // One plain address: no display name, list, quotes or control characters.
 const EMAIL = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$/;
 const TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.000)?Z$/;
-// Control characters, line separators, and marks that reverse the text around them.
-const UNSAFE_IN_NAME = /[\p{Cc}\u2028\u2029\u202A-\u202E\u2066-\u2069]/u;
+// Control characters, and marks that reverse the text around them.
 const UNSAFE_IN_NOTE = /(?!\n)[\p{Cc}\u202A-\u202E\u2066-\u2069]/gu;
 
 interface Input {
@@ -52,7 +55,7 @@ export function parseInput(text: string | null): Input | { fields: string[] } {
   // Date.parse turns 31 February into March on some engines.
   check('start', !Number.isNaN(start) && toIso(start) === startText.replace('.000Z', 'Z'));
   const name = read('name').trim();
-  check('name', name.length > 0 && [...name].length <= 80 && !UNSAFE_IN_NAME.test(name));
+  check('name', isPlainLine(name, 80));
   const email = read('email').trim();
   check('email', email.length <= 254 && EMAIL.test(email));
   const note = read('note', true).replace(/\r\n?/g, '\n').replace(UNSAFE_IN_NOTE, '').trim();
@@ -85,10 +88,18 @@ export async function createRequest(
   if (!(await passesBotCheck(deps, env, input.turnstileToken, ip))) return json(403, { error: 'bot_check' });
 
   const now = deps.now();
-  if (!(await underCaps(env.DB, { email: input.email, ip_hash }, now, config))) return json(429, { error: 'too_many' });
+  const code = request.headers.get(LINK_HEADER);
+  const link = code === null ? null : await findOpenLink(env.DB, code, now);
+  if (code !== null && !link) return json(404, { error: 'link_closed' });
+  const underCap = link
+    ? link.waiting < config.maxPendingPerLink
+    : await underCaps(env.DB, { email: input.email, ip_hash }, now, config);
+  if (!underCap) return json(429, { error: 'too_many' });
 
-  const wanted = withBuffer(input.start, config);
-  const offered = candidateSlots(now, config).includes(input.start);
+  const settings = link ? linkConfig(link) : config;
+  const end = endOf(input.start, settings);
+  const wanted = withBuffer(input.start, end, settings);
+  const offered = candidateSlots(now, settings).includes(input.start);
   if (!offered || !isFree(wanted, await google.busy(env, wanted))) {
     await clearSlotsCache();
     return json(409, { error: 'slot_taken' });
@@ -99,7 +110,7 @@ export async function createRequest(
   const row: NewRequest = {
     id: crypto.randomUUID(),
     start_at: input.start,
-    end_at: input.start + config.durationMinutes * MINUTE,
+    end_at: end,
     name: input.name,
     email: input.email,
     note: input.note,
@@ -107,18 +118,22 @@ export async function createRequest(
     token_hash: await sha256(token),
     created_at: storedAt,
     expires_at: Math.min(storedAt + config.pendingDays * DAY, input.start),
+    link_id: link?.id ?? null,
+    title: link?.title ?? null,
   };
   // Finish even if the visitor leaves, so a stored request always has an email.
-  const stored = storeAndTell(env, row, token);
+  const stored = storeAndTell(env, row, link, token);
   ctx.waitUntil(stored.catch(() => {}));
-  return (await stored) ? json(202, { status: 'pending' }) : json(429, { error: 'too_many' });
+  if (await stored) return json(202, { status: 'pending' });
+  const closed = link && !(await findOpenLink(env.DB, link.code, deps.now()));
+  return closed ? json(404, { error: 'link_closed' }) : json(429, { error: 'too_many' });
 }
 
 /** Nothing is written after the email is accepted, so a stored request the owner heard about always stays. */
-async function storeAndTell(env: Env, row: NewRequest, token: string): Promise<boolean> {
+async function storeAndTell(env: Env, row: NewRequest, link: Link | null, token: string): Promise<boolean> {
   try {
     // Inside the try, because the insert can succeed and only its reply be lost.
-    if (!(await insertRequest(env.DB, row, row.created_at, config))) return false;
+    if (!(await insertRequest(env.DB, row, link, row.created_at, config))) return false;
     await sendWithin(EMAIL_TIMEOUT_MS, env.EMAIL.send(ownerEmail(env, row, token))).catch((error: unknown) => {
       throw emailFailure(error);
     });
@@ -147,11 +162,12 @@ export function ownerEmail(env: Env, row: NewRequest, token: string) {
   const time = describeTime(row.start_at, row.end_at, config.timeZone);
   const until = describeTime(row.expires_at, row.expires_at, config.timeZone).replace(/ to \S+/, '');
   const note = row.note || '(none)';
+  const through = row.title === null ? 'the public page' : `your private link “${row.title}”`;
   return {
     to: env.OWNER_EMAIL,
     from: config.senderEmail,
     subject: 'New booking request',
-    text: `Someone asked for ${time}.
+    text: `Someone asked for ${time}, through ${through}.
 
 Approve or decline: ${link}
 The link works until ${until}.
@@ -163,7 +179,7 @@ Email: ${row.email}
 Note:
 ${note}
 `,
-    html: `<p>Someone asked for <strong>${escapeHtml(time)}</strong>.</p>
+    html: `<p>Someone asked for <strong>${escapeHtml(time)}</strong>, through ${escapeHtml(through)}.</p>
 <p><a href="${escapeHtml(link)}">Approve or decline</a></p>
 <p>The link works until ${escapeHtml(until)}.</p>
 <hr>

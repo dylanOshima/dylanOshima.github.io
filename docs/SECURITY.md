@@ -31,6 +31,8 @@ Out of scope: a break-in at Google, Cloudflare or GitHub, someone in control of 
 
 - **Visitor to Worker.** Everything in a request is untrusted, even when it came from our own page. Checks in the page are only for convenience.
 - **Email to review page.** The link is the only proof that the visitor is the owner. Holding it is enough to approve, so treat it like a password.
+- **Private link to Worker.** Whoever has the link can see its name and free times, and ask for a meeting. It never approves one. It is stored readable, so that the owner can copy it again.
+- **Owner's computer to D1.** The `links` command uses the owner's Wrangler login. There is no web page or API for it.
 - **Worker to Google.** The Worker acts as the owner. An approval sends an invite to an address nobody has verified.
 - **Worker to D1, Turnstile and email.** Any of them can fail. A failure must refuse the request, not skip a check.
 - **Laptop to GitHub to Pages.** A push to `main` can publish the site after the build and Worker checks pass. The Obsidian plugin commits and pushes changes under `content/`. The owner deploys the Worker separately.
@@ -56,6 +58,8 @@ Out of scope: a break-in at Google, Cloudflare or GitHub, someone in control of 
 | Mail scanner approves a request | Opening the link only displays the review. A decision requires a separate POST. | Worker | checked locally |
 | Review link guessed or reused | D1 stores a hash of a random 256-bit token. The link allows one final decision and expires by the meeting start or seven days, whichever comes first. | Worker, D1 | checked locally |
 | Two approvals create overlapping events | D1 checks for overlapping claims in one update. Retries use the same event ID. | Worker, D1, Calendar | checked locally with simulated failures, real Google answers assumed |
+| Private link leaks or is guessed | The code has 128 random bits and stays out of server logs. A link can only ask, has 5 waiting requests at most and can be switched off at once. Unknown and closed links get the same answer. Its caps and the public ones are separate. | Worker, D1 | checked locally |
+| A link's name changes the database | The `links` command writes all text as hex digits, and passes it to Wrangler without a shell. | `worker/scripts/links.mjs` | checked locally |
 | Script or header injection from a typed field | Visitor text is escaped in HTML and kept out of mail headers. | Worker | checked locally |
 | Google token misused | Setup requests only calendar.freebusy and calendar.app.created. The Worker requires a refresh token secret and writes to a separate Bookings calendar. | Setup script, Worker, Google | configuration checked locally, live grants and secret placement assumed |
 | Guests' data leaks or is kept too long | D1 stores a keyed IP hash. Application logs use restricted codes. Invocation logs are disabled in configuration. A daily job removes old records. | Worker, D1, Cloudflare | checked locally, live logs and scheduled execution assumed |
@@ -87,7 +91,7 @@ Out of scope: a break-in at Google, Cloudflare or GitHub, someone in control of 
 - Every new Worker endpoint states who may call it, and has a test for a caller who may not.
 - Keep the order of checks in `booking.md`. A new step that costs money, sends mail or writes data goes after the bot check.
 - Enforce caps, single use and "one event" in the database, not by reading first and writing later. Test with two requests at once.
-- Use bound parameters for every D1 query.
+- Use bound parameters for every D1 query. The `links` command cannot, so there every value goes through `literal()`.
 - Escape typed text wherever it is shown. Never put it in a mail header, a link or a log.
 - Never log a request body, a full review URL or an error that contains either.
 - Take the visitor's IP address only from the header Cloudflare sets.
@@ -100,7 +104,7 @@ Out of scope: a break-in at Google, Cloudflare or GitHub, someone in control of 
 
 Before releasing a change to:
 
-- a Worker endpoint, the order of checks, a cap, or the review link;
+- a Worker endpoint, the order of checks, a cap, the review link, or what a private link can do;
 - Google scopes, the email recipient, or what an invite contains;
 - what personal data is stored, logged or shown, or for how long;
 - `deploy.yml`, how the Worker is deployed, or who can push to `main`;

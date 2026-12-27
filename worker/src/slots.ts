@@ -29,20 +29,26 @@ function offsetAt(time: number, timeZone: string): number {
   return local - Math.floor(time / 1000) * 1000;
 }
 
-function minutesOf(clock: string): number {
+export function minutesOf(clock: string): number {
   const [hours, minutes] = clock.split(':').map(Number);
   return hours! * 60 + minutes!;
+}
+
+/** The date in a time zone, such as 2027-01-05. */
+export function localDay(time: number, timeZone: string): string {
+  return new Date(time + offsetAt(time, timeZone)).toISOString().slice(0, 10);
 }
 
 /** Every time the settings allow, in order, before looking at the calendar. */
 export function candidateSlots(now: number, config: Config): number[] {
   const { timeZone } = config;
-  const today = Math.floor((now + offsetAt(now, timeZone)) / DAY) * DAY;
+  const today = Date.parse(localDay(now, timeZone));
   const lastStart = minutesOf(config.dayEnd) - config.durationMinutes;
   const slots: number[] = [];
 
   for (let i = 0; i <= config.daysAhead; i++) {
     const day = today + i * DAY; // local midnight, written as if it were UTC
+    if (config.lastDay !== null && new Date(day).toISOString().slice(0, 10) > config.lastDay) break;
     if (!config.weekdays.includes(new Date(day).getUTCDay())) continue;
     // Looking up an offset is slow, so check single times only when the clocks change nearby.
     const offsets = [...new Set([offsetAt(day - DAY, timeZone), offsetAt(day + 2 * DAY, timeZone)])];
@@ -61,9 +67,13 @@ export function candidateSlots(now: number, config: Config): number[] {
   return slots;
 }
 
-export function withBuffer(start: number, config: Config): Interval {
+export function endOf(start: number, config: Config): number {
+  return start + config.durationMinutes * MINUTE;
+}
+
+export function withBuffer(start: number, end: number, config: Config): Interval {
   const buffer = config.bufferMinutes * MINUTE;
-  return { start: start - buffer, end: start + config.durationMinutes * MINUTE + buffer };
+  return { start: start - buffer, end: end + buffer };
 }
 
 export function isFree(wanted: Interval, busy: Interval[]): boolean {

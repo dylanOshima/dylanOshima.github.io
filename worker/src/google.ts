@@ -84,11 +84,11 @@ export class Google {
    */
   async createEvent(
     env: Env,
-    request: { id: string; start_at: number; end_at: number; email: string },
+    request: { id: string; start_at: number; end_at: number; email: string; title: string | null },
   ): Promise<CalendarEvent> {
     const event = {
       id: eventId(request.id),
-      summary: config.eventTitle,
+      summary: request.title ?? config.eventTitle,
       description: config.eventDescription,
       start: { dateTime: toIso(request.start_at), timeZone: config.timeZone },
       end: { dateTime: toIso(request.end_at), timeZone: config.timeZone },

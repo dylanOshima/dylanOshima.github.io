@@ -69,6 +69,7 @@ export async function showReview(url: URL, env: Env, deps: Deps): Promise<Respon
     'Booking request',
     `<dl>
 <dt>Time</dt><dd>${escapeHtml(describeTime(request.start_at, request.end_at, config.timeZone))}</dd>
+<dt>Asked through</dt><dd>${request.title === null ? 'The public page' : `Your private link “${escapeHtml(request.title)}”`}</dd>
 <dt>Name</dt><dd>${escapeHtml(request.name)}</dd>
 <dt>Email (not verified)</dt><dd>${escapeHtml(request.email)}</dd>
 <dt>Note</dt><dd>${escapeHtml(request.note || '(none)')}</dd>
@@ -142,7 +143,7 @@ async function resolve(
       return noEvent(row, 200, 'Declined');
     }
 
-    const wanted = withBuffer(row.start_at, config);
+    const wanted = withBuffer(row.start_at, row.end_at, config);
     if (!isFree(wanted, await google.busy(env, wanted))) {
       await changeStatus(env.DB, mine, 'pending');
       return pages.taken();
