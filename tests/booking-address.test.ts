@@ -16,30 +16,62 @@ it('keeps a reusable address through loading, a failed request and success', asy
   const original = location.href;
   // Mount the page's static controls without the Astro layout or external scripts.
   const source = readFileSync('src/pages/book.astro', 'utf8');
-  document.body.innerHTML = source.slice(source.indexOf('<h1'), source.indexOf('</Base>'));
+  document.body.innerHTML = source.slice(source.indexOf('</Fragment>') + '</Fragment>'.length, source.indexOf('</Base>'));
+  const calendar = {
+    timeZone: 'Europe/London', title: 'Mentoring', durationMinutes: 45,
+    slots: ['2026-12-28T17:00:00Z', '2027-01-05T17:00:00Z', '2027-01-06T17:00:00Z'],
+  };
   const fetch = vi.fn()
-    .mockResolvedValueOnce(Response.json({
-      timeZone: 'Europe/London', title: 'Mentoring', durationMinutes: 45,
-      slots: ['2027-01-05T17:00:00Z'],
-    }))
+    .mockResolvedValueOnce(Response.json(calendar))
+    .mockResolvedValueOnce(Response.json({ error: 'slot_taken' }, { status: 409 }))
+    .mockResolvedValueOnce(Response.json(calendar))
     .mockResolvedValueOnce(Response.json({ error: 'too_many' }, { status: 429 }))
     .mockResolvedValueOnce(Response.json({ status: 'pending' }, { status: 202 }));
-  // happy-dom doesn't implement the browser's Option(text, value) constructor.
-  vi.stubGlobal('Option', function (text: string, value: string) {
-    return Object.assign(document.createElement('option'), { text, value, selected: true });
-  });
+  const element = (selector: string) => document.querySelector<HTMLElement>(selector)!;
+  const button = (selector: string) => document.querySelector<HTMLButtonElement>(selector)!;
   vi.stubGlobal('fetch', fetch);
   try {
     await import('../src/lib/booking/page');
     await vi.waitFor(() => expect(document.title).toBe('Mentoring'));
     expect(location.href).toBe(original);
-    document.querySelector<HTMLInputElement>('#times input')!.click();
-    document.querySelector<HTMLInputElement>('#name')!.value = 'Taylor';
+    expect(button('#prev').disabled).toBe(true);
+    expect(element('#duration').textContent).toBe('45 min');
+    button('#times button').click();
+    expect(element('#details').hidden).toBe(true);
+    button('#next').click();
+    expect(button('#next').disabled).toBe(true);
+    expect(element('#month').textContent).toBe('January 2027');
+    expect(document.querySelector('.next-time')).toBeNull();
+    button('#times button').click();
+    button('.next-time').click();
+    expect(document.activeElement?.id).toBe('details-title');
+    const name = document.querySelector<HTMLInputElement>('#name')!;
+    name.value = 'Taylor';
+    button('#back').click();
+    expect(document.activeElement).toBe(button('#times [aria-pressed=true]'));
+    expect(element('#summary').hidden).toBe(true);
+    button('#days [aria-pressed=false]').click();
+    expect(document.querySelector('.next-time')).toBeNull();
+    button('#times button').click();
+    button('.next-time').click();
+    expect(name.value).toBe('Taylor');
+    expect(fetch).toHaveBeenCalledTimes(1);
     document.querySelector<HTMLInputElement>('#email')!.value = 'guest@example.com';
-    const send = document.querySelector<HTMLButtonElement>('#send')!;
+    const send = button('#send');
+    send.click();
+    // Even a cached calendar must not offer the rejected instant again.
+    await vi.waitFor(() => expect(element('#month').textContent).toBe('December 2026'));
+    expect(element('#failure').textContent).toContain('no longer available');
+    expect(JSON.parse(fetch.mock.calls[1][1].body).start).toBe('2027-01-06T17:00:00Z');
+    button('#next').click();
+    expect(document.querySelectorAll('#days button[aria-pressed]')).toHaveLength(1);
+    button('#times button').click();
+    button('.next-time').click();
+    expect(name.value).toBe('Taylor');
     send.click();
     await vi.waitFor(() => expect(document.activeElement?.id).toBe('failure'));
     expect(location.href).toBe(original);
+    expect(JSON.parse(fetch.mock.calls[3][1].body).start).toBe('2027-01-05T17:00:00Z');
     send.click();
     await vi.waitFor(() => expect(document.activeElement?.id).toBe('success'));
     expect(location.href).toBe(original);

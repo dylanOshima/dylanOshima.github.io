@@ -1,11 +1,17 @@
 import { availability, errors, groupSlots, outcome, type Field } from './model';
 import { bookingApi, watchMeeting } from './link';
 import { challenge } from './challenge';
+import { calendarMonths, type Slots } from './calendar';
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const form = document.querySelector('form')!;
 const controls = el<HTMLFieldSetElement>('controls');
-const day = el<HTMLSelectElement>('day');
+const picker = el('picker');
+const grid = el('days');
+const times = el('times');
+const prev = el<HTMLButtonElement>('prev');
+const next = el<HTMLButtonElement>('next');
+const meta = el('meta');
 const send = el<HTMLButtonElement>('send');
 const failure = el('failure');
 const details = el('details');
@@ -18,11 +24,9 @@ const heading = document.querySelector('h1')!;
 const intro = el('intro');
 const publicTitle = document.title;
 const publicHeading = heading.textContent;
-const publicIntro = intro.textContent;
 let meeting: { code: string | null };
-let zone: string | undefined;
-try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { /* fall back to UTC */ }
-let days: ReturnType<typeof groupSlots>;
+let zone = 'UTC';
+try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { /* fall back to UTC */ }
 let start = '';
 let token = '';
 const blocked = 'The bot check couldn’t load. Check your connection and allow Cloudflare Turnstile, then try again.';
@@ -58,45 +62,105 @@ retry.onclick = () => {
 function clearChoice() {
   start = '';
   summary.textContent = '';
+  summary.hidden = true;
   details.hidden = true;
+  picker.hidden = false;
   bot.clear();
   token = '';
   enable();
 }
 
-function renderDay() {
+el('back').onclick = () => {
   clearChoice();
-  const times = el('times');
+  failure.textContent = '';
+  times.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus();
+};
+
+function button(text: string) {
+  const control = document.createElement('button');
+  control.type = 'button';
+  control.textContent = text;
+  return control;
+}
+
+function renderTimes(slots: Slots) {
   times.replaceChildren();
-  for (const slot of days.get(day.value) ?? []) {
-    const label = document.createElement('label');
-    const radio = document.createElement('input');
-    radio.type = 'radio';
-    radio.name = 'start';
-    radio.value = slot.start;
-    radio.onchange = () => {
-      start = slot.start;
-      summary.textContent = slot.summary;
-      if (details.hidden) {
+  const proceed = button('Next');
+  proceed.className = 'next-time';
+  for (const slot of slots) {
+    const row = document.createElement('div');
+    row.className = 'slot';
+    const time = button(slot.label);
+    time.setAttribute('aria-pressed', 'false');
+    time.onclick = () => {
+      times.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed', 'false');
+      time.setAttribute('aria-pressed', 'true');
+      row.append(proceed);
+      proceed.onclick = () => {
+        start = slot.start;
+        summary.textContent = slot.summary;
+        summary.hidden = false;
         failure.textContent = '';
+        picker.hidden = true;
         details.hidden = false;
+        el('details-title').focus();
         bot.load();
-      }
-      enable();
+      };
     };
-    label.append(radio, slot.label);
-    times.append(label);
+    row.append(time);
+    times.append(row);
   }
 }
-day.onchange = () => {
-  failure.textContent = '';
-  renderDay();
-};
+
+function renderCalendar(days: Map<string, Slots>) {
+  const months = calendarMonths(days, zone);
+  function renderMonth(index: number) {
+    const month = months[index];
+    el('month').textContent = month.title;
+    prev.disabled = index === 0;
+    next.disabled = index === months.length - 1;
+    prev.onclick = () => { renderMonth(index - 1); focusDay(); };
+    next.onclick = () => { renderMonth(index + 1); focusDay(); };
+    grid.replaceChildren();
+    for (let i = 0; i < month.padding; i++) grid.append(document.createElement('span'));
+    for (const { day, slots, label, heading, today } of month.days) {
+      const date = button(String(day));
+      grid.append(date);
+      date.setAttribute('aria-label', label);
+      if (today) date.setAttribute('aria-current', 'date');
+      if (!slots) {
+        date.disabled = true;
+        continue;
+      }
+      date.setAttribute('aria-pressed', 'false');
+      const select = () => {
+        grid.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed', 'false');
+        date.setAttribute('aria-pressed', 'true');
+        el('time-heading').textContent = heading;
+        renderTimes(slots);
+      };
+      date.onclick = () => {
+        failure.textContent = '';
+        select();
+        if (window.matchMedia('(max-width: 760px)').matches) {
+          el('time-heading').focus();
+          el('time-panel').scrollIntoView({ block: 'start' });
+        }
+      };
+      if (!grid.querySelector('[aria-pressed=true]')) select();
+    }
+  }
+  renderMonth(0);
+}
+
+function focusDay() {
+  grid.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus();
+}
 
 function closed() {
   clearChoice();
   form.reset();
-  intro.hidden = form.hidden = reload.hidden = true;
+  meta.hidden = intro.hidden = form.hidden = reload.hidden = true;
   progress.textContent = '';
   heading.textContent = publicHeading;
   document.title = publicTitle;
@@ -108,7 +172,7 @@ async function load(focus = false, conflict = false) {
   const active = meeting;
   if (active.code === null) return closed();
   clearChoice();
-  form.hidden = reload.hidden = true;
+  meta.hidden = form.hidden = reload.hidden = true;
   alertAt(conflict ? 'That time is no longer available. Choose another time.' : '', 'notice');
   progress.textContent = 'Finding available times…';
   try {
@@ -123,13 +187,15 @@ async function load(focus = false, conflict = false) {
       heading.textContent = document.title = title;
       intro.hidden = false;
     } else if (result.title !== undefined) throw new Error();
-    days = groupSlots(result.starts.filter(s => !refused.has(Date.parse(s))), result.minutes, zone || 'UTC');
+    const days = groupSlots(result.starts.filter(s => !refused.has(Date.parse(s))), result.minutes, zone);
+    el('duration').textContent = result.minutes + ' min';
+    el('zone').textContent = zone;
+    meta.hidden = false;
     if (days.size) {
-      progress.textContent = result.minutes + ' minutes · Times shown in ' + (zone ? 'your time zone (' + zone + ').' : 'UTC.');
-      day.replaceChildren(...Array.from(days.keys(), date => new Option(date, date)));
-      renderDay();
+      progress.textContent = '';
+      renderCalendar(days);
       form.hidden = false;
-      if (focus) day.focus();
+      if (focus) focusDay();
       return;
     }
     failure.textContent = '';
@@ -175,9 +241,11 @@ function invalid(keys: Field[]) {
   const first = fields.find(field => keys.includes(field));
   for (const field of fields) mark(field, keys.includes(field));
   if (keys.includes('start')) {
-    renderDay();
+    clearChoice();
+    times.querySelector('.next-time')?.remove();
+    times.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed', 'false');
     alertAt(errors.start, 'notice');
-    day.focus();
+    focusDay();
   } else if (first) {
     alertAt(highlighted);
     input(first).focus();
@@ -222,7 +290,7 @@ form.onsubmit = async event => {
   busy(false);
   if (result === 'link_closed') return closed();
   if (result === 'pending') {
-    el('intro').hidden = true;
+    meta.hidden = intro.hidden = true;
     el('chosen').textContent = summary.textContent;
     form.reset();
     clearChoice();
@@ -258,8 +326,5 @@ watchMeeting(code => {
   heading.textContent = publicHeading;
   document.title = publicTitle;
   intro.hidden = meeting.code !== '';
-  intro.textContent = meeting.code
-    ? 'Pick a time and I’ll send a calendar invite if I accept. A request doesn’t reserve the time.'
-    : publicIntro;
   void load();
 });
