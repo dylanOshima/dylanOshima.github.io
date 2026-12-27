@@ -68,7 +68,8 @@ describe('astro build', () => {
 
   it('links the booking privacy draft from home and the form without disclosing private links', () => {
     const policy = html('privacy');
-    expect(policy).toContain('Booking privacy');
+    expect(policy).toContain('Privacy policy');
+    expect(policy).toContain('mailto:privacy@dro.place');
     expect(policy).toContain('Google API Services User Data Policy');
     expect(policy.includes('href="/book/"')).toBe(bookingOpen);
     expect(html('')).toContain('href="/privacy/"');

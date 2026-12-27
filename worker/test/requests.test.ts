@@ -357,7 +357,7 @@ describe('what a visitor typed', () => {
     expect(email.html).toContain('&lt;img src=x');
     expect({ to: email.to, from: email.from, subject: email.subject }).toEqual({
       to: MAIN,
-      from: 'booking@dro.place',
+      from: 'booking@book.dro.place',
       subject: 'New booking request',
     });
     expect(Object.keys(email).sort()).toEqual(['from', 'html', 'subject', 'text', 'to']);

@@ -79,7 +79,7 @@ Out of scope: a break-in at Google, Cloudflare or GitHub, someone in control of 
 | Opening a link never changes anything | decided |
 | Use the narrowest Google scopes that work | decided |
 | Secrets and private values never enter this repository | decided |
-| Keep little personal data, and delete it after 30 days | decided |
+| Clear guest details at decision or daily after expiry. Delete residual scheduling records after 30 days | decided |
 | Visitors see only bookable times, never event details | proposed |
 | An invite contains fixed wording, not text a visitor typed | proposed |
 | The Worker is deployed separately; the Pages workflow never holds its secrets | proposed |

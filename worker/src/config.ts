@@ -27,7 +27,7 @@ export const config = {
   /** The page must give the Turnstile widget this action. */
   turnstileAction: 'booking',
   /** Must match allowed_sender_addresses in wrangler.jsonc. */
-  senderEmail: 'booking@dro.place',
+  senderEmail: 'booking@book.dro.place',
   /** Guests see these in the invite. Never add anything a visitor typed. */
   eventTitle: 'Meeting with Dylan',
   eventDescription: 'Booked at https://www.dro.place/book/. If you cannot make it, please decline this invite.',

@@ -6,10 +6,10 @@ Answers `www.dro.place/api/booking/*` for the page at `/book/`. What it must do 
 
 D1 and its migrations, the managed Turnstile widget, the public GitHub site key and all eight Worker secrets are in place. A Google token refresh and availability reads on both calendars succeeded. Skip the initial setup commands for these resources. Do not regenerate HASH_KEY or create a second Bookings calendar.
 
-1. Complete [email setup](#4-email) for the approval inbox and confirm the zone rate limit in [step 6](#6-protect-the-route-then-deploy). Check existing senders before any DNS changes.
-2. Review the draft privacy notice and confirm the public contact, data handling and international transfers. Remove the review notes and noindex when approved. Publish the notice on the site and confirm the URL works without authentication before entering it in Google Auth Platform.
+1. Cloudflare Email Sending is enabled for `book.dro.place`, the approval inbox is verified, and `privacy@dro.place` forwards to that inbox. The zone rate limit in [step 6](#6-protect-the-route-then-deploy) is active. Skip provisioning these resources. Confirm mail delivery in the live test.
+2. Review the [privacy draft](../src/pages/privacy.astro), including the retention periods, purposes and any international processing. Remove the draft label and noindex when approved. Confirm public access to the policy before entering its URL in Google Auth Platform.
 3. Check [Audience](https://console.cloud.google.com/auth/audience) for the OAuth project. If External in Testing, the current Calendar grant is temporary. After changing to In production, use the same client and the existing calendar ID with `npm run google:setup:mbp -- --calendar "<calendar id>"` over the tunnel below. Replace only GOOGLE_REFRESH_TOKEN with the new token. Skip this if already using a production or Personal grant.
-4. After release approval, deploy the Worker and the unlinked page. [Verify a real booking](#8-try-it) before adding the footer link.
+4. The public and private flows are approved for a combined, unlinked release once setup and policy review are complete. [Verify a real booking](#8-try-it) before adding the footer link.
 
 ## Set up from a MacBook Pro
 
@@ -32,7 +32,7 @@ npx wrangler login --device --browser=false
 
 Expect `booking-links` and Node 22.24 or newer. Dependencies are already installed on the mini. Open the verification URL in the MBP browser and enter the code printed in this session. Run `npx wrangler whoami` on the mini and confirm the account owns `dro.place`. Skip login if already authenticated to that account. [Wrangler device sign-in](https://developers.cloudflare.com/workers/wrangler/commands/general/) needs no browser on the mini.
 
-**Owner checklist** when working with the release lead
+**First-time setup only**. For the existing site, follow [Resume the dro.place setup](#resume-the-droplace-setup) above.
 
 1. Leave the D1 commands in step 1 to the lead. Keep using the same mini account.
 2. Follow [Google](#2-google) in the MBP browser. At the terminal step run the following in the SSH session.
@@ -140,8 +140,8 @@ gh variable set PUBLIC_TURNSTILE_SITE_KEY --body "<site key>"
 
 Under [Compute > Email Service](https://developers.cloudflare.com/email-service/get-started/send-emails/) in Cloudflare, check existing senders before confirming DNS changes.
 
-1. In **Email Sending**, onboard `dro.place`. Let Cloudflare add its SPF, DKIM and DMARC records, and check that all three are there. If no DMARC record exists, Cloudflare adds a reject policy. Preserve existing mail records and check alignment for any other senders first.
-2. In **Email Routing > Destination Addresses**, add your own address and open the link Cloudflare sends. On the free plan, mail reaches only verified addresses.
+1. In **Email Sending**, onboard the dedicated subdomain `book.dro.place`. The Worker sends from `booking@book.dro.place`. Check SPF and MX on `cf-bounce.book.dro.place`, DKIM on `cf-bounce._domainkey.book.dro.place` and DMARC on `_dmarc.book.dro.place`. Keep the sending policy scoped to that subdomain.
+2. In **Email Routing > Destination Addresses**, verify the owner inbox. On the free plan, mail reaches only verified addresses. For privacy enquiries, check the root domain has no conflicting MX or SPF records before enabling Email Routing. Forward only `privacy@dro.place` to the verified inbox. Leave catch-all forwarding off.
 
 ### 5. Secrets
 
@@ -222,4 +222,4 @@ npm run links -- remove <id>                # for good; asks first
 | `email_other`, `other` | An error the Worker does not know. Its text is left out, because it could hold personal data |
 | `email_E_RECIPIENT_NOT_ALLOWED`, `email_E_RECIPIENT_PLAN_RESTRICTED` | `OWNER_EMAIL` is not a verified address |
 
-- **Personal data** is deleted from D1 after 30 days. Cloudflare can restore a free D1 database to any point in the last 7 days, so a copy exists for up to a week more. Your email and calendar keep theirs. The name of a private link stays until you remove the link.
+- **Guest details** are cleared from D1 on a decision or during daily cleanup after expiry. The public IP hash is cleared during daily cleanup after 24 hours. Remaining scheduling records are deleted 30 days after the meeting or unsuccessful request, with up to seven more days in restore history. Email, calendar entries and private link names have separate lifetimes.

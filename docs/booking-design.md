@@ -30,9 +30,9 @@ Use the heading “Your details”. Keep visible labels above the fields. Trim i
 
 Associate errors with their fields. Set aria-invalid on affected controls and focus the first invalid control. Clear resolved errors when corrected.
 
-Before the bot check, include an expandable “How I use your details” with “The booking system stores your name, email, note, chosen time and a scrambled version of your IP address. It deletes them 30 days after the meeting, or 30 days after your request if it expires or I decline. Backups can last up to 7 more days. I keep a copy in my email and accepted meetings in my calendar.”
+Before the bot check, explain in one line that Dylan uses the details to review the request and arrange the meeting.
 
-Link to the booking privacy policy at `/privacy/` below the disclosure and from the homepage footer. Open the form link in a new tab without a referrer so that guests keep their entries. The review draft needs a public contact, retention criteria and international transfer details before publication.
+Link to the site privacy policy at `/privacy/` beside that line and from the homepage footer. Open the form link in a new tab without a referrer so guests keep their entries. Keep review notes out of the public copy.
 
 Place Turnstile under “Bot check” after the note. Show “Loading bot check…” until ready. Allow the challenge to receive keyboard focus. Enable “Send request” only with a selected time and fresh token. Validate on submit and send the [documented JSON](booking.md) once. While waiting, lock edits and repeat submission, mark the form busy and announce “Sending request…”.
 

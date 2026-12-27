@@ -83,12 +83,12 @@ Form post with `token` and `action` (`approve` or `decline`). Approve checks the
 3. No mail or invite goes to an address a visitor typed until the owner approves. Otherwise the form could be used to send mail to strangers.
 4. A pending request does not hold its slot. Otherwise junk could fill the calendar.
 5. Caps: 1 pending per email address, 3 requests a day per IP address (per /64 block for IPv6), 20 pending in total. A pending request expires after 7 days or when the meeting would start, whichever is first, and then no longer counts. Caps are enforced inside the insert, in one conditional statement, so simultaneous requests cannot pass together.
-6. IP addresses are stored only as a keyed hash.
+6. The Worker uses a keyed IP hash for rate limiting. D1 keeps one only for the public 24-hour cap. Daily cleanup clears hashes at least 24 hours old.
 7. Review tokens are random, at least 128 bits, stored only as a hash, work once, and expire with the request.
 8. Everything a visitor typed is escaped in HTML and kept out of mail headers.
-9. Personal data is deleted 30 days after the meeting time, or 30 days after the request if it was declined or expired, by a daily cron.
+9. Clear the guest name, email, note and copied link title when recording a final decision. Daily cleanup clears them on expired requests, including unresolved approvals. Keep retryable requests intact. Delete the remaining scheduling records 30 days after the meeting for approved or released events, or 30 days after submission otherwise.
 10. Logs hold no names, email addresses, notes or tokens. Invocation logs are off, because the review token is in the URL.
-11. The page says what is stored and for how long, including the scrambled IP address and up to 7 more days in the database's restore history, and that the owner's email and calendar keep their own copy.
+11. The form links to the site privacy policy. Cover the data used for scheduling and spam prevention, daily cleanup, up to seven more days of restore history and separate email, calendar and link records.
 
 ## Free limits that matter
 
@@ -138,7 +138,7 @@ Without the header, everything works as described above. With it:
 
 1. Order of checks for a request: as above, with the link looked up after Turnstile and before the caps. Its limits are enforced inside the same conditional insert, so simultaneous requests cannot pass the last booking together, and switching a link off takes effect at once.
 2. A link has its own cap of 5 waiting requests, in place of the caps per email, per IP address and in total. So strangers who fill the public page cannot block a link, and a leaked link cannot close the public page. The first rate limit, Turnstile and approval still apply.
-3. A request keeps a copy of the link's name and its own start and end. Changing, switching off or removing a link later does not change requests that were already made. A request that is being sent during an edit may still use the settings from just before it: the owner sees its name and time before approving.
+3. A request keeps its own start and end and a copy of the link name until the decision or expiry. Changing, disabling or removing a link does not change existing requests. Requests in flight may use the previous settings, which the owner sees before deciding.
 4. Times are compared with every other claim, public or not, whatever their lengths.
 5. The invite has the link's name as its title. Its description only asks the guest to decline if they cannot make it, and does not name the public page. Still nothing the visitor typed.
 6. The owner's email and the review page say which link was used. The email subject stays the same for all.

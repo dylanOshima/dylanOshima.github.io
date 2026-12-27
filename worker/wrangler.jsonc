@@ -27,7 +27,7 @@
       "database_id": "cbe526d2-23ff-4a83-a64f-2a4b978f78ad"
     }
   ],
-  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["booking@dro.place"] }],
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["booking@book.dro.place"] }],
   // Per IP address and Cloudflare location. The daily caps are in src/config.ts.
   "ratelimits": [{ "name": "RATE_LIMIT", "namespace_id": "7301", "simple": { "limit": 5, "period": 60 } }],
   "triggers": { "crons": ["17 3 * * *"] },
