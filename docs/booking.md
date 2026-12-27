@@ -132,7 +132,7 @@ Without the header, everything works as described above. With it:
 - `GET /api/booking/slots` answers with the link's times and also `"title": "Mentoring with Sam"`. Public answers have no `title`.
 - `POST /api/booking/requests` takes the same body and uses the link.
 - `404 {"error": "link_closed"}` from both if the link is unknown, malformed, off, past its last day or used up. The answer is the same for each, so nothing can be learned from it. It never falls back to the public settings.
-- A link's slots are never stored in, or served from, the public slots cache.
+- A link's slots have their own cache of about a minute, never shared with the public page or another link. The link itself is read from the database first on every call, so switching it off or changing its settings shows at once.
 
 ### Rules
 
@@ -140,7 +140,7 @@ Without the header, everything works as described above. With it:
 2. A link has its own cap of 5 waiting requests, in place of the caps per email, per IP address and in total. So strangers who fill the public page cannot block a link, and a leaked link cannot close the public page. The first rate limit, Turnstile and approval still apply.
 3. A request keeps a copy of the link's name and its own start and end. Changing, switching off or removing a link later does not change requests that were already made.
 4. Times are compared with every other claim, public or not, whatever their lengths.
-5. The invite has the link's name as its title. Still nothing the visitor typed.
+5. The invite has the link's name as its title. Its description only asks the guest to decline if they cannot make it, and does not name the public page. Still nothing the visitor typed.
 6. The owner's email and the review page say which link was used. The email subject stays the same for all.
 7. The database change only adds, so the version before it keeps working.
 
