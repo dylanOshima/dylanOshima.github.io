@@ -4,7 +4,7 @@ What we protect, from whom, and the rules that keep it safe. Read this before ch
 
 Do not write unfixed holes, secrets or ways in here. This repository is public. Describe open gaps in general terms and tell the owner the details privately.
 
-Covers the static site, the deploy pipeline and the booking Worker. The booking contract is [booking.md](booking.md). The Worker was not built when this was written (2026-12-26), so its defences are requirements until someone tests them.
+Covers the static site, the deploy pipeline and the booking Worker. The booking contract is [booking.md](booking.md). The Worker was tested locally with simulated services. Live settings and delivery still need verification before release.
 
 ## What is worth protecting
 
@@ -33,12 +33,12 @@ Out of scope: a break-in at Google, Cloudflare or GitHub, someone in control of 
 - **Email to review page.** The link is the only proof that the visitor is the owner. Holding it is enough to approve, so treat it like a password.
 - **Worker to Google.** The Worker acts as the owner. An approval sends an invite to an address nobody has verified.
 - **Worker to D1, Turnstile and email.** Any of them can fail. A failure must refuse the request, not skip a check.
-- **Laptop to GitHub to Pages.** A push to `main` goes live with no further approval. The Obsidian plugin commits and pushes everything changed under `content/`.
-- **Page to third parties.** Pages load fonts from Google. The booking page will also load Turnstile.
+- **Laptop to GitHub to Pages.** A push to `main` can publish the site after the build and Worker checks pass. The Obsidian plugin commits and pushes changes under `content/`. The owner deploys the Worker separately.
+- **Page to third parties.** Pages load fonts from Google. The booking page loads Turnstile when a visitor chooses a time.
 
 ## Threats and defences
 
-*Checked* means seen working or read in the source or settings on 2026-12-26. *Assumed* means required or expected, but not tested.
+*Checked* means observed in source, settings or tests on 2026-12-26 or 2026-12-27. *Checked locally* covers the code and local tests with simulated services. *Assumed* means a requirement or expectation that still needs verification.
 
 | Threat | Defence today | Where | Confidence |
 |---|---|---|---|
@@ -49,16 +49,16 @@ Out of scope: a break-in at Google, Cloudflare or GitHub, someone in control of 
 | Draft appears on the site | Production builds leave drafts out, and a test covers it; the draft fixture is not on the live site | `src/lib/content.ts`, `tests/build.test.ts` | checked |
 | Note title runs a command when publishing | Git is called with an argument list, not through a shell | `obsidian-plugin/src/publishCommand.ts` | checked |
 | Visitor reads the site over plain HTTP | HTTP redirects to HTTPS | Cloudflare | checked |
-| Bot submits the form | Turnstile verified by the Worker, with hostname and action; refused if it cannot be reached | Worker | assumed |
-| Junk reaches the calendar | Only the owner's approval creates an event; pending requests hold no slot | Worker | assumed |
-| Form used to mail strangers | No mail or invite to a typed address before approval | Worker, email binding | assumed |
-| Flood of requests | Rate limit; caps per email address, per IP address (per /64 for IPv6) and in total; a Cloudflare rule in front of the route | Worker, Cloudflare | assumed |
-| Mail scanner approves a request | Opening the link changes nothing; approval is a separate POST | Worker | assumed |
-| Review link guessed or reused | Random token of at least 128 bits, stored as a hash, single use, expires with the request (7 days at most) | Worker, D1 | assumed |
-| Double approval, or two requests for one time, creates two events | One atomic D1 statement claims the time before Google is called; the event id is derived from the request id | Worker, D1 | assumed |
-| Script or header injection from a typed field | Escaped in HTML; kept out of mail headers | Worker | assumed |
-| Google token misused | Narrowest scopes that work; kept as a Worker secret | Google, Cloudflare | assumed |
-| Guests' data leaks or is kept too long | Hashed IP addresses, no personal data in logs, deleted by a daily job | Worker, D1 | assumed |
+| Bot submits the form | The Worker checks the verification response, hostname and booking action. A failed check stops the request. | Worker, Turnstile | checked locally, live verification assumed |
+| Junk reaches the calendar | Only an approval can create an event. Pending requests reserve no time. | Worker | checked locally |
+| Form used to mail strangers | The Worker addresses review mail only to the owner. A guest invite requires approval and uses fixed wording. | Worker, email binding, Calendar | checked locally, live delivery assumed |
+| Flood of requests | The Worker calls a rate limiter. D1 checks per-address, per-IP or IPv6 /64 and total limits at insertion. The route requires a separate edge rule. | Worker, D1, Cloudflare | checked locally, edge enforcement assumed |
+| Mail scanner approves a request | Opening the link only displays the review. A decision requires a separate POST. | Worker | checked locally |
+| Review link guessed or reused | D1 stores a hash of a random 256-bit token. The link allows one final decision and expires by the meeting start or seven days, whichever comes first. | Worker, D1 | checked locally |
+| Two approvals create overlapping events | D1 checks for overlapping claims in one update. Retries use the same event ID. | Worker, D1, Calendar | checked locally with simulated failures, real Google answers assumed |
+| Script or header injection from a typed field | Visitor text is escaped in HTML and kept out of mail headers. | Worker | checked locally |
+| Google token misused | Setup requests only calendar.freebusy and calendar.app.created. The Worker requires a refresh token secret and writes to a separate Bookings calendar. | Setup script, Worker, Google | configuration checked locally, live grants and secret placement assumed |
+| Guests' data leaks or is kept too long | D1 stores a keyed IP hash. Application logs use restricted codes. Invocation logs are disabled in configuration. A daily job removes old records. | Worker, D1, Cloudflare | checked locally, live logs and scheduled execution assumed |
 
 ## Principles
 
@@ -111,7 +111,8 @@ Before releasing a change to:
 
 General terms only. The lead has the details.
 
-- No Worker defence has been tested yet. Each needs evidence before the booking page is released.
+- Before release, check the live route and rate limits, logs, cleanup schedule, Turnstile, mail delivery, calendar permissions, invitations and Meet links.
+- After an interrupted approval, "not found" from Google is accepted after a wait, although it is not proof. The owner is told to check the calendar.
 - Someone who passes the bot check from several addresses can close booking for a while. This is an accepted trade-off, explained in `booking.md`.
 - The free plan cannot stop a determined attempt to use up the daily allowance.
 - Repository, dependency, browser and mail-domain protections need hardening.

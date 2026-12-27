@@ -71,7 +71,7 @@ export class Google {
     }
     if (!response.ok) throw await failed('event_get', response);
     const body = await readJson<EventBody>('event_get', response);
-    const start = parseTime(body.start?.dateTime ?? body.start?.date);
+    const start = parseTime(body.start?.dateTime) ?? parseTime(body.start?.date, DATE);
     const cancelled = body.status === 'cancelled';
     const active = (body.status === 'confirmed' || body.status === 'tentative') && start !== null;
     if (body.id !== eventId(requestId) || !(cancelled || active)) throw new Unavailable('google_event_get_bad_answer');
@@ -185,12 +185,15 @@ function hasMeetLink(body: EventBody): boolean {
   return Boolean(body.hangoutLink || video);
 }
 
-/** A time with an offset, or a whole day. Date.parse alone accepts much more than Google sends. */
-function parseTime(text: unknown): number | null {
-  if (typeof text !== 'string') return null;
-  if (!/^\d{4}-\d\d-\d\d(T\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d))?$/.test(text)) return null;
+const DATE = /^\d{4}-\d\d-\d\d$/;
+const DATE_TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)$/;
+
+/** Null unless the time is real and complete. Date.parse alone turns 31 February into March. */
+function parseTime(text: unknown, format = DATE_TIME): number | null {
+  if (typeof text !== 'string' || !format.test(text)) return null;
+  const day = text.slice(0, 10);
   const time = Date.parse(text);
-  return Number.isNaN(time) ? null : time;
+  return !Number.isNaN(time) && new Date(day).toISOString().startsWith(day) ? time : null;
 }
 
 function eventsPath(env: Env): string {

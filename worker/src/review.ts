@@ -9,7 +9,7 @@ import { type BookingRequest, changeStatus, claim, findByToken, overlapping } fr
 
 const TOKEN = /^[0-9a-f]{64}$/;
 /** Longer than every Google call in one approval, so an older claim is no longer running. */
-const CLAIM_MS = 2 * MINUTE;
+const CLAIM_MS = 5 * MINUTE;
 
 async function find(env: Env, token: string): Promise<BookingRequest | null> {
   return TOKEN.test(token) ? findByToken(env.DB, await sha256(token)) : null;
@@ -17,25 +17,38 @@ async function find(env: Env, token: string): Promise<BookingRequest | null> {
 
 const pages = {
   unknown: () => message(404, 'Link not found', 'This link is not valid, or the request has been deleted.'),
-  expired: () => message(410, 'Request expired', 'Nothing was added to your calendar.'),
   unresolved: () =>
     message(410, 'Check your calendar', 'This request expired before Google confirmed whether the event was made. Look in your Bookings calendar. If the event is there, the guest was probably invited; delete it to cancel.'),
   approved: () => message(410, 'Already approved', 'The event is in your Bookings calendar. To cancel, delete it there.'),
-  declined: () => message(410, 'Already declined', 'Nothing was added to your calendar, and the guest was not told.'),
   released: () => message(410, 'Event deleted or moved', 'This request was approved, but its event has since been deleted or moved.'),
-  busy: () => message(409, 'Being approved', 'An approval of this request has started. Wait two minutes, then open the link again.'),
+  busy: () => message(409, 'Being approved', 'An approval of this request has started. Wait five minutes, then open the link again.'),
   taken: () => message(409, 'Time no longer free', 'Your calendar now has something at or close to this time. The request is still waiting.'),
   claimed: () =>
     message(409, 'Time no longer free', 'You approved, or are approving, another request at or close to this time. This request is still waiting.'),
   failed: () => message(503, 'Could not finish', 'Google or our storage did not answer. The link still works, so try again.'),
   unclear: () =>
-    message(503, 'Could not confirm', 'Google did not say whether the event was made. Wait two minutes, then press Approve or Decline again. It cannot be made twice.'),
+    message(503, 'Could not confirm', 'Google did not say whether the event was made. Wait five minutes, then press Approve or Decline again. It cannot be made twice.'),
 };
+
+/** For a request that ended without an event. After an approval was tried, we cannot promise there is none. */
+function noEvent(request: BookingRequest, status: number, title: string): Response {
+  return message(
+    status,
+    title,
+    request.claimed_at === null
+      ? 'Nothing was added to your calendar, and the guest was not told.'
+      : 'Google shows no event for this request, but an approval was tried before. Check your Bookings calendar, and delete the event if it is there.',
+  );
+}
 
 /** The page for a request that can no longer be decided, or null if it can. */
 function closedPage(request: BookingRequest | null, now: number): Response | null {
-  if (!request || request.status === 'sending') return pages.unknown();
-  if (request.status === 'pending') return request.expires_at <= now ? pages.expired() : null;
+  if (!request) return pages.unknown();
+  if (request.status === 'declined') return noEvent(request, 410, 'Already declined');
+  if (request.status === 'expired' || (request.status === 'pending' && request.expires_at <= now)) {
+    return noEvent(request, 410, 'Request expired');
+  }
+  if (request.status === 'pending') return null;
   if (request.status === 'approving') return request.expires_at <= now ? pages.unresolved() : null;
   return pages[request.status]();
 }
@@ -91,7 +104,7 @@ export async function decide(
   if (row.status === 'approving' && deps.now() - row.claimed_at! < CLAIM_MS) return pages.busy();
 
   if (action === 'decline' && row.status === 'pending') {
-    return (await changeStatus(env.DB, row, 'declined')) ? declinedNow() : current(env, row, deps);
+    return (await changeStatus(env.DB, row, 'declined')) ? noEvent(row, 200, 'Declined') : current(env, row, deps);
   }
   // Finish even if the owner closes the page.
   const work = resolve(action, row, env, deps, google);
@@ -126,7 +139,7 @@ async function resolve(
     }
     if (action === 'decline') {
       await settle(env, mine, 'declined');
-      return declinedNow();
+      return noEvent(row, 200, 'Declined');
     }
 
     const wanted = withBuffer(row.start_at, config);
@@ -172,10 +185,6 @@ async function settleWithEvent(
     ? 'It has a Google Meet link.'
     : 'It has no Google Meet link yet. Look at the event in a minute, and add a link if there is still none.';
   return message(200, 'Approved', `The event is in your Bookings calendar, and Google is sending the guest an invite. ${link}`);
-}
-
-function declinedNow(): Response {
-  return message(200, 'Declined', 'Nothing was added to your calendar, and the guest was not told.');
 }
 
 /** Why a request could not be claimed or changed. */

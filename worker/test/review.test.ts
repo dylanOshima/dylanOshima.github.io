@@ -207,7 +207,7 @@ describe('the Meet link', () => {
       return fetch('https://www.googleapis.com/events?conferenceDataVersion=1', { method: 'POST', body }).then(drop);
     };
     expect((await t.decide(token, 'approve')).status).toBe(503);
-    t.clock.now += 2 * MINUTE;
+    t.clock.now += 5 * MINUTE;
     expect((await (await t.decide(token, 'approve')).text()).includes(NO_LINK)).toBe(missing);
     expect(t.fakes.events.size).toBe(1);
   });
@@ -269,7 +269,7 @@ describe('when Google fails during an approval', () => {
 
   it('finds its own event on a retry, without asking whether the time is free', async () => {
     const token = await lostAnswer(true);
-    t.clock.now += 2 * MINUTE;
+    t.clock.now += 5 * MINUTE;
     t.fakes.calls.length = 0;
     expect((await t.decide(token, 'approve')).status).toBe(200);
     expect(t.fakes.calls).toEqual(['event_get']);
@@ -279,28 +279,47 @@ describe('when Google fails during an approval', () => {
 
   it('makes the event on a retry if there was none', async () => {
     const token = await lostAnswer(false);
-    t.clock.now += 2 * MINUTE;
+    t.clock.now += 5 * MINUTE;
     expect((await t.decide(token, 'approve')).status).toBe(200);
     expect(t.fakes.events.size).toBe(1);
   });
 
   it('refuses to decline once the event is found', async () => {
     const token = await lostAnswer(true);
-    t.clock.now += 2 * MINUTE;
+    t.clock.now += 5 * MINUTE;
     expect(await (await t.decide(token, 'decline')).text()).toContain('Not declined');
     expect(await statuses()).toEqual(['approved']);
   });
 
   it('declines once Google says there is no event', async () => {
     const token = await lostAnswer(false);
-    t.clock.now += 2 * MINUTE;
-    expect((await t.decide(token, 'decline')).status).toBe(200);
+    t.clock.now += 5 * MINUTE - 1;
+    expect((await t.decide(token, 'decline')).status).toBe(409);
+    t.clock.now += 1;
+    const response = await t.decide(token, 'decline');
+    expect(response.status).toBe(200);
     expect(await statuses()).toEqual(['declined']);
+    // Not found is not proof, so neither page may promise that nothing was added.
+    for (const text of [await response.text(), await (await t.open(token)).text()]) {
+      expect(text).toContain('Google shows no event');
+      expect(text).toContain('Check your Bookings calendar');
+      expect(text).not.toContain('Nothing was added');
+    }
+  });
+
+  it('makes no promise when a request expires after an approval was tried', async () => {
+    const token = await lostAnswer(false);
+    t.clock.now += 5 * MINUTE;
+    t.fakes.busy[MAIN] = [{ start: SLOT, end: '2027-01-05T17:30:00Z' }];
+    expect((await t.decide(token, 'approve')).status).toBe(409);
+    expect(await statuses()).toEqual(['pending']);
+    t.clock.now = Date.parse(SLOT);
+    expect(await (await t.open(token)).text()).not.toContain('Nothing was added');
   });
 
   it('keeps the claim if the lookup fails too', async () => {
     const token = await lostAnswer(true);
-    t.clock.now += 2 * MINUTE;
+    t.clock.now += 5 * MINUTE;
     t.fakes.override.event_get = refuse(500);
     expect((await t.decide(token, 'decline')).status).toBe(503);
     expect(await statuses()).toEqual(['approving']);
@@ -309,7 +328,7 @@ describe('when Google fails during an approval', () => {
   it('does not count a cancelled event as success', async () => {
     const token = await lostAnswer(true);
     for (const event of t.fakes.events.values()) event.status = 'cancelled';
-    t.clock.now += 2 * MINUTE;
+    t.clock.now += 5 * MINUTE;
     expect((await t.decide(token, 'approve')).status).toBe(410);
     expect(await statuses()).toEqual(['released']);
   });
@@ -368,7 +387,7 @@ describe('answers from Google that settle nothing', () => {
     const token = await booked();
     t.fakes.override.event_insert = drop;
     await t.decide(token, 'approve');
-    t.clock.now += 2 * MINUTE;
+    t.clock.now += 5 * MINUTE;
     let lookups = 0;
     t.fakes.override = { event_insert: refuse(409), event_get: () => refuse(++lookups === 1 ? 404 : 403)() };
     expect((await t.decide(token, 'approve')).status).toBe(503);
@@ -381,6 +400,11 @@ describe('answers from Google that settle nothing', () => {
     { status: 'confirmed' },
     { status: 'confirmed', start: {} },
     { status: 'confirmed', start: { dateTime: 'soon' } },
+    { status: 'confirmed', start: { dateTime: '2027-02-31T17:00:00Z' } },
+    { status: 'confirmed', start: { dateTime: '2027-01-07T09:00:00' } },
+    { status: 'confirmed', start: { dateTime: '2027-01-07' } },
+    { status: 'confirmed', start: { date: '2027-02-31' } },
+    { status: 'confirmed', start: { date: '2027-01-07T09:00:00Z' } },
     { start: { dateTime: '2027-01-07T09:00:00Z' } },
     { status: 'unheard of', start: { dateTime: '2027-01-07T09:00:00Z' } },
     { id: 'another', status: 'cancelled' },
@@ -401,12 +425,12 @@ describe('answers from Google that settle nothing', () => {
     const [row] = await t.rows();
     t.fakes.override.event_insert = drop;
     await t.decide(token, 'approve');
-    t.clock.now += 2 * MINUTE;
+    t.clock.now += 5 * MINUTE;
     t.fakes.override = { event_get: () => Response.json({ id: row!.id.replaceAll('-', ''), ...answer }) };
     for (const action of ['approve', 'decline']) {
       expect((await t.decide(token, action)).status).toBe(503);
       expect(await statuses()).toEqual(['approving']);
-      t.clock.now += 2 * MINUTE;
+      t.clock.now += 5 * MINUTE;
     }
   });
 
@@ -415,6 +439,7 @@ describe('answers from Google that settle nothing', () => {
     const second = await booked();
     await t.decide(first, 'approve');
     t.fakes.events.clear();
+    t.clock.now += 5 * MINUTE;
     expect((await t.decide(second, 'approve')).status).toBe(409);
     expect((await statuses()).sort()).toEqual(['approved', 'pending']);
   });

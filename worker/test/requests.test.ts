@@ -248,33 +248,51 @@ describe('failures keep nothing', () => {
     expect((await t.book()).status).toBe(202);
   });
 
-  it.each([['mail', drop], ['the final update', undefined]])(
-    'a request left behind when %s and the clean-up fail is not waiting, counted or kept',
-    async (_name, email) => {
-      const db = t.env.DB;
-      let sends = 0;
-      t.env.DB = {
-        prepare(sql: string) {
-          if (sends && /^(DELETE|UPDATE)/.test(sql)) throw new Error('D1_ERROR: down');
-          return db.prepare(sql);
-        },
-      } as D1Database;
-      t.fakes.override.email = () => {
-        sends += 1;
-        return email?.();
-      };
-      expect(await answer(await t.book())).toEqual([503, { error: 'unavailable' }]);
+  /** Lets everything through except the statements that match. */
+  function failing(pattern: RegExp) {
+    const db = t.env.DB;
+    t.env.DB = {
+      prepare(sql: string) {
+        if (pattern.test(sql)) throw new Error('D1_ERROR: down');
+        return db.prepare(sql);
+      },
+    } as D1Database;
+    return () => {
       t.env.DB = db;
-      t.fakes.override = {};
-      expect((await t.rows()).map(({ status }) => status)).toEqual(['sending']);
-      if (t.fakes.token) expect((await t.open(t.fakes.token)).status).toBe(404);
+    };
+  }
 
-      // No cap counts it once a send at the same moment is ruled out.
-      t.clock.now += 30_000;
-      for (const n of [1, 2]) expect((await t.book({ email: `b${n}@example.com` })).status).toBe(202);
-      expect((await t.book()).status).toBe(202);
-      await t.cron();
-      expect((await t.rows()).map(({ status }) => status)).toEqual(['pending', 'pending', 'pending']);
+  it('writes nothing after the email is accepted', async () => {
+    failing(/^(DELETE|UPDATE)/);
+    expect((await t.book()).status).toBe(202);
+    expect((await t.open(t.fakes.token)).status).toBe(200);
+  });
+
+  it('a request whose email and delete both fail waits until it expires, like any other', async () => {
+    const recover = failing(/^DELETE/);
+    t.fakes.override.email = drop;
+    expect(await answer(await t.book())).toEqual([503, { error: 'unavailable' }]);
+    recover();
+    t.fakes.override = {};
+    expect((await t.rows()).map(({ status }) => status)).toEqual(['pending']);
+    expect((await t.book()).status).toBe(429);
+    t.clock.now = Date.parse(SLOT);
+    await t.cron();
+    expect((await t.rows()).map(({ status }) => status)).toEqual(['expired']);
+  });
+
+  it.each([['approve', 'approved'], ['decline', 'declined']])(
+    'keeps the record if the owner could %s before the email seemed to fail',
+    async (action, status) => {
+      const { send } = t.fakes;
+      t.env.EMAIL.send = async (email) => {
+        await send(email);
+        expect((await t.decide(t.fakes.token, action)).status).toBe(200);
+        drop();
+      };
+      expect((await t.book()).status).toBe(503);
+      expect((await t.rows()).map((row) => row.status)).toEqual([status]);
+      expect(t.fakes.events.size).toBe(action === 'approve' ? 1 : 0);
     },
   );
 

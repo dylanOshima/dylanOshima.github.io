@@ -5,7 +5,7 @@ import type { Google } from './google.ts';
 import { escapeHtml } from './html.ts';
 import { hasType, json, readText } from './http.ts';
 import { candidateSlots, describeTime, isFree, toIso, withBuffer } from './slots.ts';
-import { deleteRequest, insertRequest, markSent, type NewRequest, underCaps } from './store.ts';
+import { deleteRequest, insertRequest, type NewRequest, underCaps } from './store.ts';
 import { passesBotCheck } from './turnstile.ts';
 
 const MAX_BODY_BYTES = 16_384;
@@ -114,18 +114,14 @@ export async function createRequest(
   return (await stored) ? json(202, { status: 'pending' }) : json(429, { error: 'too_many' });
 }
 
-/** The request can be reviewed only after both steps. If one fails, it is deleted now or by the daily clean-up. */
+/** Nothing is written after the email is accepted, so a stored request the owner heard about always stays. */
 async function storeAndTell(env: Env, row: NewRequest, token: string): Promise<boolean> {
   if (!(await insertRequest(env.DB, row, row.created_at, config))) return false;
   try {
-    await sendWithin(EMAIL_TIMEOUT_MS, env.EMAIL.send(ownerEmail(env, row, token))).catch((error: unknown) => {
-      throw emailFailure(error);
-    });
-    const sent = await markSent(env.DB, row.id).catch(() => markSent(env.DB, row.id));
-    if (!sent) throw new Unavailable('claim_lost');
+    await sendWithin(EMAIL_TIMEOUT_MS, env.EMAIL.send(ownerEmail(env, row, token)));
   } catch (error) {
     await deleteRequest(env.DB, row.id).catch((failure: unknown) => logFailure('delete_unsent', failure));
-    throw error;
+    throw emailFailure(error);
   }
   return true;
 }
