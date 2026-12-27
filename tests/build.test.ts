@@ -83,12 +83,6 @@ describe('astro build', () => {
     }
   }, 180_000);
 
-  it('ships a separate bot check document outside the sitemap', () => {
-    const frame = readFileSync(join(out, 'book/check.html'), 'utf8');
-    expect(frame).toContain('content="noindex"');
-    expect(readFileSync(join(out, 'sitemap-0.xml'), 'utf8')).not.toContain('/book/check.html');
-  });
-
   it('excludes the fixture draft from dist and rss.xml', () => {
     expect(exists('blog/draft-fixture')).toBe(false);
     const rss = readFileSync(join(out, 'rss.xml'), 'utf8');

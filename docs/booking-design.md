@@ -77,8 +77,6 @@ For a [private meeting link](booking.md#private-links), use the returned name as
 
 If the code is malformed or either call returns `404 link_closed`, hide the introduction, picker and form. Focus a single alert saying “This link doesn’t work any more. Please ask me for a new one.” Do not offer public times or a public booking link.
 
-When the fragment changes, clear the previous meeting and entered details before loading the next one. Keep codes out of the rendered page and third-party URLs. Send them only in the booking API header.
+When the fragment changes, clear the previous meeting and entered details before loading the next one. Keep codes out of the rendered page and other services' URLs. Send them only in the booking API header.
 
 Leave the address unchanged throughout the flow, including after a failed or successful send. The guest can reload, bookmark or copy the link for another session.
-
-Turnstile sends its document address to its challenge frame. Load it inside a dedicated same-origin frame at `/book/check.html` with no fragment, so the link stays in the visitor’s address bar without being passed to Cloudflare.
