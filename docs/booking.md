@@ -97,3 +97,72 @@ Workers Free: 100,000 requests a day for the whole Cloudflare account, 10 ms CPU
 ## Known trade-off
 
 Someone with several addresses who passes the bot check can fill the 20 pending places and close booking until the owner declines them or they expire. That is chosen over flooding the owner's inbox or calendar.
+
+## Private links
+
+The owner can make a link for one kind of meeting, such as "Mentoring with Sam", and send it to someone. A request through it works like any other, approval included, but uses the link's name, length and hours. The event in the calendar has the link's name.
+
+### The link
+
+`https://www.dro.place/book/#<code>`. The code is 128 random bits in base64url, 22 characters. It is after the `#` so that it stays out of server logs and referrers. The page sends it to the Worker in the header `X-Booking-Link`.
+
+A link lets someone ask, never book, so the code is stored as it is and the owner can list and copy it again.
+
+### Settings of a link
+
+| Setting | Default | Limits |
+|---|---|---|
+| Name | required | 1 to 80 characters. **The guest sees it**, on the page and in the invite |
+| Minutes | the public length | 15 to 180, in steps of 5 |
+| Days and hours | the public ones | Owner's time zone, same day, long enough for one meeting |
+| Bookings | no limit | 1 or more. Counts requests that wait, are being approved, or are approved |
+| Last day | none | The last day a meeting can be on |
+| On or off | on | |
+
+Everything else, such as notice, buffer, start times and days ahead, is as for the public page.
+
+### API changes
+
+Without the header, everything works as described above. With it:
+
+- `GET /api/booking/slots` answers with the link's times and also `"title": "Mentoring with Sam"`. Public answers have no `title`.
+- `POST /api/booking/requests` takes the same body and uses the link.
+- `404 {"error": "link_closed"}` from both if the link is unknown, malformed, off, past its last day or used up. The answer is the same for each, so nothing can be learned from it. It never falls back to the public settings.
+- A link's slots are never stored in, or served from, the public slots cache.
+
+### Rules
+
+1. Order of checks for a request: as above, with the link looked up after Turnstile and before the caps. Its limits are enforced inside the same conditional insert, so simultaneous requests cannot pass the last booking together, and switching a link off takes effect at once.
+2. A link has its own cap of 5 waiting requests, in place of the caps per email, per IP address and in total. So strangers who fill the public page cannot block a link, and a leaked link cannot close the public page. The first rate limit, Turnstile and approval still apply.
+3. A request keeps a copy of the link's name and its own start and end. Changing, switching off or removing a link later does not change requests that were already made.
+4. Times are compared with every other claim, public or not, whatever their lengths.
+5. The invite has the link's name as its title. Still nothing the visitor typed.
+6. The owner's email and the review page say which link was used. The email subject stays the same for all.
+7. The database change only adds, so the version before it keeps working.
+
+### Managing links
+
+On the owner's Mac, in `worker/`, with the Cloudflare login that Wrangler already has. There is no web page for it and no API.
+
+```sh
+npm run links -- new "Mentoring with Sam" --minutes 45 --bookings 5 --until 2027-03-31
+npm run links -- new "Coffee" --days mon,wed --hours 09:00-12:00
+npm run links -- list
+npm run links -- edit <id> --until 2027-06-30
+npm run links -- off <id>
+npm run links -- on <id>
+npm run links -- remove <id>
+```
+
+- `new` prints the full link. `list` shows for each: short id, name, settings, waiting and approved counts, whether it works and why not, and the full link.
+- `edit` changes only what is given. `--bookings none` and `--until none` take a limit away.
+- `remove` asks first. It is for good; `off` is not.
+- Bad input is refused with a plain message and changes nothing. Names with quotes, emoji and semicolons work and cannot change the SQL.
+- It works on the live database. `--local` uses the one of `npm run dev`.
+
+### The page with a link
+
+- The heading and page title are the link's name. Under it: "Pick a time and I’ll send a calendar invite if I accept. A request doesn’t reserve the time."
+- Everything after that is as on the public page, with the link's length.
+- `link_closed`: hide the picker and form and show "This link doesn’t work any more. Please ask me for a new one." No link to the public page.
+- A changed `#` loads the new link. The code is never shown, logged or sent anywhere but the booking API.
