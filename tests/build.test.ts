@@ -66,6 +66,15 @@ describe('astro build', () => {
     expect(page).toMatch(/<div[^>]+id="bg-harmonograph"[^>]+aria-hidden="true"/);
   });
 
+  it('links the booking privacy draft from home and the form without disclosing private links', () => {
+    const policy = html('privacy');
+    expect(policy).toContain('Booking privacy');
+    expect(policy).toContain('Google API Services User Data Policy');
+    expect(policy.includes('href="/book/"')).toBe(bookingOpen);
+    expect(html('')).toContain('href="/privacy/"');
+    expect(html('book')).toMatch(/<a [^>]*href="\/privacy\/"[^>]*rel="noopener noreferrer"/);
+  });
+
   it('controls discovery in both launch states without disabling direct access', () => {
     function verify(dir: string, open: boolean) {
       const read = (file: string) => readFileSync(join(dir, file), 'utf8');

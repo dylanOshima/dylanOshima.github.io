@@ -74,6 +74,7 @@ import Base from '../layouts/Base.astro';
               <summary>How I use your details</summary>
               <p>The booking system stores your name, email, note, chosen time and a scrambled version of your IP address. It deletes them 30 days after the meeting, or 30 days after your request if it expires or I decline. Backups can last up to 7 more days. I keep a copy in my email and accepted meetings in my calendar.</p>
             </details>
+            <a class="privacy" href="/privacy/" target="_blank" rel="noopener noreferrer">Booking privacy (opens in a new tab)</a>
             <h3 id="check" tabindex="-1">Bot check</h3>
             <div id="loading" role="status"></div>
             <div id="widget" data-key={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY}></div>
@@ -231,6 +232,7 @@ import Base from '../layouts/Base.astro';
   input, textarea { display: block; width: 100%; padding: .625rem .75rem; border: 1px solid #797979; color: inherit; }
   textarea { resize: vertical; }
   details { margin-top: 1rem; }
+  .privacy { display: inline-block; margin-top: .5rem; color: inherit; }
   summary { cursor: pointer; width: fit-content; }
   #send, #retry, #reload, #sent a { display: inline-block; margin-top: 1.25rem; }
   #send { border-radius: 10px; padding: .8rem 1.6rem; }

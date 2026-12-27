@@ -92,6 +92,7 @@ const Title = siteTitleAsH1 ? 'h1' : 'p';
     </main>
     <footer class="site-footer">
       {bookingOpen && pathname !== '/book/' && pathname !== '/book' && <p><a href="/book/">Request a meeting</a></p>}
+      {home && <p><a href="/privacy/">Booking privacy</a></p>}
       &copy; {new Date().getFullYear()} DRO
     </footer>
     {background && (

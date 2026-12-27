@@ -2,6 +2,15 @@
 
 Answers `www.dro.place/api/booking/*` for the page at `/book/`. What it must do is in [docs/booking.md](../docs/booking.md). Change that first.
 
+## Resume the dro.place setup
+
+D1 and its migrations, the managed Turnstile widget, the public GitHub site key and all eight Worker secrets are in place. A Google token refresh and availability reads on both calendars succeeded. Skip the initial setup commands for these resources. Do not regenerate HASH_KEY or create a second Bookings calendar.
+
+1. Complete [email setup](#4-email) for the approval inbox and confirm the zone rate limit in [step 6](#6-protect-the-route-then-deploy). Check existing senders before any DNS changes.
+2. Review the draft privacy notice and confirm the public contact, data handling and international transfers. Remove the review notes and noindex when approved. Publish the notice on the site and confirm the URL works without authentication before entering it in Google Auth Platform.
+3. Check [Audience](https://console.cloud.google.com/auth/audience) for the OAuth project. If External in Testing, the current Calendar grant is temporary. After changing to In production, use the same client and the existing calendar ID with `npm run google:setup:mbp -- --calendar "<calendar id>"` over the tunnel below. Replace only GOOGLE_REFRESH_TOKEN with the new token. Skip this if already using a production or Personal grant.
+4. After release approval, deploy the Worker and the unlinked page. [Verify a real booking](#8-try-it) before adding the footer link.
+
 ## Set up from a MacBook Pro
 
 Use the MBP for the browser and the Mac mini for the code and credentials. The preview uses simulated services. You only need the provider sign-ins to go live.
