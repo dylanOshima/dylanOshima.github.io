@@ -6,9 +6,9 @@ Each principle is **decided** (the owner said it and the source is linked) or **
 
 ## Principles
 
-1. **Keep one reading column.** The same rhythm carries visitors from the [home introduction](../src/pages/index.astro) into longer pages. Stack a form under its introduction. Avoid splitting the page into a sidebar and a workspace. _(proposed)_
+1. **Keep one reading column.** The same rhythm carries visitors from the [home introduction](../src/pages/index.astro) into longer pages. For the [booking flow](booking-design.md), keep the month and times together on wide screens. Stack them on phones. _(proposed)_
 2. **Let type do the organising.** The large DRO link already gives each page its identity. Use a page title and short section headings. Avoid a second oversized banner. _(proposed)_
-3. **Make the current choice obvious.** The navigation reverses black and white for the current page. Repeat that treatment on a selected time with a checked control. Avoid marking selection with a faint border alone. _(proposed)_
+3. **Make the current choice obvious.** The navigation reverses black and white for the current page. On the booking page use a filled date and time with a pressed state and an adjacent Next button. Avoid marking selection with a faint border alone. _(proposed)_
 4. **Keep decoration behind the task.** The harmonograph belongs in the background. Give text fields a solid surface. Avoid lines through labels or animated feedback that competes with reading. _(proposed)_
 5. **Write as Dylan.** The home page welcomes readers in the first person. Say “If I accept” and name the next step. Avoid impersonal phrases like “subject to administrator approval”. _(proposed)_
 

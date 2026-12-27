@@ -166,7 +166,7 @@ npm run links -- remove <id>
 
 ### The page with a link
 
-- The heading and page title are the link's name. Under it: "Pick a time and I’ll send a calendar invite if I accept. A request doesn’t reserve the time."
+- The heading and page title are the link's name. Explain that a request does not reserve the time and the guest gets an invite only if the owner accepts.
 - Everything after that is as on the public page, with the link's length.
 - `link_closed`: hide the picker and form and show "This link doesn’t work any more. Please ask me for a new one." No link to the public page.
 - A changed `#` loads the new link. The address stays as it is, so reloading, bookmarking and copying it keep working. The page itself does not show or log the code, and sends it only to the booking API. Turnstile also reads the page's address. That is accepted: it is Cloudflare, which already receives the code because it runs the Worker.
