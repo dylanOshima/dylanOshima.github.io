@@ -33,20 +33,17 @@ it.each([undefined, '{"name":"Taylor"}'])('uses only a header and recognizes clo
   expect(new Headers(fetch.mock.calls[1][1].headers).has('X-Booking-Link')).toBe(false);
 });
 
-it('changes meetings once per fragment and handles history traversal', () => {
+it('loads a changed fragment without rewriting the address', () => {
   history.replaceState(null, '', '/book/#' + first);
   const change = vi.fn();
   const stop = watchMeeting(change);
   try {
-    expect(location.hash).toBe('#private');
-    const entry = history.state;
+    expect(location.hash).toBe('#' + first);
     history.pushState(null, '', '#' + second);
     window.dispatchEvent(new Event('hashchange'));
-    window.dispatchEvent(new Event('popstate'));
-    history.replaceState(entry, '', '#private');
-    window.dispatchEvent(new Event('popstate'));
+    expect(location.hash).toBe('#' + second);
     history.replaceState(null, '', '/book/');
     window.dispatchEvent(new Event('hashchange'));
-    expect(change.mock.calls).toEqual([[first], [second], [first], ['']]);
+    expect(change.mock.calls).toEqual([[first], [second], ['']]);
   } finally { stop(); }
 });

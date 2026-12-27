@@ -4,16 +4,6 @@ export function readCode(hash: string) {
   return /^#[A-Za-z0-9_-]{22}$/.test(hash) ? hash.slice(1) : null;
 }
 
-export function currentCode() {
-  // Turnstile can read the current URL. Replace the fragment before loading
-  // it, keeping refresh and back/forward working via this history entry.
-  const saved = history.state?.bookingCode;
-  if (location.hash === '#private' && typeof saved === 'string') return readCode('#' + saved);
-  const code = readCode(location.hash);
-  if (code) history.replaceState({ ...history.state, bookingCode: code }, '', '#private');
-  return code;
-}
-
 export async function bookingApi(code: string, body?: string) {
   const headers = new Headers();
   if (code) headers.set('X-Booking-Link', code);
@@ -32,21 +22,9 @@ export async function bookingApi(code: string, body?: string) {
   };
 }
 
-// Two consecutive private entries have the same masked URL, so back/forward
-// can emit popstate alone. A normal fragment change can fire both events.
 export function watchMeeting(change: (code: string | null) => void) {
-  let previous: string | null | undefined;
-  function update() {
-    const code = currentCode();
-    if (code === previous) return;
-    previous = code;
-    change(code);
-  }
-  window.addEventListener('popstate', update);
+  const update = () => change(readCode(location.hash));
   window.addEventListener('hashchange', update);
   update();
-  return () => {
-    window.removeEventListener('popstate', update);
-    window.removeEventListener('hashchange', update);
-  };
+  return () => window.removeEventListener('hashchange', update);
 }

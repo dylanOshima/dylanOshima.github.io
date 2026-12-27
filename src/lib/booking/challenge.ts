@@ -9,16 +9,16 @@ declare global {
 
 export function challenge(host: HTMLElement, update: (state: 'loading' | 'ready' | 'failed' | 'expired', token?: string) => void) {
   let id: string | undefined;
-  let script: HTMLScriptElement | undefined;
+  let widget: Turnstile | undefined;
   let timer: number;
   let generation = 0;
 
   function clear() {
     generation++;
     clearTimeout(timer);
-    if (id !== undefined) window.turnstile?.remove(id);
+    if (id !== undefined) widget?.remove(id);
     id = undefined;
-    script?.remove();
+    widget = undefined;
     host.replaceChildren();
   }
 
@@ -31,11 +31,13 @@ export function challenge(host: HTMLElement, update: (state: 'loading' | 'ready'
       clear();
       update('failed');
     }
-    function render() {
+    function render(frame: HTMLIFrameElement) {
       if (generation !== attempt) return;
-      if (!window.turnstile) return fail();
+      widget = frame.contentWindow?.turnstile;
+      const body = frame.contentDocument?.body;
+      if (!widget || !body) return fail();
       try {
-        id = window.turnstile.render(host, {
+        id = widget.render(body, {
           sitekey: host.dataset.key, action: 'booking', size: 'compact', theme: 'light',
           retry: 'never', 'refresh-expired': 'manual',
           'before-interactive-callback': () => {
@@ -63,16 +65,27 @@ export function challenge(host: HTMLElement, update: (state: 'loading' | 'ready'
     }
     if (!host.dataset.key) return fail();
     timer = window.setTimeout(fail, 20000);
-    if (window.turnstile) return render();
-    script = document.createElement('script');
-    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-    script.onload = render;
-    script.onerror = fail;
-    document.head.append(script);
+    const frame = document.createElement('iframe');
+    frame.title = 'Bot check';
+    frame.width = '160';
+    frame.height = '150';
+    frame.style.border = '0';
+    frame.src = '/book/check.html';
+    frame.onload = () => {
+      if (generation !== attempt) return;
+      const doc = frame.contentDocument;
+      if (!doc) return fail();
+      const script = doc.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.onload = () => render(frame);
+      script.onerror = fail;
+      doc.head.append(script);
+    };
+    host.append(frame);
   }
 
   function reset() {
-    if (id === undefined || !window.turnstile) return load();
+    if (id === undefined || !widget) return load();
     update('loading');
     clearTimeout(timer);
     const attempt = generation;
@@ -82,7 +95,7 @@ export function challenge(host: HTMLElement, update: (state: 'loading' | 'ready'
         update('failed');
       }
     }, 20000);
-    try { window.turnstile.reset(id); } catch { load(); }
+    try { widget.reset(id); } catch { load(); }
   }
 
   return { load, reset, clear };

@@ -79,4 +79,6 @@ If the code is malformed or either call returns `404 link_closed`, hide the intr
 
 When the fragment changes, clear the previous meeting and entered details before loading the next one. Keep codes out of the rendered page and third-party URLs. Send them only in the booking API header.
 
-Before loading Turnstile, replace the code in the address bar with `#private`. Keep the code with that browser history entry for reload and back navigation. To share a meeting, use the original link from the owner.
+Leave the address unchanged throughout the flow, including after a failed or successful send. The guest can reload, bookmark or copy the link for another session.
+
+Turnstile sends its document address to its challenge frame. Load it inside a dedicated same-origin frame at `/book/check.html` with no fragment, so the link stays in the visitor’s address bar without being passed to Cloudflare.
