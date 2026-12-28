@@ -10,12 +10,12 @@ let out: string;
 const html = (route: string) => readFileSync(join(out, route, 'index.html'), 'utf8');
 const exists = (route: string) => existsSync(join(out, route, 'index.html'));
 
-function build(out: string, cwd = process.cwd()) {
+function build(out: string, cwd = process.cwd(), comments = false) {
   execFileSync('npx', ['astro', 'build', '--outDir', out], {
     cwd,
     // Vitest leaks DEV/MODE/TEST into process.env, which would make Astro
     // treat this as a dev build (drafts included). Reset to production.
-    env: { ...process.env, NODE_ENV: 'production', MODE: 'production', DEV: '', PROD: '1', TEST: '', VITEST: '' },
+    env: { ...process.env, PUBLIC_BLOG_COMMENTS: String(comments), NODE_ENV: 'production', MODE: 'production', DEV: '', PROD: '1', TEST: '', VITEST: '' },
     stdio: 'pipe',
   });
 }
@@ -103,6 +103,30 @@ describe('astro build', () => {
       verify(alternate, !bookingOpen);
     } finally {
       rmSync(root, { recursive: true, force: true });
+    }
+  }, 180_000);
+
+  it('enables independent threads only on published articles when opted in', () => {
+    expect(html('blog/hello-world')).not.toContain('data-comments');
+    const enabled = mkdtempSync(join(tmpdir(), 'dro-comments-'));
+    try {
+      build(enabled, process.cwd(), true);
+      const read = (route: string) => readFileSync(join(enabled, route, 'index.html'), 'utf8');
+      for (const slug of ['hello-world', 'harmonographs']) {
+        const post = read(`blog/${slug}`);
+        const path = `content/posts/${slug}.md`;
+        expect(post).toContain(`data-term="${path}"`);
+        expect(post).toContain(`href="https://github.com/dylanOshima/dylanOshima.github.io/blob/main/${path}"`);
+        expect(post).toContain('discussions_q=');
+        expect(post).not.toMatch(/<(script|iframe)[^>]*src="https:\/\/giscus/);
+      }
+      for (const route of ['', 'blog', 'work', 'bio', 'privacy', 'book', 'lab', 'lab/canvas-sketch', 'lab/harmonograph-playground']) {
+        expect(read(route)).not.toMatch(/data-comments|Comments\.astro/);
+      }
+      expect(readFileSync(join(enabled, 'rss.xml'), 'utf8')).not.toContain('data-comments');
+      expect(existsSync(join(enabled, 'blog/draft-fixture/index.html'))).toBe(false);
+    } finally {
+      rmSync(enabled, { recursive: true, force: true });
     }
   }, 180_000);
 

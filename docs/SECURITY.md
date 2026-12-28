@@ -38,6 +38,14 @@ Out of scope: a break-in at Google, Cloudflare or GitHub, someone in control of 
 - **Laptop to GitHub to Pages.** A push to `main` can publish the site after the build and Worker checks pass. The Obsidian plugin commits and pushes changes under `content/`. The owner deploys the Worker separately.
 - **Page to third parties.** Pages serve fonts locally. The booking page loads Turnstile when a visitor chooses a time.
 
+## Blog comments
+
+Only published blog posts can load [giscus](https://github.com/giscus/giscus/blob/main/client.ts). Its external script runs with the page’s privileges after a reader requests comments or returns from sign-in. Keep the build flag off until the owner approves the installation and release. Limit installation to this repository and allow only the production origin in [giscus.json](../giscus.json).
+
+GitHub and giscus handle authorization. The callback reaches the static host with a session in its query. Avoid logging query strings. The loader removes the callback from browser history before contacting giscus and stores the session under the provider’s local storage key. Keep scripts on this origin trusted. Never put the session in a public link, error message or analytics event.
+
+Use strict matching in Announcements, where discussion creation is restricted. Treat replies as untrusted public content rendered in the provider’s frame. Moderate them on GitHub. If the provider is unavailable, keep the Markdown and discussion search links usable.
+
 ## Threats and defences
 
 *Checked* means observed in source, settings or tests on 2026-12-26 or 2026-12-27. *Checked locally* covers the code and local tests with simulated services. *Assumed* means a requirement or expectation that still needs verification.

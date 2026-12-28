@@ -18,10 +18,12 @@ const widgets = hasWidgets(entry.body);
   <Bare title={title} description={description} draft={draft}>
     <Content />
     {widgets && <WidgetLoader />}
+    <slot />
   </Bare>
 ) : (
   <Post collection={entry.collection} title={title} date={date} description={description} tags={tags} draft={draft}>
     <Content />
     {widgets && <WidgetLoader />}
+    <slot />
   </Post>
 )}
