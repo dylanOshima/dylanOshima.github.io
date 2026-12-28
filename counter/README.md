@@ -65,13 +65,13 @@ Only with Dylan's yes. The order matters: the counter answers before any page us
    unset KEY
    ```
 
-   If Wrangler offers to create the Worker, say yes.
+   If Wrangler offers to create the Worker, say yes. Do not read the totals before step 7: until then the key could go to GitHub Pages.
 5. **Protect the shared allowance.** All Workers in the account, bookings included, share 100,000 requests a day. In Cloudflare, under **Security > Security rules**, change the existing rate limiting rule from paths starting with `/api/booking/` to paths starting with `/api/`. Keep 5 requests in 10 seconds per IP address. The counter's own limit can't do this, because it runs inside the Worker.
 6. `npx wrangler deploy`
 7. **Fail closed.** In the settings of the route `www.dro.place/api/views*`, set the failure mode to **Fail closed**, as for bookings. Otherwise, once the allowance is used up, reading would send the key to GitHub Pages.
-8. Check that `npm run --silent views` answers for today. Then push the site to `main`.
+8. Read today's total: `npm run --silent views -- $(date -u +%F) $(date -u +%F)`. If it answers, push the site to `main`. Keep these commits out of the local `main` until now, because publishing a note from Obsidian pushes everything there.
 9. Open an article, wait a moment, then read today's total. Turn counting off on the privacy page, open the article again and check that the total stays the same.
 
 ## Undo it
 
-Revert the site commit and push: pages stop sending, and the old privacy text returns. Then, in `counter/`, `npx wrangler delete --name dro-counter` removes the Worker, and `npx wrangler d1 delete dro-counter` removes the totals for good.
+Revert the site commit and push: pages stop sending, and the old privacy text returns. Then, in `counter/`, `npx wrangler delete --name dro-counter` removes the Worker, and `npx wrangler d1 delete dro-counter` removes the totals for good. Remove the key too: `security delete-generic-password -s dro-place-views`.
