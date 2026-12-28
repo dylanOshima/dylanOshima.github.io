@@ -4,6 +4,7 @@ import { render, type CollectionEntry } from 'astro:content';
 import Post from '../layouts/Post.astro';
 import Bare from '../layouts/Bare.astro';
 import WidgetLoader from './WidgetLoader.astro';
+import ViewCounter from './ViewCounter.astro';
 import { hasWidgets } from '../lib/content';
 
 interface Props {
@@ -23,5 +24,6 @@ const widgets = hasWidgets(entry.body);
   <Post collection={entry.collection} title={title} date={date} description={description} tags={tags} draft={draft}>
     <Content />
     {widgets && <WidgetLoader />}
+    {entry.collection === 'posts' && <ViewCounter />}
   </Post>
 )}

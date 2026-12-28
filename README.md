@@ -4,6 +4,8 @@ Personal site, built with [Astro](https://astro.build). Posts and pages are writ
 
 Requires Node 22 (see `.nvmrc`; `package.json` needs `>=22.23.4`).
 
+Two small Cloudflare Workers sit beside it: [bookings](worker/README.md) and the [article counter](counter/README.md). Both are deployed by hand.
+
 See [Design](design.md) for the Fine Line brand guide, site principles and assets.
 
 ## Develop

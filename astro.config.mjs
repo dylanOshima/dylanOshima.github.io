@@ -26,7 +26,7 @@ const index = buildLinkIndex({
 export default defineConfig({
   site: 'https://www.dro.place',
   vite: isDev ? {
-    server: { proxy: { '/api/booking': 'http://127.0.0.1:8787' } },
+    server: { proxy: { '/api/booking': 'http://127.0.0.1:8787', '/api/views': 'http://127.0.0.1:8788' } },
   } : {},
   trailingSlash: isDev ? 'ignore' : 'always',
   integrations: [sitemap({ filter: url => bookingOpen || new URL(url).pathname !== '/book/' })],

@@ -4,7 +4,7 @@ What we protect, from whom, and the rules that keep it safe. Read this before ch
 
 Do not write unfixed holes, secrets or ways in here. This repository is public. Describe open gaps in general terms and tell the owner the details privately.
 
-Covers the static site, the deploy pipeline and the booking Worker. The booking contract is [booking.md](booking.md). The Worker was tested locally with simulated services. Live settings and delivery still need verification before release.
+Covers the static site, the deploy pipeline, the booking Worker and the [article counter](../counter/README.md). The booking contract is [booking.md](booking.md). The Worker was tested locally with simulated services. Live settings and delivery still need verification before release.
 
 ## What is worth protecting
 
@@ -54,6 +54,9 @@ Out of scope: a break-in at Google, Cloudflare or GitHub, someone in control of 
 | Bot submits the form | The Worker checks the verification response, hostname and booking action. A failed check stops the request. | Worker, Turnstile | checked locally, live verification assumed |
 | Junk reaches the calendar | Only an approval can create an event. Pending requests reserve no time. | Worker | checked locally |
 | Form used to mail strangers | The Worker addresses review mail only to the owner. A guest invite requires approval and uses fixed wording. | Worker, email binding, Calendar | checked locally, live delivery assumed |
+| Counter learns about visitors | It is sent an article name only and stores one total per article and day. Logs are off. It has its own Worker and database, without access to bookings. | `src/lib/views/`, `counter/` | checked locally |
+| Counter is flooded or fed false views | Site origin, published articles only, a rate limit and a daily cap in the database. False views below the cap are accepted: the number is a guide. | `counter/` | checked locally, live limits assumed |
+| Stranger reads or changes the totals | Reading needs a key, kept in the owner's Keychain. No request can lower or delete a total. | `counter/` | checked locally |
 | Flood of requests | The Worker calls a rate limiter. D1 checks per-address, per-IP or IPv6 /64 and total limits at insertion. The route requires a separate edge rule. | Worker, D1, Cloudflare | checked locally, edge enforcement assumed |
 | Mail scanner approves a request | Opening the link only displays the review. A decision requires a separate POST. | Worker | checked locally |
 | Review link guessed or reused | D1 stores a hash of a random 256-bit token. The link allows one final decision and expires by the meeting start or seven days, whichever comes first. | Worker, D1 | checked locally |

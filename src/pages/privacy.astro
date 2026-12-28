@@ -9,14 +9,38 @@ import Base from '../layouts/Base.astro';
   <article class="prose">
     <h1 class="page-title">Privacy policy</h1>
     <p>
-      I’m Dylan R. Oshima. This is my personal website. I don’t use analytics or
-      advertising trackers, and I don’t sell personal information.
+      I’m Dylan R. Oshima. This is my personal website. I count how often each
+      article is viewed, without cookies. I don’t use advertising trackers, and I
+      don’t sell personal information.
     </p>
     <p>
       <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a> and <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> use your IP address
       and browser information to deliver and protect this site. The fonts are served from this site.
       These services may process data outside the UK.
     </p>
+
+    <h2 id="views">Counting article views</h2>
+    <p>
+      When you open a blog article, your browser sends the article’s name to a small
+      counter I run on Cloudflare. I keep one total per article per day, so I can see
+      what to write more of. I don’t store who you are, your IP address, your browser or
+      where you came from. Other pages, including bookings, aren’t counted.
+    </p>
+    <p>
+      Cloudflare uses your IP address for a moment to stop one visitor from flooding the
+      counter. I keep the daily totals for as long as the site runs, because they say
+      nothing about you.
+    </p>
+    <p>
+      If your browser sends Do Not Track or Global Privacy Control, you aren’t
+      counted. You can also turn counting off here. Your browser remembers that choice
+      on this device until you turn counting on again or clear its data.
+    </p>
+    <div class="views" hidden>
+      <p id="views-state" role="status"></p>
+      <button type="button" id="views-choice"></button>
+    </div>
+    <noscript><p>JavaScript is off in your browser, so you aren’t counted.</p></noscript>
 
     <h2>Booking a meeting</h2>
     <p>
@@ -55,3 +79,42 @@ import Base from '../layouts/Base.astro';
     </p>
   </article>
 </Base>
+
+<script>
+  import { asksNotToTrack, choice, choose } from '../lib/views/choice';
+
+  const state = document.querySelector<HTMLElement>('#views-state')!;
+  const button = document.querySelector<HTMLButtonElement>('#views-choice')!;
+
+  function show() {
+    const now = choice();
+    button.hidden = now === 'unknown' || asksNotToTrack();
+    button.textContent = now === 'no' ? 'Count my views' : 'Don’t count my views';
+    if (asksNotToTrack()) state.textContent = 'Your browser asks not to be tracked, so your views aren’t counted.';
+    else if (now === 'unknown') state.textContent = 'Your browser blocks storage for this site, so your views aren’t counted.';
+    else state.textContent = now === 'no' ? 'Your views aren’t counted.' : 'Your article views are counted.';
+  }
+
+  button.addEventListener('click', () => {
+    const saved = choose(choice() === 'no' ? 'yes' : 'no');
+    show();
+    if (!saved) state.textContent = 'Your browser couldn’t save that choice. Turn on Do Not Track or Global Privacy Control instead.';
+  });
+  show();
+  document.querySelector<HTMLElement>('.views')!.hidden = false;
+</script>
+
+<style>
+  button {
+    margin-top: var(--space-2);
+    min-height: var(--size-control);
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-size: var(--size-body);
+    cursor: pointer;
+  }
+  button:hover { background: var(--color-subtle); }
+</style>

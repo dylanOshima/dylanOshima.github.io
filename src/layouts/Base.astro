@@ -24,6 +24,7 @@ interface Props {
 }
 
 const pathname = Astro.url.pathname;
+const isArticle = /^\/blog\/[^/]+\/?$/.test(pathname);
 const isBooking = pathname === '/book/' || pathname === '/book';
 const {
   title,
@@ -106,7 +107,7 @@ const navItems = [
     <footer class="site-footer">
       <span>&copy; {new Date().getFullYear()} DRO</span>
       {bookingOpen && !isBooking && <a href="/book/">Request a meeting</a>}
-      {home && <a href="/privacy/">Privacy policy</a>}
+      {(home || isArticle) && <a href="/privacy/">Privacy policy</a>}
     </footer>
   </body>
 </html>

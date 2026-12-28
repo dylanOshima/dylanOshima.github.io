@@ -123,6 +123,23 @@ describe('astro build', () => {
     }
   });
 
+  it('counts views on articles only, and links those pages to the privacy policy', () => {
+    const counts = (route: string) => {
+      const page = html(route);
+      const files = [...page.matchAll(/<script[^>]+src="(\/_astro\/[^"]+\.js)"/g)].map((m) => readFileSync(join(out, m[1]!), 'utf8'));
+      return [page, ...files].some((text) => text.includes('/api/views'));
+    };
+    for (const route of ['blog/hello-world', 'blog/harmonographs']) {
+      expect(counts(route), `/${route}`).toBe(true);
+      expect(html(route)).toContain('href="/privacy/"');
+    }
+    for (const route of ['', 'blog', 'bio', 'work', 'lab', 'lab/harmonograph-playground', 'lab/canvas-sketch', 'book', 'privacy']) {
+      expect(counts(route), `/${route}`).toBe(false);
+    }
+    expect(html('privacy')).toContain('Counting article views');
+    expect(html('privacy')).not.toContain('I don’t use analytics');
+  });
+
   it('resolves a wikilink between posts to the right href', () => {
     expect(html('blog/hello-world')).toContain('href="/blog/harmonographs/"');
   });

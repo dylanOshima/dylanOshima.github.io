@@ -53,12 +53,15 @@ jobs:
         with:
           path: dist
 
-  # Tests only. The booking Worker is deployed by hand: see worker/README.md.
+  # Tests only. Both Workers are deployed by hand: see worker/README.md and counter/README.md.
   worker:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        folder: [worker, counter]
     defaults:
       run:
-        working-directory: worker
+        working-directory: ${{ matrix.folder }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -68,7 +71,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: worker/package-lock.json
+          cache-dependency-path: ${{ matrix.folder }}/package-lock.json
 
       - name: Install dependencies
         run: npm ci
