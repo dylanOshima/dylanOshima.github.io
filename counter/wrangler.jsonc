@@ -15,8 +15,7 @@
     {
       "binding": "DB",
       "database_name": "dro-counter",
-      // Filled in when the database is created. See README.md.
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      "database_id": "beeb46e9-3706-4472-9ab4-f61e48d6e2d1"
     }
   ],
   // Per IP address and Cloudflare location. The address is not stored by us.

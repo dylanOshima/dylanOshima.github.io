@@ -74,4 +74,4 @@ Only with Dylan's yes. The order matters: the counter answers before any page us
 
 ## Undo it
 
-Remove `ViewCounter` from `src/components/Entry.astro`, restore the old text of `src/pages/privacy.astro` and push. Pages then stop sending. Keep `counter/` until the next step is done. Then, in `counter/`, `npx wrangler delete --name dro-counter` removes the Worker, and `npx wrangler d1 delete dro-counter` removes the totals for good. Remove the key too: `security delete-generic-password -s dro-place-views`.
+Remove `ViewCounter` from `src/components/Entry.astro`. In `src/pages/privacy.astro`, take out the counting section with its script and style, put back the first paragraph and keep the comments section. Remove the counting test from `tests/build.test.ts` and delete `tests/views-choice.test.ts`: the site is only published if its tests pass. Then push. Pages then stop sending. Keep `counter/` until the next step is done. Then, in `counter/`, `npx wrangler delete --name dro-counter` removes the Worker, and `npx wrangler d1 delete dro-counter` removes the totals for good. Remove the key too: `security delete-generic-password -s dro-place-views`.
