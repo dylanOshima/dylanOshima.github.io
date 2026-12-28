@@ -1,0 +1,44 @@
+---
+import type { Discussion } from '../lib/discussions';
+type Props = Discussion;
+const { term, sourceUrl } = Astro.props;
+const search = new URL('https://github.com/dylanOshima/dylanOshima.github.io/discussions');
+search.searchParams.set('discussions_q', `category:Announcements "${term}" in:title`);
+---
+<section data-comments data-term={term} aria-labelledby="comments-title">
+  <h2 id="comments-title">Comments</h2>
+  <p>Read without signing in. To reply, sign in with GitHub. Your comment and GitHub username will be public.</p>
+  <button type="button" hidden>Load comments from giscus</button>
+  <p role="status"></p>
+  <div class="giscus" id="comments"></div>
+  <p>
+    <a href={search.href} rel="noreferrer">Find the discussion on GitHub</a> ·
+    <a href={sourceUrl} rel="noreferrer">View Markdown source</a>
+  </p>
+</section>
+<script>
+  import { setupComments } from './comments';
+  const section = document.querySelector<HTMLElement>('[data-comments]');
+  if (section) setupComments(section);
+</script>
+<style>
+  section {
+    margin-top: var(--space-10, 3rem);
+    padding-top: var(--space-5, 1.5rem);
+    border-top: 1px solid var(--color-rule, #ccc);
+    font: var(--size-body, 1rem)/1.6 var(--font-body, sans-serif);
+  }
+  section > * + * { margin-top: var(--space-3, 1rem); }
+  button {
+    background: var(--color-ink, #111);
+    color: var(--color-paper, white);
+    border: 1px solid currentColor;
+    border-radius: var(--radius-control, .25rem);
+    min-height: var(--size-control, 44px);
+    padding: .5rem 1rem;
+    font-size: inherit;
+    cursor: pointer;
+  }
+  button:hover { text-decoration: underline; }
+  .giscus:empty { display: none; }
+</style>
