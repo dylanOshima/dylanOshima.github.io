@@ -26,8 +26,9 @@ Nothing about the visitor. No cookies, address, browser, referrer or time of day
 
 - A view is one page load. The same person can add several. Going back to the page may not add one.
 - It is always a little low: ad blockers, opted-out visitors and people without JavaScript are missing.
-- It can be faked by somebody who copies the request, up to 30 a minute per address and 20,000 a day in total.
+- It can be faked by somebody who copies the request, up to 30 a minute per connection and 20,000 a day in total.
 - After 20,000 views in one day, for all articles together, counting stops until midnight UTC.
+- Every view uses one request of the daily allowance that bookings share. 100,000 views in a day would close bookings until midnight UTC.
 - Days before `countingSince` are unknown, not zero.
 - Renaming an article starts a new total.
 
@@ -65,11 +66,12 @@ Only with Dylan's yes. The order matters: the counter answers before any page us
    ```
 
    If Wrangler offers to create the Worker, say yes.
-5. `npx wrangler deploy`
-6. In Cloudflare, under **Workers Routes**, set `www.dro.place/api/views` to **Fail open**. If the free daily allowance runs out, the request then goes to GitHub Pages and is refused there.
-7. Push the site to `main`.
-8. Open an article, wait a moment, then read today's total. Turn counting off on the privacy page, open the article again and check that the total stays the same.
+5. **Protect the shared allowance.** All Workers in the account, bookings included, share 100,000 requests a day. In Cloudflare, under **Security > Security rules**, change the existing rate limiting rule from paths starting with `/api/booking/` to paths starting with `/api/`. Keep 5 requests in 10 seconds per IP address. The counter's own limit can't do this, because it runs inside the Worker.
+6. `npx wrangler deploy`
+7. **Fail closed.** In the settings of the route `www.dro.place/api/views*`, set the failure mode to **Fail closed**, as for bookings. Otherwise, once the allowance is used up, reading would send the key to GitHub Pages.
+8. Check that `npm run --silent views` answers for today. Then push the site to `main`.
+9. Open an article, wait a moment, then read today's total. Turn counting off on the privacy page, open the article again and check that the total stays the same.
 
 ## Undo it
 
-Revert the site commit and push: pages stop sending, and the old privacy text returns. Then `npx wrangler delete` removes the Worker, and `npx wrangler d1 delete dro-counter` removes the totals for good.
+Revert the site commit and push: pages stop sending, and the old privacy text returns. Then, in `counter/`, `npx wrangler delete --name dro-counter` removes the Worker, and `npx wrangler d1 delete dro-counter` removes the totals for good.

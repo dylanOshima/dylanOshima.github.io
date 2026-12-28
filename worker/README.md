@@ -176,7 +176,7 @@ Check the names with `npx wrangler secret list`. Clear the terminal scrollback b
 
 ### 6. Protect the route, then deploy
 
-1. **Rate limit.** The free plan has one rate limiting rule for the whole zone. Under **Security > Security rules**, check that it is not already in use. If occupied, leave the existing rule intact and review before deploying. For an unused rule, match paths starting with `/api/booking/` and block for 10 seconds after 5 requests in 10 seconds per IP address.
+1. **Rate limit.** The free plan has one rate limiting rule for the whole zone. Under **Security > Security rules**, check that it is not already in use. If occupied, leave the existing rule intact and review before deploying. For an unused rule, match paths starting with `/api/`, which also covers the [article counter](../counter/README.md), and block for 10 seconds after 5 requests in 10 seconds per IP address.
 2. Check that the DNS entry for `www.dro.place` is proxied by Cloudflare and all eight secret names are present. Deploy with `npx wrangler deploy`.
 3. **Fail closed.** In the Worker's route settings, set the failure mode to **Fail closed**. Otherwise, once the daily limit is used up, requests skip the Worker and go to GitHub Pages. Check this again after any change to the route.
 

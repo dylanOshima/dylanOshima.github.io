@@ -38,7 +38,7 @@ export function createWorker(deps: { fetch: typeof fetch; now: () => number }) {
     // The page already stays quiet for these visitors. This is the second check.
     if (request.headers.get('sec-gpc') === '1' || request.headers.get('dnt') === '1') return empty(204);
 
-    const { success } = await env.RATE_LIMIT.limit({ key: request.headers.get('cf-connecting-ip') ?? 'unknown' });
+    const { success } = await env.RATE_LIMIT.limit({ key: ipGroup(request.headers.get('cf-connecting-ip') ?? 'unknown') });
     if (!success) return empty(429);
 
     const article = await readArticle(request);
@@ -85,6 +85,18 @@ export function createWorker(deps: { fetch: typeof fetch; now: () => number }) {
       }
     },
   };
+}
+
+/** Same as in worker/src/crypto.ts. One visitor can use a whole IPv6 /64, so those count as one address. */
+export function ipGroup(ip: string): string {
+  if (!ip.includes(':')) return ip;
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip);
+  if (mapped) return mapped[1]!;
+  const [head = '', tail] = ip.toLowerCase().split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  const groups = tail === undefined ? left : [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right];
+  return `${groups.slice(0, 4).map((group) => group.replace(/^0+(?=.)/, '')).join(':')}::/64`;
 }
 
 /** The article named in a small JSON body, or null. */

@@ -5,3 +5,6 @@ CREATE TABLE views (
   views INTEGER NOT NULL,
   PRIMARY KEY (day, article)
 ) WITHOUT ROWID;
+
+-- Without it, asking about an unknown article reads every row, from an allowance shared with bookings.
+CREATE INDEX views_article ON views (article);

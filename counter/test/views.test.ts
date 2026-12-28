@@ -1,6 +1,7 @@
 import { applyD1Migrations, type D1Migration } from 'cloudflare:test';
 import { env as testEnv } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
+import config from '../wrangler.jsonc?raw';
 import * as entry from '../src/index.ts';
 import { createWorker, DAILY_CAP, type Env } from '../src/app.ts';
 
@@ -52,6 +53,10 @@ beforeEach(async () => {
 
 it('has an entry file Cloudflare can start', () => {
   expect(Object.keys(entry)).toEqual(['default']);
+});
+
+it('has a route that also matches the address used for reading', () => {
+  expect(config).toContain('"pattern": "www.dro.place/api/views*"');
 });
 
 describe('counting', () => {
@@ -113,6 +118,18 @@ describe('counting', () => {
     expect(keys).toEqual(['192.0.2.7']);
     expect(asked).toEqual([]);
     expect(await rows()).toEqual([]);
+  });
+
+  it('limits a whole IPv6 connection as one visitor', async () => {
+    await post({ article: 'hello-world' }, { 'cf-connecting-ip': '2001:db8:1:2::1' });
+    await post({ article: 'hello-world' }, { 'cf-connecting-ip': '2001:db8:1:2:aaaa::9' });
+    expect(new Set(keys).size).toBe(1);
+  });
+
+  it('does not read the whole table for an unknown article', async () => {
+    await DB.batch(Array.from({ length: 300 }, (_, i) => DB.prepare('INSERT INTO views VALUES (?, ?, 1)').bind(`d${i}`, 'harmonographs')));
+    const lookup = await DB.prepare('SELECT 1 FROM views WHERE article = ? LIMIT 1').bind('unknown').all();
+    expect(lookup.meta.rows_read).toBeLessThan(5);
   });
 
   it('stops at the daily cap, for new and known articles, until the next day', async () => {
