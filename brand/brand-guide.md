@@ -33,7 +33,7 @@ The open intervals between D, R and O give each letter room. The curved leg of t
 | [Primary](assets/logo-primary.svg) | A self-contained white panel for a document or presentation. The margins are included. |
 | [Wordmark](assets/logo-wordmark.svg) | Ink on transparent for the site header or a light layout. |
 | [Inverse](assets/logo-inverse.svg) | White on transparent for a solid ink background. |
-| [Mark](assets/logo-mark.svg) | A heavier gradient D on white for square icons, including a 16 px favicon. |
+| [Mark](assets/logo-mark.svg) | A white D with a spectrum stem on ink for square icons, including a 16 px favicon. |
 
 Leave half the letter height clear around the unpadded wordmark. Use it at least 88 px wide on screen. Below that, switch to the square D. Keep the wordmark a single colour. Avoid stretching it, closing the gaps or running a line through the letters.
 
@@ -41,7 +41,7 @@ Leave half the letter height clear around the unpadded wordmark. Use it at least
 
 The [harmonograph](assets/harmonograph.svg) is the main colour in a page of ink and white paper. Let the setting determine its size.
 
-- **Home.** Pair the curve with the introduction. Leave room for the greeting to change language.
+- **Home.** Pair the curve with the introduction. Let it settle once, or show the finished drawing immediately with reduced motion. Leave room for the greeting to change language.
 - **Reading.** Give the title its own space beside the drawing. On a narrow screen, move the drawing above the text. End the illustration before the first paragraph.
 - **Booking.** Reduce the plot to a small signature. Keep the controls, labels and calendar on solid paper.
 - **Lab.** The experiment can take centre stage. Keep animation controls close to the experiment.

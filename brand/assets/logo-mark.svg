@@ -1,11 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="DRO">
   <defs>
-    <linearGradient id="dro-icon-spectrum" x1="14%" y1="86%" x2="86%" y2="14%">
+    <linearGradient id="dro-icon-spectrum" x1="0%" y1="100%" x2="0%" y2="0%">
       <stop stop-color="#7038C9"/>
       <stop offset=".53" stop-color="#F04454"/>
       <stop offset="1" stop-color="#F6A52B"/>
     </linearGradient>
   </defs>
-  <rect width="96" height="96" fill="#FFFFFF"/>
-  <path transform="translate(14 8)" d="M5 6H26C75 6 75 74 26 74H5Z" fill="none" stroke="url(#dro-icon-spectrum)" stroke-width="14"/>
+  <rect width="96" height="96" fill="#191820"/>
+  <path transform="translate(15 8)" d="M5 6H26C75 6 75 74 26 74H5Z" fill="none" stroke="#FFFFFF" stroke-width="12"/>
+  <rect x="14" y="8" width="12" height="80" fill="url(#dro-icon-spectrum)"/>
 </svg>

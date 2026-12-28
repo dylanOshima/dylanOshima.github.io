@@ -14,7 +14,7 @@ const { title, description, draft = false } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title} | DRO</title>
     {description && <meta name="description" content={description} />}
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png?v=2" />
     <slot name="head" />
   </head>
   <body>
