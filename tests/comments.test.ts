@@ -10,7 +10,7 @@ const status = () => section.querySelector('[role=status]')!.textContent;
 beforeEach(() => {
   vi.useFakeTimers();
   history.replaceState(null, '', '/blog/hello-world/');
-  document.body.innerHTML = '<section data-term="content/posts/hello-world.md"><button hidden></button><p role="status"></p><div class="giscus"></div></section>';
+  document.body.innerHTML = '<section data-term="content/posts/hello-world.md"><h2 id="comments-title" tabindex="-1">Comments</h2><button hidden></button><p role="status"></p><div class="giscus"></div><a href="/fallback">GitHub</a></section>';
   section = document.querySelector('section')!;
   button = section.querySelector('button')!;
   script = undefined;
@@ -68,6 +68,35 @@ function loadFrame() {
   return (giscus: object, origin = 'https://giscus.app', source = frame.contentWindow) =>
     window.dispatchEvent(new MessageEvent('message', { origin, source, data: { giscus } }));
 }
+
+it('moves focus to the heading when the load button disappears', () => {
+  setupComments(section);
+  button.focus();
+  button.click();
+  expect(button.hidden).toBe(true);
+  expect(document.activeElement).toBe(section.querySelector('#comments-title'));
+});
+
+it('clears a timeout only for a late trusted frame without taking focus back', () => {
+  const send = loadFrame();
+  vi.advanceTimersByTime(18000);
+  const link = section.querySelector('a')!;
+  link.focus();
+  send({ resizeHeight: 400 }, 'https://example.org');
+  send({ resizeHeight: 400 }, 'https://giscus.app', window);
+  expect(status()).toContain('taking longer');
+  send({ resizeHeight: 400 });
+  expect(status()).toBe('');
+  expect(document.activeElement).toBe(link);
+});
+
+it('keeps a script failure visible even after a late resize', () => {
+  const send = loadFrame();
+  vi.advanceTimersByTime(18000);
+  script!.dispatchEvent(new Event('error'));
+  send({ resizeHeight: 400 });
+  expect(status()).toContain('couldn’t load');
+});
 
 it('defers the empty count to the expected frame and origin only', () => {
   const send = loadFrame();

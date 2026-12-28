@@ -6,7 +6,7 @@ const search = new URL('https://github.com/dylanOshima/dylanOshima.github.io/dis
 search.searchParams.set('discussions_q', `category:Announcements "${term}" in:title`);
 ---
 <section data-comments data-term={term} aria-labelledby="comments-title">
-  <h2 id="comments-title">Comments</h2>
+  <h2 id="comments-title" tabindex="-1">Comments</h2>
   <p>Read without signing in. To reply, sign in with GitHub. Your comment and GitHub username will be public.</p>
   <button type="button" hidden>Load comments from giscus</button>
   <p role="status"></p>
