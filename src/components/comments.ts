@@ -3,15 +3,38 @@ export function setupComments(section: HTMLElement) {
   const status = section.querySelector<HTMLElement>('[role=status]')!;
   const container = section.querySelector<HTMLElement>('.giscus')!;
   const url = new URL(location.href);
-  const session = url.searchParams.get('giscus');
-  const cancelled = (url.searchParams.has('giscus') && !session) ||
-    url.searchParams.get('error') === 'access_denied';
+  const marker = 'dro-comments-return';
+  const post = JSON.stringify([url.pathname, section.dataset.term]);
+  const cancelled = url.searchParams.get('error') === 'access_denied' ||
+    url.searchParams.get('giscus') === '';
+  let returning = false;
 
-  // Scrub the callback even if the external client never executes.
-  if (session || cancelled) history.replaceState(history.state, '', url.pathname + '#comments');
+  if (url.searchParams.has('giscus') || cancelled) {
+    // Consume the pending return even on cancellation or a different post.
+    history.replaceState(history.state, '', url.pathname + '#comments');
+    const session = url.searchParams.get('giscus');
+    url.search = '';
+    try {
+      const pending = sessionStorage.getItem(marker);
+      sessionStorage.removeItem(marker);
+      if (pending === post && session && !cancelled) {
+        localStorage.setItem('giscus-session', JSON.stringify(session));
+        returning = true;
+      }
+    } catch {
+      status.textContent = 'Sign-in needs browser storage. You can still open the discussion on GitHub.';
+    }
+  }
 
   function load() {
-    if (!session) section.querySelector<HTMLElement>('#comments-title')!.focus();
+    if (!returning) {
+      section.querySelector<HTMLElement>('#comments-title')!.focus();
+      try {
+        sessionStorage.setItem(marker, post);
+      } catch {
+        // Reading can still work without a pending sign-in return.
+      }
+    }
     button.hidden = true;
     status.textContent = 'Loading comments…';
     // giscus uses the current address for both the return URL and public backlink.
@@ -34,8 +57,13 @@ export function setupComments(section: HTMLElement) {
       const error = String(message?.error ?? '');
       if (error && !error.includes('Discussion not found')) {
         // giscus clears an expired session and reloads the frame signed out.
-        if (/Bad credentials|Invalid state value|State has expired/.test(error) &&
-            localStorage.getItem('giscus-session') !== null) {
+        let saved = false;
+        try {
+          saved = localStorage.getItem('giscus-session') !== null;
+        } catch {
+          // The client cannot recover a saved session without storage.
+        }
+        if (saved && /Bad credentials|Invalid state value|State has expired/.test(error)) {
           clearTimeout(timeout);
           timeout = window.setTimeout(slow, 15000);
           status.textContent = 'Reloading comments…';
@@ -54,8 +82,6 @@ export function setupComments(section: HTMLElement) {
     let timeout = window.setTimeout(slow, 15000);
     window.addEventListener('message', receive);
     try {
-      // Match giscus/client.ts storage format so a blocked script leaves no token in the URL.
-      if (session) localStorage.setItem('giscus-session', JSON.stringify(session));
       const script = document.createElement('script');
       script.src = 'https://giscus.app/client.js';
       script.crossOrigin = 'anonymous';
@@ -79,7 +105,7 @@ export function setupComments(section: HTMLElement) {
     }
   }
 
-  if (session) {
+  if (returning) {
     load();
     section.scrollIntoView();
   } else {

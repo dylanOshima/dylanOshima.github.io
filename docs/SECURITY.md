@@ -36,13 +36,17 @@ Out of scope: a break-in at Google, Cloudflare or GitHub, someone in control of 
 - **Worker to Google.** The Worker acts as the owner. An approval sends an invite to an address nobody has verified.
 - **Worker to D1, Turnstile and email.** Any of them can fail. A failure must refuse the request, not skip a check.
 - **Laptop to GitHub to Pages.** A push to `main` can publish the site after the build and Worker checks pass. The Obsidian plugin commits and pushes changes under `content/`. The owner deploys the Worker separately.
-- **Page to third parties.** Pages serve fonts locally. The booking page loads Turnstile when a visitor chooses a time.
+- **Page to third parties.** Pages serve fonts locally. The booking page loads Turnstile when a visitor chooses a time. Published posts can load giscus for GitHub Discussions after a reader opens comments or returns from that flow.
 
 ## Blog comments
 
 Only published blog posts can load [giscus](https://github.com/giscus/giscus/blob/main/client.ts). Its external script runs with the page’s privileges after a reader requests comments or returns from sign-in. Keep the build flag off until the owner approves the installation and release. Limit installation to this repository and allow only the production origin in [giscus.json](../giscus.json).
 
-GitHub and giscus handle authorization. The callback reaches the static host with a session in its query. Avoid logging query strings. The loader removes the callback from browser history before contacting giscus and stores the session under the provider’s local storage key. Keep scripts on this origin trusted. Never put the session in a public link, error message or analytics event.
+GitHub and giscus handle authorization. The callback reaches the static host with a session in its query. Avoid logging query strings. The [loader](../src/components/comments.ts) strips the query from browser history before contacting giscus. Never put the session in a public link, error message or analytics event.
+
+Opening comments records the post path and discussion term in tab session storage. A return or cancellation consumes that record. Only a matching return can save a session under the provider’s local storage key and reopen the thread automatically. If storage is unavailable, the GitHub and Markdown links remain usable.
+
+The marker records reader intent. We rely on the provider to authenticate the session and on the browser to preserve tab storage across the round trip. Scripts running on this origin can read the stored session. Review changes to those scripts and verify the production origin allowlist before activation.
 
 Use strict matching in Announcements, where discussion creation is restricted. Treat replies as untrusted public content rendered in the provider’s frame. Moderate them on GitHub. If the provider is unavailable, keep the Markdown and discussion search links usable.
 
@@ -52,6 +56,8 @@ Use strict matching in Announcements, where discussion creation is restricted. T
 
 | Threat | Defence today | Where | Confidence |
 |---|---|---|---|
+| Unexpected sign-in return replaces a reader’s session | Require a matching single-use marker before saving the session. Discard unmatched returns, including on a later click | `comments.ts`, `tests/comments.test.ts` | checked locally with simulated returns, live sign-in assumed |
+| Unrelated window changes the comments status | Check the giscus origin and the current frame’s window before handling messages | `comments.ts`, `tests/comments.test.ts` | checked locally |
 | Outsider's pull request deploys the site | Deploy runs only on a push to `main` or by hand; the Pages environment accepts only `main` | `deploy.yml`, repository settings | checked |
 | Another account claims the domain on Pages | Domain is verified with GitHub | Pages settings | checked |
 | Dependency swapped in transit | `npm ci` with a lockfile; every package comes from the npm registry | `package-lock.json` | checked |

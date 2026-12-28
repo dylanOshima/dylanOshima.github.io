@@ -7,20 +7,24 @@ let button: HTMLButtonElement;
 let script: HTMLScriptElement | undefined;
 const status = () => section.querySelector('[role=status]')!.textContent;
 
-beforeEach(() => {
-  vi.useFakeTimers();
-  history.replaceState(null, '', '/blog/hello-world/');
+function visit(path = '/blog/hello-world/') {
+  history.replaceState(null, '', path);
   document.body.innerHTML = '<section data-term="content/posts/hello-world.md"><h2 id="comments-title" tabindex="-1">Comments</h2><button hidden></button><p role="status"></p><div class="giscus"></div><a href="/fallback">GitHub</a></section>';
   section = document.querySelector('section')!;
   button = section.querySelector('button')!;
   script = undefined;
   vi.spyOn(section, 'append').mockImplementation(node => { script = node as HTMLScriptElement; });
+}
+beforeEach(() => {
+  vi.useFakeTimers();
+  visit();
 });
 afterEach(() => {
   vi.runOnlyPendingTimers();
   vi.restoreAllMocks();
   vi.useRealTimers();
   localStorage.clear();
+  sessionStorage.clear();
   document.body.replaceChildren();
 });
 
@@ -40,8 +44,15 @@ it('waits for the reader and requests one strict thread while signed out', () =>
   expect(status()).toContain('try GitHub');
 });
 
+function openComments() {
+  setupComments(section);
+  button.click();
+  expect(script).toBeDefined();
+}
+
 it('reopens the post on return, scrubbing the address even if the iframe is blocked', () => {
-  history.replaceState(null, '', '?giscus=fake-session&extra=private#comments');
+  openComments();
+  visit('?giscus=fake-session&extra=private#comments');
   setupComments(section);
   expect(location.pathname + location.search + location.hash).toBe('/blog/hello-world/#comments');
   expect(localStorage.getItem('giscus-session')).toBe('"fake-session"');
@@ -51,12 +62,66 @@ it('reopens the post on return, scrubbing the address even if the iframe is bloc
 });
 
 it('leaves a cancelled sign-in readable without starting the client', () => {
-  history.replaceState(null, '', '?error=access_denied');
+  openComments();
+  visit('?error=access_denied');
   setupComments(section);
   expect(status()).toContain('cancelled');
   expect(script).toBeUndefined();
   expect(location.search).toBe('');
   expect(button.hidden).toBe(false);
+});
+
+it.each(['unsolicited', 'replayed', 'cancelled', 'wrong post'])(
+  'discards a %s return even after another click', scenario => {
+    if (scenario !== 'unsolicited') openComments();
+    if (scenario === 'replayed') {
+      visit('?giscus=first');
+      setupComments(section);
+      expect(script).toBeDefined();
+    }
+    if (scenario === 'cancelled') {
+      visit('?giscus=ignored&error=access_denied');
+      setupComments(section);
+      expect(script).toBeUndefined();
+    }
+    localStorage.setItem('giscus-session', '"existing"');
+    const path = scenario === 'wrong post' ? '/blog/harmonographs/' : '/blog/hello-world/';
+    visit(path + '?giscus=discard');
+    if (scenario === 'wrong post') section.dataset.term = 'content/posts/harmonographs.md';
+    setupComments(section);
+    expect(location.search).toBe('');
+    expect(script).toBeUndefined();
+    expect(sessionStorage.length).toBe(0);
+    expect(localStorage.getItem('giscus-session')).toBe('"existing"');
+    button.click();
+    expect(script!.outerHTML).not.toContain('discard');
+    expect(localStorage.getItem('giscus-session')).toBe('"existing"');
+  },
+);
+
+it('allows reading when tab storage is unavailable and rejects the return', () => {
+  vi.spyOn(window, 'sessionStorage', 'get').mockImplementation(() => { throw new Error('blocked'); });
+  openComments();
+  visit('?giscus=discard');
+  setupComments(section);
+  expect(script).toBeUndefined();
+  expect(location.search).toBe('');
+  expect(localStorage.getItem('giscus-session')).toBeNull();
+  expect(status()).toContain('storage');
+  button.click();
+  expect(script).toBeDefined();
+});
+
+it('consumes the return even when saving the session fails', () => {
+  openComments();
+  visit('?giscus=discard');
+  vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => { throw new Error('blocked'); });
+  setupComments(section);
+  expect(location.search).toBe('');
+  expect(sessionStorage.length).toBe(0);
+  expect(script).toBeUndefined();
+  expect(button.hidden).toBe(false);
+  expect(status()).toContain('storage');
 });
 
 function loadFrame() {
