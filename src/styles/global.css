@@ -85,7 +85,7 @@ code, pre, kbd, .eyebrow, .article-date, .post-list-date, .figure a {
 .site-footer span { margin-right: auto; }
 .site-footer a { color: inherit; }
 
-/* A static figure gets its own space, independent of the length of the title. */
+/* The figure gets its own space, independent of the length of the title. */
 .introduction {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 29%;
@@ -119,6 +119,16 @@ code, pre, kbd, .eyebrow, .article-date, .post-list-date, .figure a {
 }
 .feature svg { grid-column: 2; grid-row: 1/3; width: 2rem; color: var(--color-link); }
 .feature:hover, .post-list-item a:hover { color: var(--color-link); text-decoration: underline; }
+/* Only the home introduction moves. Release the transform to the original still. */
+@keyframes settle-line {
+  from { transform: rotate(-10deg) scale(.9); opacity: .65; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home .figure img { animation: settle-line 1.4s cubic-bezier(.22,.7,.25,1); }
+  .home a { transition: color 140ms, background-color 140ms; }
+  .home .feature svg { transition: transform 140ms ease-out; }
+  .home .feature:is(:hover, :focus-visible) svg { transform: translate(2px, -2px); }
+}
 .recent-posts { margin-top: var(--space-10); }
 .section-heading { margin-bottom: var(--space-3); }
 

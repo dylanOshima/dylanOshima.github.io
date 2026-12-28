@@ -16,7 +16,7 @@ The identity for Dylan R. Oshima’s working notebook at [dro.place](https://www
 | [Primary](assets/logo-primary.svg) | Ink on a white panel with margins |
 | [Wordmark](assets/logo-wordmark.svg) | Ink on transparent for the header |
 | [Inverse](assets/logo-inverse.svg) | White on transparent for dark surfaces |
-| [Mark](assets/logo-mark.svg) | Square gradient D for icons |
+| [Mark](assets/logo-mark.svg) | White D with a spectrum stem on ink for icons |
 | [Harmonograph](assets/harmonograph.svg) | Decorative still, generated with the [site’s pendulum model](../src/widgets/harmonograph/model.ts) |
 
 Keep the letters and drawing separate so they can scale independently. The SVGs have no external dependencies. Use the wordmark with the accessible name “DRO” and give a decorative drawing an empty alt attribute.
