@@ -45,6 +45,7 @@ jobs:
 
       - name: Build
         env:
+          PUBLIC_BLOG_COMMENTS: ${{ vars.PUBLIC_BLOG_COMMENTS }}
           PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
         run: npm run build
 

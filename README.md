@@ -45,6 +45,24 @@ Obsidian syntax is supported: `[[note]]`, `[[note|label]]`, `[[note#heading]]`, 
 
 Custom experiment pages can also be written as `src/pages/lab/<name>.astro`, exporting `meta = { title, date, description }`.
 
+## Blog comments
+
+The thread key is the published post’s repository-relative Markdown path. Editing a title, slug or body keeps the thread. When moving or renaming a file, keep its original key in frontmatter. For example, after moving `hello-world.md` to `welcome.md`, add
+
+```yaml
+discussionPath: content/posts/hello-world.md
+```
+
+The Markdown link follows the new file. Keep the original path reserved for that thread. Duplicate keys fail the build.
+
+Comments are off by default. Use `PUBLIC_BLOG_COMMENTS=true npm run build` for a local build with the section enabled.
+
+Before enabling comments on Pages, verify the giscus installation, Announcements category and [origin settings](giscus.json) on `main`, then obtain owner approval.
+
+1. In the GitHub repository, open **Settings → Secrets and variables → Actions → Variables**. Set the repository variable `PUBLIC_BLOG_COMMENTS` to exactly `true`.
+2. Run [Deploy to GitHub Pages](.github/workflows/deploy.yml) on `main`. Only the Pages build step reads the variable. Changing it alone leaves the published site unchanged.
+3. To hide comments again, delete the variable or set it to `false` and run the workflow again on `main`. Existing discussions stay on GitHub.
+
 ## Widgets
 
 Interactive widgets are embedded in notes as fenced blocks with YAML props:

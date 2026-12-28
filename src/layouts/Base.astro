@@ -29,7 +29,7 @@ const isBooking = pathname === '/book/' || pathname === '/book';
 const {
   title,
   description = 'Software, project notes and experiments by Dylan R. Oshima.',
-  ogImage = '/favicon/android-chrome-256x256.png',
+  ogImage = '/favicon/android-chrome-256x256.png?v=2',
   draft = false,
   compact = false,
   home = false,
@@ -64,11 +64,12 @@ const navItems = [
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogUrl} />
     <meta name="twitter:card" content="summary" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png" />
-    <link rel="icon" type="image/svg+xml" href={mark} />
-    <link rel="manifest" href="/favicon/site.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png?v=2" />
+    <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon/favicon.ico?v=2" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png?v=2" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png?v=2" />
+    <link rel="icon" type="image/svg+xml" href={mark} sizes="any" />
+    <link rel="manifest" href="/favicon/site.webmanifest?v=2" />
     <meta name="theme-color" content="#ffffff" />
     <slot name="head" />
   </head>

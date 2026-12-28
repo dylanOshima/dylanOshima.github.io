@@ -1,11 +1,21 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import Entry from '../../components/Entry.astro';
+import Comments from '../../components/Comments.astro';
 import { published } from '../../lib/content';
+import { discussionsById } from '../../lib/discussions';
 
-export const getStaticPaths = (async () =>
-  (await published('posts')).map((entry) => ({ params: { slug: entry.id }, props: { entry } }))) satisfies GetStaticPaths;
+export const getStaticPaths = (async () => {
+  const posts = await published('posts');
+  const discussions = discussionsById(posts);
+  return posts.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry, discussion: discussions.get(entry.id) },
+  }));
+}) satisfies GetStaticPaths;
 
-const { entry } = Astro.props;
+const { entry, discussion } = Astro.props;
 ---
-<Entry entry={entry} />
+<Entry entry={entry}>
+  {discussion && import.meta.env.PUBLIC_BLOG_COMMENTS === 'true' && <Comments {...discussion} />}
+</Entry>

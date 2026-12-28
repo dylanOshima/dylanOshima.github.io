@@ -6,7 +6,7 @@ Start with the [Fine Line kit and assets](../design.md). These principles apply 
 
 1. **Welcome readers into Dylan’s working notebook.** Keep the changing greeting on [Home](../src/pages/index.astro). Introduce Dylan once, in the first person. Give readers a route to finished work and an experiment they can try.
 2. **Show a decision.** For a project, describe the problem, explain one choice and link to the result. [Publishing from Obsidian](../content/pages/work.md#publishing-from-obsidian) is one example. In the lab, tell visitors what to change and what to watch for.
-3. **Give the line room where it helps.** Pair a large still with the introduction. On reading pages, place it beside the title or above it on narrow screens. End the drawing before the first paragraph. On [booking](booking-design.md), keep a small still in the compact header. Keep motion in experiments with labelled controls and a pause option.
+3. **Give the line room where it helps.** On Home, let the curve settle once beside the introduction. Show the final still immediately for reduced motion. On reading pages, place it beside the title or above it on narrow screens. End the drawing before the first paragraph. On [booking](booking-design.md), keep a small still in the compact header. Reserve looping motion for experiments with labelled controls and a pause option.
 4. **Keep the next choice clear.** Use a single reading column with one h1 and ordered headings. Give the calendar and times extra width side by side, then stack them on phones. Use paper on ink for the current navigation link or selected date. Expose the state with `aria-current` or `aria-pressed` and keep keyboard focus distinct.
 
 ## Shared components
@@ -18,6 +18,12 @@ Use [Base](../src/layouts/Base.astro) for local fonts, the DRO home link, naviga
 Write short sentences in sentence case. Label the action (“Send request”), report the outcome (“Request sent”) and explain what happens next (“If I accept, I’ll email you a calendar invite”). Reserve “confirmed” for an agreement.
 
 Cover first use, loading, empty results, errors, offline use and completion. Keep labels visible, announce changes and give a specific recovery action (“Choose another time”). Preserve details through retries for the same meeting. Follow the [booking flow](booking-design.md) when a private link changes or closes.
+
+## Blog comments
+
+When enabled, place [Comments](../src/components/Comments.astro) below the article on published blog posts only. Explain before loading that anyone can read and that replies show the writer’s GitHub username publicly. Load giscus when the reader asks or returns from GitHub sign-in. Return to the same post and thread. If the reader cancels, keep the option to read without signing in.
+
+Announce loading, an empty thread and errors in the reading column. If the embed fails or times out, offer a reload. Keep the GitHub discussion search and Markdown source links outside the embed so both work even without JavaScript.
 
 ## Review a screen
 
