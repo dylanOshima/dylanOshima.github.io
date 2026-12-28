@@ -12,7 +12,7 @@ export const DAILY_CAP = 20_000;
 const MAX_BODY = 512;
 const MAX_DAYS = 400;
 const DAY_MS = 86_400_000;
-const ARTICLE = /^[\p{L}\p{N}][\p{L}\p{N}\p{M}_-]{0,119}$/u;
+const ARTICLE = /^[\p{L}\p{N}][\p{L}\p{N}\p{M} ._'’-]{0,119}$/u;
 
 const ADD = `INSERT INTO views (day, article, views)
   SELECT ?1, ?2, 1 WHERE (SELECT coalesce(sum(views), 0) FROM views WHERE day = ?1) < ?3

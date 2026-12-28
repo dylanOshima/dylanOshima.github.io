@@ -54,7 +54,7 @@ Open `http://localhost:4321/blog/hello-world/`. The local reading key is `local`
 Only with Dylan's yes. The order matters: the counter answers before any page uses it, and the new privacy text arrives in the same push as the script. Use Node 22.19 or newer, in `counter/`.
 
 1. `npm ci`, then `npx wrangler login` and choose the account that owns `dro.place`.
-2. `npx wrangler d1 create dro-counter`. Put the `database_id` it prints in `wrangler.jsonc` and commit it. The ID is not a secret.
+2. `npx wrangler d1 create dro-counter`. If it offers to add the database to the configuration, say no. Put the `database_id` it prints in `wrangler.jsonc` and commit it. The ID is not a secret.
 3. `npx wrangler d1 migrations apply DB --remote`
 4. Make the reading key. It goes to the Keychain and to Cloudflare, and never appears on screen:
 
@@ -70,8 +70,8 @@ Only with Dylan's yes. The order matters: the counter answers before any page us
 6. `npx wrangler deploy`
 7. **Fail closed.** In the settings of the route `www.dro.place/api/views*`, set the failure mode to **Fail closed**, as for bookings. Otherwise, once the allowance is used up, reading would send the key to GitHub Pages.
 8. Read today's total: `npm run --silent views -- $(date -u +%F) $(date -u +%F)`. If it answers, push the site to `main`. Keep these commits out of the local `main` until now, because publishing a note from Obsidian pushes everything there.
-9. Open an article, wait a moment, then read today's total. Turn counting off on the privacy page, open the article again and check that the total stays the same.
+9. When the GitHub deploy has finished, open an article in a browser that doesn't send Do Not Track or Global Privacy Control. Wait a moment, then read today's total. Turn counting off on the privacy page, open the article again and check that the total stays the same.
 
 ## Undo it
 
-Revert the site commit and push: pages stop sending, and the old privacy text returns. Then, in `counter/`, `npx wrangler delete --name dro-counter` removes the Worker, and `npx wrangler d1 delete dro-counter` removes the totals for good. Remove the key too: `security delete-generic-password -s dro-place-views`.
+Remove `ViewCounter` from `src/components/Entry.astro`, restore the old text of `src/pages/privacy.astro` and push. Pages then stop sending. Keep `counter/` until the next step is done. Then, in `counter/`, `npx wrangler delete --name dro-counter` removes the Worker, and `npx wrangler d1 delete dro-counter` removes the totals for good. Remove the key too: `security delete-generic-password -s dro-place-views`.

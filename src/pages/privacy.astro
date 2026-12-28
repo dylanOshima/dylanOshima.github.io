@@ -34,7 +34,8 @@ import Base from '../layouts/Base.astro';
     <p>
       If your browser sends Do Not Track or Global Privacy Control, you aren’t
       counted. You can also turn counting off here. Your browser remembers that choice
-      on this device until you turn counting on again or clear its data.
+      on this device until you turn counting on again or its data is cleared. Safari
+      may forget it if you don’t visit for a week.
     </p>
     <div class="views" hidden>
       <p id="views-state" role="status"></p>
@@ -86,8 +87,12 @@ import Base from '../layouts/Base.astro';
   const state = document.querySelector<HTMLElement>('#views-state')!;
   const button = document.querySelector<HTMLButtonElement>('#views-choice')!;
 
+  // What the button does is what it says, even if the choice was changed in another tab.
+  let next: 'yes' | 'no' = 'no';
+
   function show() {
     const now = choice();
+    next = now === 'no' ? 'yes' : 'no';
     button.hidden = now === 'unknown' || asksNotToTrack();
     button.textContent = now === 'no' ? 'Count my views' : 'Don’t count my views';
     if (asksNotToTrack()) state.textContent = 'Your browser asks not to be tracked, so your views aren’t counted.';
@@ -96,10 +101,12 @@ import Base from '../layouts/Base.astro';
   }
 
   button.addEventListener('click', () => {
-    const saved = choose(choice() === 'no' ? 'yes' : 'no');
+    const saved = choose(next);
     show();
     if (!saved) state.textContent = 'Your browser couldn’t save that choice. Turn on Do Not Track or Global Privacy Control instead.';
   });
+  window.addEventListener('storage', show);
+  window.addEventListener('pageshow', show);
   show();
   document.querySelector<HTMLElement>('.views')!.hidden = false;
 </script>

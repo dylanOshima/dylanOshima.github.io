@@ -17,7 +17,7 @@ const worker = createWorker({
   now: () => clock.now,
   fetch: (async (url: string, init: RequestInit) => {
     asked.push(`${init.method} ${url}`);
-    return new Response(null, { status: /\/blog\/(hello-world|harmonographs|caf%C3%A9)\/$/.test(url) ? 200 : 404 });
+    return new Response(null, { status: /\/blog\/(hello-world|harmonographs|caf%C3%A9|v1\.2%20Tom's%20idea)\/$/.test(url) ? 200 : 404 });
   }) as unknown as typeof fetch,
 });
 
@@ -81,12 +81,15 @@ describe('counting', () => {
     await post({ article: 'hello-world' });
     await post({ article: 'hello-world' });
     await post({ article: 'café' });
-    expect(asked).toEqual([`HEAD ${ORIGIN}/blog/hello-world/`, `HEAD ${ORIGIN}/blog/caf%C3%A9/`]);
+    await post({ article: "v1.2 Tom's idea" });
+    expect(asked).toEqual([`HEAD ${ORIGIN}/blog/hello-world/`, `HEAD ${ORIGIN}/blog/caf%C3%A9/`, `HEAD ${ORIGIN}/blog/v1.2%20Tom's%20idea/`]);
   });
 
   it.each([
     [{ article: 'not-published' }, 404],
     [{ article: '../book' }, 400],
+    [{ article: '..' }, 400],
+    [{ article: 'a/../book' }, 400],
     [{ article: '/book/#' + 'a'.repeat(22) }, 400],
     [{ article: 'hello-world?code=1' }, 400],
     [{ article: 'a'.repeat(121) }, 400],
