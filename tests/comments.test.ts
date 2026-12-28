@@ -126,13 +126,70 @@ it('consumes the return even when saving the session fails', () => {
 
 function loadFrame() {
   setupComments(section);
-  button.click();
+  if (!button.hidden) button.click();
   const frame = document.createElement('iframe');
   Object.defineProperty(frame, 'contentWindow', { value: {} });
   vi.spyOn(section.querySelector('.giscus')!, 'querySelector').mockReturnValue(frame);
   return (giscus: object, origin = 'https://giscus.app', source = frame.contentWindow) =>
     window.dispatchEvent(new MessageEvent('message', { origin, source, data: { giscus } }));
 }
+
+function signedInFrame() {
+  openComments();
+  visit('?giscus=first');
+  const send = loadFrame();
+  expect(script).toBeDefined();
+  expect(sessionStorage.length).toBe(0);
+  return send;
+}
+
+it.each([{ signOut: true }, { error: 'Bad credentials' }])(
+  'accepts exactly one more return after %j', event => {
+    const send = signedInFrame();
+    vi.advanceTimersByTime(16 * 60_000);
+    send(event);
+    localStorage.removeItem('giscus-session'); // giscus clears it after the message
+    visit('?giscus=second');
+    setupComments(section);
+    expect(script).toBeDefined();
+    expect(localStorage.getItem('giscus-session')).toBe('"second"');
+    visit('?giscus=replay');
+    setupComments(section);
+    expect(script).toBeUndefined();
+    expect(localStorage.getItem('giscus-session')).toBe('"second"');
+  },
+);
+
+it('does not renew on resize, unrelated messages or expiry without a saved session', () => {
+  const send = signedInFrame();
+  send({ resizeHeight: 300 });
+  for (const event of [{ signOut: true }, { error: 'State has expired' }]) {
+    send(event, 'https://example.org');
+    send(event, 'https://giscus.app', window);
+  }
+  expect(sessionStorage.length).toBe(0);
+  localStorage.removeItem('giscus-session');
+  send({ error: 'State has expired' });
+  expect(sessionStorage.length).toBe(0);
+  expect(status()).toContain('try GitHub');
+});
+
+it('discards a stale return and lets the reader start again', () => {
+  localStorage.setItem('giscus-session', '"existing"');
+  openComments();
+  vi.advanceTimersByTime(15 * 60_000);
+  visit('?giscus=stale');
+  setupComments(section);
+  expect(location.search).toBe('');
+  expect(sessionStorage.length).toBe(0);
+  expect(script).toBeUndefined();
+  expect(status()).toContain('Load comments and sign in again');
+  expect(localStorage.getItem('giscus-session')).toBe('"existing"');
+  button.click();
+  visit('?giscus=fresh');
+  setupComments(section);
+  expect(localStorage.getItem('giscus-session')).toBe('"fresh"');
+});
 
 it('moves focus to the heading when the load button disappears', () => {
   setupComments(section);

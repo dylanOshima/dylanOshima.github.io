@@ -4,10 +4,20 @@ export function setupComments(section: HTMLElement) {
   const container = section.querySelector<HTMLElement>('.giscus')!;
   const url = new URL(location.href);
   const marker = 'dro-comments-return';
-  const post = JSON.stringify([url.pathname, section.dataset.term]);
+  const lifetime = 15 * 60 * 1000;
   const cancelled = url.searchParams.get('error') === 'access_denied' ||
     url.searchParams.get('giscus') === '';
   let returning = false;
+
+  function allowReturn() {
+    try {
+      sessionStorage.setItem(marker, JSON.stringify({
+        path: url.pathname, term: section.dataset.term, created: Date.now(),
+      }));
+    } catch {
+      // Reading can still work without a pending sign-in return.
+    }
+  }
 
   if (url.searchParams.has('giscus') || cancelled) {
     // Consume the pending return even on cancellation or a different post.
@@ -15,11 +25,17 @@ export function setupComments(section: HTMLElement) {
     const session = url.searchParams.get('giscus');
     url.search = '';
     try {
-      const pending = sessionStorage.getItem(marker);
+      const raw = sessionStorage.getItem(marker);
       sessionStorage.removeItem(marker);
-      if (pending === post && session && !cancelled) {
-        localStorage.setItem('giscus-session', JSON.stringify(session));
-        returning = true;
+      const pending = raw && JSON.parse(raw);
+      if (pending?.path === url.pathname && pending.term === section.dataset.term && session && !cancelled) {
+        const age = Date.now() - pending.created;
+        if (age >= 0 && age < lifetime) {
+          localStorage.setItem('giscus-session', JSON.stringify(session));
+          returning = true;
+        } else {
+          status.textContent = 'Sign-in timed out. Load comments and sign in again.';
+        }
       }
     } catch {
       status.textContent = 'Sign-in needs browser storage. You can still open the discussion on GitHub.';
@@ -29,11 +45,7 @@ export function setupComments(section: HTMLElement) {
   function load() {
     if (!returning) {
       section.querySelector<HTMLElement>('#comments-title')!.focus();
-      try {
-        sessionStorage.setItem(marker, post);
-      } catch {
-        // Reading can still work without a pending sign-in return.
-      }
+      allowReturn();
     }
     button.hidden = true;
     status.textContent = 'Loading comments…';
@@ -54,6 +66,10 @@ export function setupComments(section: HTMLElement) {
       const frame = container.querySelector('iframe');
       if (event.origin !== 'https://giscus.app' || !frame?.contentWindow || event.source !== frame.contentWindow) return;
       const message = event.data?.giscus;
+      if (message?.signOut === true) {
+        allowReturn();
+        return;
+      }
       const error = String(message?.error ?? '');
       if (error && !error.includes('Discussion not found')) {
         // giscus clears an expired session and reloads the frame signed out.
@@ -64,6 +80,7 @@ export function setupComments(section: HTMLElement) {
           // The client cannot recover a saved session without storage.
         }
         if (saved && /Bad credentials|Invalid state value|State has expired/.test(error)) {
+          allowReturn();
           clearTimeout(timeout);
           timeout = window.setTimeout(slow, 15000);
           status.textContent = 'Reloading comments…';

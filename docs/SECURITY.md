@@ -44,7 +44,7 @@ Only published blog posts can load [giscus](https://github.com/giscus/giscus/blo
 
 GitHub and giscus handle authorization. The callback reaches the static host with a session in its query. Avoid logging query strings. The [loader](../src/components/comments.ts) strips the query from browser history before contacting giscus. Never put the session in a public link, error message or analytics event.
 
-Opening comments records the post path and discussion term in tab session storage. A return or cancellation consumes that record. Only a matching return can save a session under the provider’s local storage key and reopen the thread automatically. If storage is unavailable, the GitHub and Markdown links remain usable.
+Opening comments records the post path, discussion term and time in tab session storage. The record expires after 15 minutes. A return or cancellation consumes it. Only a sign-out or recoverable session error from the active giscus frame renews it without another click. Recovery requires a saved session. Only a matching return can save a session under the provider’s local storage key and reopen the thread automatically. If storage is unavailable, the GitHub and Markdown links remain usable.
 
 The marker records reader intent. We rely on the provider to authenticate the session and on the browser to preserve tab storage across the round trip. Scripts running on this origin can read the stored session. Review changes to those scripts and verify the production origin allowlist before activation.
 
