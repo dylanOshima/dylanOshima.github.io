@@ -53,7 +53,13 @@ discussionPath: content/posts/hello-world.md
 
 The Markdown link follows the new file. Keep the original path reserved for that thread. Duplicate keys fail the build.
 
-Comments are off by default. Use `PUBLIC_BLOG_COMMENTS=true npm run build` for a local build with the section enabled. Before enabling the production build, verify the giscus installation, Announcements category and [origin settings](giscus.json) on main, then obtain owner approval. Removing the build flag hides the section without deleting any discussions.
+Comments are off by default. Use `PUBLIC_BLOG_COMMENTS=true npm run build` for a local build with the section enabled.
+
+Before enabling comments on Pages, verify the giscus installation, Announcements category and [origin settings](giscus.json) on `main`, then obtain owner approval.
+
+1. In the GitHub repository, open **Settings → Secrets and variables → Actions → Variables**. Set the repository variable `PUBLIC_BLOG_COMMENTS` to exactly `true`.
+2. Run [Deploy to GitHub Pages](.github/workflows/deploy.yml) on `main`. Only the Pages build step reads the variable. Changing it alone leaves the published site unchanged.
+3. To hide comments again, delete the variable or set it to `false` and run the workflow again on `main`. Existing discussions stay on GitHub.
 
 ## Widgets
 

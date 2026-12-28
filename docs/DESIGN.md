@@ -19,6 +19,12 @@ Write short sentences in sentence case. Label the action (“Send request”), r
 
 Cover first use, loading, empty results, errors, offline use and completion. Keep labels visible, announce changes and give a specific recovery action (“Choose another time”). Preserve details through retries for the same meeting. Follow the [booking flow](booking-design.md) when a private link changes or closes.
 
+## Blog comments
+
+When enabled, place [Comments](../src/components/Comments.astro) below the article on published blog posts only. Explain before loading that anyone can read and that replies show the writer’s GitHub username publicly. Load giscus when the reader asks or returns from GitHub sign-in. Return to the same post and thread. If the reader cancels, keep the option to read without signing in.
+
+Announce loading, an empty thread and errors in the reading column. If the embed fails or times out, offer a reload. Keep the GitHub discussion search and Markdown source links outside the embed so both work even without JavaScript.
+
 ## Review a screen
 
 Check at 375 and 1280 px, around breakpoints and at 200% zoom. Keep body copy and footer copyright at least 1rem. Check keyboard order, visible focus, screen reader announcements, forced colours and reduced motion. Hide decorative art from assistive technology. Aim for at least 4.5∶1 contrast for ordinary text and 3∶1 for large text, meaningful control boundaries and focus indicators.
