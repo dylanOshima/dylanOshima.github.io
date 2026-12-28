@@ -59,19 +59,55 @@ it('leaves a cancelled sign-in readable without starting the client', () => {
   expect(button.hidden).toBe(false);
 });
 
-it('accepts an empty discussion only from the expected frame and origin', () => {
+function loadFrame() {
   setupComments(section);
   button.click();
   const frame = document.createElement('iframe');
   Object.defineProperty(frame, 'contentWindow', { value: {} });
   vi.spyOn(section.querySelector('.giscus')!, 'querySelector').mockReturnValue(frame);
-  const send = (origin: string, source: Window | null) => window.dispatchEvent(new MessageEvent('message', {
-    origin, source, data: { giscus: { error: 'Discussion not found' } },
-  }));
-  send('https://example.org', frame.contentWindow);
-  send('https://giscus.app', window);
+  return (giscus: object, origin = 'https://giscus.app', source = frame.contentWindow) =>
+    window.dispatchEvent(new MessageEvent('message', { origin, source, data: { giscus } }));
+}
+
+it('defers the empty count to the expected frame and origin only', () => {
+  const send = loadFrame();
+  const empty = { error: 'Discussion not found' };
+  send(empty, 'https://example.org');
+  send(empty, 'https://giscus.app', window);
   expect(status()).toContain('Loading');
-  send('https://giscus.app', frame.contentWindow);
+  send(empty);
+  expect(status()).toBe('');
+  send({ resizeHeight: 450 });
   vi.advanceTimersByTime(15000);
-  expect(status()).toContain('No comments yet');
+  expect(status()).toBe('');
+});
+
+it.each(['Bad credentials', 'Invalid state value', 'State has expired'])(
+  'allows a signed-out retry after %s', error => {
+    localStorage.setItem('giscus-session', '"expired"');
+    const send = loadFrame();
+    send({ resizeHeight: 300 });
+    send({ error });
+    expect(status()).toContain('Reloading');
+    localStorage.removeItem('giscus-session');
+    send({ resizeHeight: 400 });
+    vi.advanceTimersByTime(15000);
+    expect(status()).toBe('');
+  },
+);
+
+it('times out if the signed-out frame is blocked', () => {
+  localStorage.setItem('giscus-session', '"expired"');
+  const send = loadFrame();
+  send({ resizeHeight: 300 });
+  send({ error: 'Bad credentials' });
+  vi.advanceTimersByTime(15000);
+  expect(status()).toContain('try GitHub');
+});
+
+it.each(['API rate limit exceeded', 'Bad credentials'])('reports unrecoverable %s', error => {
+  const send = loadFrame();
+  send({ error });
+  send({ resizeHeight: 300 });
+  expect(status()).toContain('try GitHub');
 });

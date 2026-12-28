@@ -11,8 +11,8 @@ search.searchParams.set('discussions_q', `category:Announcements "${term}" in:ti
   <button type="button" hidden>Load comments from giscus</button>
   <p role="status"></p>
   <div class="giscus" id="comments"></div>
-  <p>
-    <a href={search.href} rel="noreferrer">Find the discussion on GitHub</a> ·
+  <p class="comment-links">
+    <a href={search.href} rel="noreferrer">Find the discussion on GitHub</a>
     <a href={sourceUrl} rel="noreferrer">View Markdown source</a>
   </p>
 </section>
@@ -40,5 +40,11 @@ search.searchParams.set('discussions_q', `category:Announcements "${term}" in:ti
     cursor: pointer;
   }
   button:hover { text-decoration: underline; }
+  .comment-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2, .5rem) var(--space-5, 1.25rem);
+    overflow-wrap: anywhere;
+  }
   .giscus:empty { display: none; }
 </style>

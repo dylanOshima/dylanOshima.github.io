@@ -12,7 +12,6 @@ export function setupComments(section: HTMLElement) {
 
   function load() {
     button.hidden = true;
-    let loading = true;
     status.textContent = 'Loading comments…';
     // giscus uses the current address for both the return URL and public backlink.
     if (location.search) history.replaceState(history.state, '', url.pathname + url.hash);
@@ -27,20 +26,27 @@ export function setupComments(section: HTMLElement) {
       const frame = container.querySelector('iframe');
       if (event.origin !== 'https://giscus.app' || !frame?.contentWindow || event.source !== frame.contentWindow) return;
       const message = event.data?.giscus;
-      if (message?.error) {
-        if (String(message.error).includes('Discussion not found')) {
-          status.textContent = 'No comments yet. The first comment starts the discussion.';
+      const error = String(message?.error ?? '');
+      if (error && !error.includes('Discussion not found')) {
+        // giscus clears an expired session and reloads the frame signed out.
+        if (/Bad credentials|Invalid state value|State has expired/.test(error) &&
+            localStorage.getItem('giscus-session') !== null) {
+          clearTimeout(timeout);
+          timeout = window.setTimeout(fail, 15000);
+          status.textContent = 'Reloading comments…';
         } else {
           fail();
         }
-      } else if (message?.resizeHeight && loading) {
+        return;
+      }
+      // The widget owns the count, including the first comment.
+      if (error || message?.resizeHeight) {
+        clearTimeout(timeout);
         status.textContent = '';
-      } else return;
-      loading = false;
-      clearTimeout(timeout);
+      }
     }
 
-    const timeout = window.setTimeout(fail, 15000);
+    let timeout = window.setTimeout(fail, 15000);
     window.addEventListener('message', receive);
     try {
       // Match giscus/client.ts storage format so a blocked script leaves no token in the URL.
