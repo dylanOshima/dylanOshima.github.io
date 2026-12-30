@@ -21,7 +21,7 @@ createServer(async (req, res) => {
     const origin = 'http://' + host;
     const url = new URL(req.url, origin);
     let reply;
-    if (url.pathname === '/api/guesses') {
+    if (url.pathname === '/api/guesses' || url.pathname.startsWith('/api/labs/')) {
       const request = new Request(url, {
         method: req.method,
         headers: req.headers,
