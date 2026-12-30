@@ -38,23 +38,20 @@ export const fixture = PublicPack.parse({
     approved: true,
     url: 'https://example.org/',
     original: [
-      `By the time I reached the ${place}, the ${person} had counted the ${things} twice. There was one missing. I remember the trouble we had over that one.`,
-      `It was nearly dark when we thought to look by the ${spot}. There, of course, it was.`,
+      `By the time I reached the ${place}, the ${person} had counted the ${things} twice. There was one missing. I remember the trouble we had over that one. It was nearly dark when we thought to look by the ${spot}. There, of course, it was.`,
     ],
     variants: {
       brief: {
         runId: 'b' + i,
         paragraphs: [
-          `On my arrival at the ${place} I found the ${person} in some difficulty. Two counts of the ${things} had come up one short.`,
-          `We searched until the light was nearly gone, and finally found the missing one by the ${spot}.`,
+          `On my arrival at the ${place} I found the ${person} in some difficulty. Two counts of the ${things} had come up one short. We searched until the light was nearly gone, and finally found the missing one by the ${spot}.`,
         ],
       },
       profile: {
         runId: 'p' + i,
         profileVersion: '1',
         paragraphs: [
-          `The ${person} at the ${place} was one short. I came just too late to see the ${things} counted, a business already gone through twice.`,
-          `We looked everywhere, or so we supposed, till dusk. We had forgotten the ${spot}, and there it was.`,
+          `The ${person} at the ${place} was one short. I came just too late to see the ${things} counted, a business already gone through twice. We looked everywhere, or so we supposed, till dusk. We had forgotten the ${spot}, and there it was.`,
         ],
       },
     },

@@ -1,5 +1,6 @@
+import { cards } from './cards';
 import { PublicPack } from '../../../skills/capture-writing-style/public.mjs';
-import { type Action, type Pack, type Active, download } from './state';
+import { type Action, type Pack, type Active, download, canShare } from './state';
 import { Store } from './storage';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, text = '') {
@@ -11,48 +12,58 @@ const get = <T extends HTMLElement = HTMLElement>(id: string) => document.getEle
 const play = get('play');
 const sides = ['A', 'B'] as const;
 
-function pair(a: string[], b: string[]) {
-  const links = el('div');
-  links.className = 'jumps';
-  for (const id of ['A', 'B', 'choose']) {
-    const link = el('a', id === 'choose' ? 'Choose' : 'Passage ' + id);
-    link.href = '#' + id;
-    links.append(link);
-  }
-  play.append(links);
-  for (const side of sides) {
-    const section = el('section');
-    section.className = 'pair';
-    const heading = el('h3', side);
-    heading.id = side;
-    heading.tabIndex = -1;
-    section.append(heading, ...(side === 'A' ? a : b).map((p) => el('p', p)));
-    play.append(section);
-  }
-}
-
-function read(pack: Pack, active: Active, apply: (a: Action) => void) {
-  const index = active.rounds.length;
+function read(pack: Pack, active: Active, apply: (a: Action, share?: boolean) => void) {
+  const index = active.rounds.length - Number(!!active.reveal);
   const row = active.order[index];
   const item = pack.items.find((i) => i.itemId === row.itemId)!;
-  const robot = item.variants[row.arm].paragraphs;
-  play.replaceChildren(el('h2', `${active.mode === 'practice' ? 'Practice · ' : ''}${index + 1} of 12`));
-  if (row.robotSide === 'A') pair(robot, item.original);
-  else pair(item.original, robot);
-  play.append(get<HTMLTemplateElement>('choices').content.cloneNode(true));
+  const robot = item.variants[row.arm].paragraphs.join(' ');
+  const original = item.original.join(' ');
+  const [a, b] = row.robotSide === 'A' ? [robot, original] : [original, robot];
+  const progress = `${active.mode === 'practice' ? 'Practice · ' : ''}${index + 1} of 12`;
+  if (active.reveal) {
+    const { chosenSide, robotSide } = active.rounds[index];
+    const verdict = chosenSide === robotSide ? 'Correct!' : 'You missed it.';
+    const community = el('p');
+    community.id = 'community';
+    community.setAttribute('role', 'status');
+    const next = el('button', active.rounds.length === active.order.length ? 'See results' : 'Next round');
+    next.onclick = () => apply('next');
+    play.replaceChildren(
+      el('h2', `${progress} · ${verdict} The robot wrote ${robotSide}.`),
+      cards(a, b, () => {}, { chosenSide, robotSide }),
+      community,
+      next,
+    );
+    return;
+  }
+
+  play.replaceChildren(
+    el('h2', `${progress} · Which passage did the robot write?`),
+    get<HTMLTemplateElement>('choices').content.cloneNode(true),
+  );
   const form = play.querySelector('form')!;
+  const options = get('choose');
+  if (!canShare(active)) get('share').remove();
+  form.prepend(
+    cards(a, b, () => {
+      options.hidden = false;
+    }),
+  );
   form.onsubmit = (e) => {
     e.preventDefault();
     const data = new FormData(form);
     const confidence = Number(data.get('confidence'));
     const note = String(data.get('note')).trim();
-    form.querySelector('button')!.disabled = true;
-    apply({
-      chosenSide: data.get('choice') as 'A' | 'B',
-      recognised: data.has('recognised'),
-      ...(confidence ? { confidence } : {}),
-      ...(note ? { note } : {}),
-    });
+    form.querySelector<HTMLButtonElement>('[type=submit]')!.disabled = true;
+    apply(
+      {
+        chosenSide: data.get('choice') as 'A' | 'B',
+        recognised: data.has('recognised'),
+        ...(confidence ? { confidence } : {}),
+        ...(note ? { note } : {}),
+      },
+      canShare(active) && data.has('share'),
+    );
   };
 }
 
@@ -68,7 +79,11 @@ function review(pack: Pack, active: Active, apply: (a: Action) => void) {
     el('p', 'Random guessing averages 50%, or six out of twelve.'),
     el('h3', 'Your calls'),
   );
-  const rows = active.rounds.map((r, index) => ({ r, index, hit: r.robotSide === r.chosenSide }));
+  const rows = active.rounds.map((r, index) => ({
+    r,
+    index,
+    hit: r.robotSide === r.chosenSide,
+  }));
   for (const { r, index, hit } of rows.sort((a, b) => Number(a.hit) - Number(b.hit))) {
     const item = pack.items.find((i) => i.itemId === r.itemId)!;
     const entry = el('details');
@@ -174,13 +189,17 @@ function review(pack: Pack, active: Active, apply: (a: Action) => void) {
 
 export async function start() {
   const pack = PublicPack.parse(
-    await (await fetch('/lab/reverse-turing-test/edition.json', { cache: 'no-store' })).json(),
+    await (
+      await fetch('/lab/reverse-turing-test/edition.json', {
+        cache: 'no-store',
+      })
+    ).json(),
   );
   const store = await Store.open(pack);
   const notice = get('notice');
   const intro = play.cloneNode(true) as HTMLElement;
   let busy = false;
-  async function apply(action: Action | 'resume') {
+  async function apply(action: Action | 'resume', share = false) {
     if (busy) return;
     busy = true;
     try {
@@ -211,7 +230,8 @@ export async function start() {
         el('p', 'The edition changed or the saved game is damaged. Reset below to play again.'),
       );
       get<HTMLDetailsElement>('privacy').open = true;
-    } else if (active && !active.current) review(pack, active, apply);
+    } else if (active?.reveal) read(pack, active, apply);
+    else if (active && !active.current) review(pack, active, apply);
     else if (active && move) read(pack, active, apply);
     else {
       play.replaceChildren(...Array.from(intro.children, (c) => c.cloneNode(true)));

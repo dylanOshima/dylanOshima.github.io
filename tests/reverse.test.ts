@@ -23,7 +23,7 @@ test('score before rounding and keep recognised hits in primary', () => {
 test('reject incomplete pack', () => expect(PublicPack.safeParse({}).success).toBe(false));
 
 import { fixture } from '../src/lib/reverse/fixture';
-import { update, restore, download, schedule } from '../src/lib/reverse/state';
+import { update, restore, download, schedule, canShare } from '../src/lib/reverse/state';
 import { validateSession } from '../skills/capture-writing-style/public.mjs';
 const pack = { ...fixture, synthetic: false };
 test('schedule balances each author independently of side', () => {
@@ -49,7 +49,20 @@ test('abandon, refresh, repack, erase, complete, reject altered results', () => 
   let state = update(changed, first, 'clear');
   expect(state.seen).toContain(first.active!.order[0].excerptId);
   state = update(changed, state, 'start');
-  for (let i = 0; i < 12; i++) state = update(changed, state, { chosenSide: 'A', recognised: false });
+  for (let i = 0; i < 12; i++) {
+    const seen = state.seen;
+    state = update(changed, state, { chosenSide: 'A', recognised: false });
+    expect(state.active!.reveal).toBe(true);
+    expect(state.active!.current).toBeUndefined();
+    expect(state.seen).toEqual(seen);
+    expect(restore(changed, JSON.stringify(state))).toEqual(state);
+    expect(() => update(changed, state, { chosenSide: 'B', recognised: true })).toThrow();
+    state = update(changed, state, 'next');
+    expect(state.active!.reveal).toBeUndefined();
+    expect(Boolean(state.active!.current)).toBe(i < 11);
+    expect(() => update(changed, state, 'next')).toThrow();
+  }
+  expect(restore(changed, JSON.stringify(state))).toEqual(state);
   const result = download(changed, state.active!);
   expect(result.rounds.some((r) => r.exposure === 'repeat')).toBe(true);
   expect(validateSession(JSON.parse(JSON.stringify(result)), changed)).toEqual(result);
@@ -85,4 +98,14 @@ test('reject extra fields, unsafe URLs, unapproved items and reused IDs', () => 
     Object.assign(altered.items[0], patch);
     expect(PublicPack.safeParse(altered).success).toBe(false);
   }
+});
+
+test('only open first views in scored games offer anonymous sharing', () => {
+  const first = update(pack, {}, 'start');
+  expect(canShare(first.active!)).toBe(true);
+  expect(canShare(update(pack, {}, 'practice').active!)).toBe(false);
+  expect(canShare(update(pack, {}, 'start', false).active!)).toBe(false);
+  const seen = pack.items.map((item) => item.excerptId);
+  expect(canShare(update(pack, { seen }, 'start').active!)).toBe(false);
+  expect(canShare(update(pack, first, { chosenSide: 'A', recognised: false }).active!)).toBe(false);
 });

@@ -21,6 +21,15 @@ test('a stale commit reloads the winning answer and preserves that display', asy
   expect(a.state.active!.rounds).toHaveLength(1);
   expect(b.state).toEqual(a.state);
   expect((await Store.open(fixture)).state).toEqual(a.state);
+  expect(b.state.active!.reveal).toBe(true);
+  expect(b.state.seen).toHaveLength(1);
+  await a.apply('next');
+  await a.apply({ chosenSide: 'B', recognised: false });
+  await b.apply('next');
+  expect(b.stale).toBe(true);
+  expect(b.state).toEqual(a.state);
+  expect(b.state.seen).toHaveLength(2);
+  expect(b.state.active!.reveal).toBe(true);
   const altered = structuredClone(fixture);
   altered.items[0].original[0] += ' Different content.';
   expect((await Store.open(altered)).conflict).toBe(true);
