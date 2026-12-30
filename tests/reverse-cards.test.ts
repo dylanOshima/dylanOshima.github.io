@@ -30,6 +30,7 @@ test('both passages type together and choosing a label finishes both', () => {
   form.querySelectorAll('label')[1].click();
   expect(choose).toHaveBeenCalledExactlyOnceWith('B');
   expect(form.querySelector(':checked')).toBe(inputs[1]);
+  expect(form.querySelector(".robot, .machine, [data-ink]")).toBeNull();
   expect(form.querySelector('.unwritten, button')).toBeNull();
 });
 
@@ -49,5 +50,20 @@ test('reduced motion and review show complete text immediately', () => {
   expect(pair.querySelector('input, button, .unwritten')).toBeNull();
   expect(pair.textContent).toContain('A · Reference · Your choice');
   expect(pair.textContent).toContain('B · Robot');
+  expect(pair.querySelector(".machine")?.textContent).toBe(b);
+  expect(pair.querySelector(".scanning, [data-ink]")).toBeNull();
   expect(pair.textContent).toContain(a);
+});
+
+test.each(['A', 'B'] as const)('only robot %s scans, with one readable copy of each passage', robotSide => {
+  const pair = cards(a, b, vi.fn(), { chosenSide: 'B', robotSide });
+  const sheets = pair.querySelectorAll('.sheet');
+  const robot = sheets[robotSide === 'A' ? 0 : 1];
+  expect(pair.querySelector('.robot')).toBe(robot);
+  expect(pair.querySelector('.chosen')).toBe(sheets[1]);
+  expect([...pair.querySelectorAll('.handwriting')].map(node => node.textContent)).toEqual([a, b]);
+  expect(pair.querySelectorAll('.machine')).toHaveLength(1);
+  expect(robot.querySelector('.machine')?.textContent).toBe(robotSide === 'A' ? a : b);
+  expect(robot.querySelector('.scanning')?.getAttribute('data-ink')).toBe(robotSide === 'A' ? a : b);
+  expect(pair.querySelector('[aria-live], .machine[aria-hidden]')).toBeNull();
 });

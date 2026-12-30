@@ -1,0 +1,54 @@
+#reverse .sheet.robot .handwriting {
+  /* Both faces size the same row throughout the sweep. */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+
+  & .machine {
+    grid-area: 1 / 1;
+    margin: -.55rem;
+    padding: .55rem;
+    border-radius: 3px;
+    background: #102329;
+    color: #bcf3dc;
+    font-family: var(--font-mono);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &.scanning {
+      --scan: 820ms cubic-bezier(.35, 0, .22, 1) both;
+
+      /* Decorative only. The machine span owns the accessible text. */
+      &::before {
+        content: attr(data-ink) / "";
+        grid-area: 1 / 1;
+        user-select: none;
+        animation: reverse-erase var(--scan);
+      }
+      & .machine {
+        animation: reverse-print var(--scan);
+      }
+      &::after {
+        content: "";
+        grid-area: 1 / 1;
+        margin: -.55rem;
+        pointer-events: none;
+        background: linear-gradient(to left, #90ffcc 1px, #59ffba33 3px, transparent 2rem);
+        animation: reverse-beam var(--scan);
+      }
+    }
+  }
+}
+
+@keyframes reverse-print {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes reverse-erase {
+  to { visibility: hidden; }
+}
+@keyframes reverse-beam {
+  from { transform: translateX(-100%); opacity: 0; }
+  8%, 86% { opacity: 1; }
+  to { transform: translateX(0); opacity: 0; }
+}
