@@ -1,24 +1,13 @@
 import { color } from '../../../brand/tokens/tokens.json';
 import { Harmonograph, generatePendulumParams } from './model';
+import { createControls } from './controls';
 import type { HarmonographProps } from './props';
 
 const NUM_POINTS = 10000;
 const AMPLITUDES = [320, 150, 200];
 const PHASES = [0.0101, 0.0731, 0.00134];
 
-export function mount(el: HTMLElement, props: HarmonographProps): () => void {
-  const canvas = document.createElement('canvas');
-  canvas.style.display = 'block';
-  canvas.style.width = '100%';
-  canvas.style.height = `${props.height}px`;
-  el.appendChild(canvas);
-  const ctx = canvas.getContext('2d');
-  if (!ctx) {
-    canvas.remove();
-    return () => {};
-  }
-
-  const { frequencies, damping } = props;
+function createModel({ frequencies, damping }: Pick<HarmonographProps, 'frequencies' | 'damping'>) {
   const xParams = frequencies.map((f, i) =>
     generatePendulumParams(f, PHASES[i % PHASES.length]!, AMPLITUDES[i % AMPLITUDES.length]!, damping),
   );
@@ -26,7 +15,23 @@ export function mount(el: HTMLElement, props: HarmonographProps): () => void {
   const yParams = frequencies.map((f, i) =>
     generatePendulumParams(f + (i === 1 ? 0.01 : 0), PHASES[i % PHASES.length]!, AMPLITUDES[(i + 1) % AMPLITUDES.length]!, damping),
   );
-  const model = new Harmonograph(xParams, yParams);
+  return new Harmonograph(xParams, yParams);
+}
+
+export function mount(el: HTMLElement, props: HarmonographProps): () => void {
+  const canvas = document.createElement('canvas');
+  canvas.style.display = 'block';
+  canvas.style.width = '100%';
+  canvas.style.height = `${props.height}px`;
+  if (props.controls) canvas.className = 'harmonograph-canvas';
+  el.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    canvas.remove();
+    return () => {};
+  }
+
+  let model = createModel(props);
 
   let t = 1;
   let raf: number | undefined;
@@ -35,9 +40,9 @@ export function mount(el: HTMLElement, props: HarmonographProps): () => void {
   let pause: HTMLButtonElement | undefined;
 
   const size = () => {
-    const rect = el.getBoundingClientRect();
+    const rect = canvas.getBoundingClientRect();
     canvas.width = Math.max(1, Math.floor(rect.width));
-    canvas.height = Math.max(1, props.height);
+    canvas.height = Math.max(1, Math.floor(rect.height));
   };
 
   const draw = () => {
@@ -95,11 +100,15 @@ export function mount(el: HTMLElement, props: HarmonographProps): () => void {
   draw();
 
   const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { size(); draw(); }) : undefined;
-  observer?.observe(el);
+  observer?.observe(canvas);
 
   let bar: HTMLElement | undefined;
   if (props.controls) {
-    bar = document.createElement('div');
+    const controls = createControls(props, params => {
+      model = createModel(params);
+      draw();
+    });
+    bar = controls.bar;
     pause = document.createElement('button');
     pause.type = 'button';
     pause.addEventListener('click', () => setPaused(!paused));
@@ -112,7 +121,7 @@ export function mount(el: HTMLElement, props: HarmonographProps): () => void {
       a.href = canvas.toDataURL();
       a.click();
     });
-    bar.append(pause, save);
+    bar.append(pause, controls.reset, save);
     el.appendChild(bar);
   }
 

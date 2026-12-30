@@ -1,11 +1,11 @@
 ---
 title: Harmonograph playground
 date: 2026-12-18
-description: Watch two virtual pendulums draw a curve, then pause to save a print.
+description: Tune two pendulums and save the curve they draw.
 tags: [harmonograph, generative]
 ---
 
-These two pendulums swing at slightly different rates from an exact 2 to 3 ratio. Watch the line drift on each pass. Pause the drawing to save a frame you like.
+Change a frequency to reshape the loops. Increase damping to pull them towards the centre. Pause to try changes on a still frame.
 
 ```widget harmonograph
 frequencies: [2, 3.01]
