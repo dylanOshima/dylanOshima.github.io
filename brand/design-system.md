@@ -59,10 +59,10 @@ Use `--space-1` through `--space-6` in quarter-rem steps. Use `--space-8`, `--sp
 
 ## Behaviour across screens
 
-- **Reading.** Move the drawing above the title when the title needs the full width. Test long words, narrow screens and larger browser text. A decorative drawing can shrink or disappear before a heading loses space.
+- **Reading.** Keep the drawing and title in one row. Let long titles wrap within their column. Test long words, narrow screens and larger browser text. A decorative drawing can shrink or disappear before a heading loses space.
 - **Booking.** On wide screens, keep the meeting facts, calendar and times visible together. Up to 56rem, put the facts above the picker. At 760 px and below, stack the calendar and times. The breakpoint tokens document the media query values. Keep the literals in the media queries in sync because native CSS variables cannot supply those conditions.
 - **Keyboard.** Use a 3 px focus outline with a gap around the component. Focus and selection must stay distinguishable, including in forced colours. On Next, move focus to the details heading. On Back, return it to the selected time. Focus the first invalid field after a failed validation.
-- **Motion.** On Home, the curve turns 10° and grows from 90% to its natural size over 1.4 seconds, once. The feature arrow moves 2 px on hover or keyboard focus. Use CSS under `prefers-reduced-motion: no-preference` so text stays visible and the still works without scripts. Keep decorative curves still while people read or book. Limit optional colour transitions to 150 ms. Honour reduced motion and keep a pause control with animated experiments.
+- **Motion.** Loop the Home curve with a pause and resume control. Draw the Work curve once. Animate the name reveal when the home link receives keyboard focus or hover. The feature arrow moves 2 px on hover or keyboard focus. Use CSS under `prefers-reduced-motion: no-preference` so text stays visible and the still works without scripts. Keep the curve still on other reading pages and on booking. Limit optional colour transitions to 150 ms. With reduced motion, show the finished curve immediately and reveal the name without animation. Keep a pause control with animated experiments.
 - **Completion.** Use “Request sent” once the service accepts the request. A meeting still requires Dylan’s approval. Follow the [booking contract](../docs/booking-design.md) for loading, empty, retry, conflict and offline states.
 
 ## Change checks
