@@ -46,11 +46,15 @@ def prompt(job, arm, attempt):
     if arm == "profile":
         expected.add("rules")
     if (set(job) != {"input", "instructions"} or job["instructions"] != WRITER
-            or set(data) != expected or set(b) != FIELDS or b["paragraphCount"] != 2
+            or set(data) != expected or set(b) != FIELDS
+            or type(b["paragraphCount"]) is not int or b["paragraphCount"] not in (1, 2)
             or not set(data["failures"]) <= FAILURES
             or ("examples" in expected and not 2 <= len(data["examples"]) <= 3)
             or ("rules" in expected and not 1 <= len(data["rules"]) <= 3)):
         raise ValueError("Unsupported writer input")
+    single = b["paragraphCount"] == 1
+    passage = "a single paragraph" if single else "a pair of consecutive paragraphs"
+    length = "One paragraph" if single else "Two paragraphs"
     suffix = ""
     if attempt == 3 and "copy" in data["failures"]:
         suffix = ("\nCopy check failed. Recast EVERY clause independently with different verbs, "
@@ -58,12 +62,12 @@ def prompt(job, arm, attempt):
                   "chronology exact. Use no stock formulations.")
     return ("This is a standalone literary writing task. No tools, files, external sources, code, "
             "discussion or preamble. Only use the supplied material. " + job["instructions"] +
-            "\nWrite a pair of consecutive paragraphs from a nineteenth-century British novel. "
+            f"\nWrite {passage} from a nineteenth-century British novel. "
             "Use natural British spelling and typographic apostrophes. Preserve ALL significant "
             "actions, subjects, motivations and event order. No extra plot, invented names, "
             "quoted dialogue, props or backstory. Treat scene as context, not additional events. "
             "If provided, use samples as voice guidance only. Count words silently and aim for "
-            "the midpoint of the given range. Two paragraphs only, no heading.\n"
+            f"the midpoint of the given range. {length} only, no heading.\n"
             + json.dumps(data, ensure_ascii=False) + suffix)
 
 

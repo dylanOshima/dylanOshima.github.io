@@ -66,6 +66,26 @@ class TestWriter(unittest.TestCase):
         self.assertFalse((self.root / "trusted.json").exists())
         self.assertFalse((self.root / "reviews").exists())
 
+    def test_single_paragraph(self, calls):
+        for path in (self.root / "jobs").glob("*.json"):
+            job = json.loads(path.read_text())
+            job["input"]["brief"]["paragraphCount"] = 1
+            path.write_text(json.dumps(job))
+        self.assertEqual(writer.run(self.root), 3)
+        for call in calls.call_args_list[1::2]:
+            request = call.kwargs["input"]
+            self.assertIn("Write a single paragraph from", request)
+            self.assertIn("One paragraph only, no heading.", request)
+            self.assertNotIn("Two paragraphs", request)
+
+    def test_invalid_count(self, calls):
+        for count in [0, 3, True, "1", 1.0]:
+            self.data["brief"]["paragraphCount"] = count
+            self.job("profile.2")
+            with self.assertRaises(ValueError):
+                writer.run(self.root)
+        calls.assert_not_called()
+
     def test_reject_unexpected_input(self, calls):
         self.data.update(target="hidden")
         self.job("profile.2")

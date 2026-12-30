@@ -62,7 +62,7 @@ Prefer is an offline terminal exercise. Use a separate reader or disjoint materi
 
 ## Optional GPT-6.3 Astra writer
 
-[The Python adapter](../scripts/astra_writer.py) handles pending writer jobs only. Its fixed prompt assumes two paragraphs of nineteenth-century British fiction. Use Python 3.10+ and a Codex CLI supporting the listed flags. Confirm permission for hosted processing of every supplied input, including anonymous training examples. Verify that the account uses the ChatGPT subscription with no paid extras. Login status cannot establish the remaining allowance or billing settings. Stop if unsure. Never use an API key or enable metered usage.
+[The Python adapter](../scripts/astra_writer.py) handles pending writer jobs only. Its prompt supports one or two paragraphs of nineteenth-century British fiction. For the single-paragraph game, select one complete paragraph per target. Set both `limits.minParagraphs` and `limits.maxParagraphs` to 1 in the manifest before Capture, with `minWords` 40 and `maxWords` 100. Prepare derives the paragraph count and the ±15% word range from each original. Regenerate all variants from a new brief for that paragraph in a fresh output directory. Use Python 3.10+ and a Codex CLI supporting the listed flags. Confirm permission for hosted processing of every supplied input, including anonymous training examples. Verify that the account uses the ChatGPT subscription with no paid extras. Login status cannot establish the remaining allowance or billing settings. Stop if unsure. Never use an API key or enable metered usage.
 
 Set synthetic to false and use these exact manifest fields before Capture.
 
