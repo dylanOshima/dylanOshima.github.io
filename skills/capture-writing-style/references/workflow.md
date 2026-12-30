@@ -32,7 +32,7 @@ Read only the training index for qualitative work. Rewrite a training paragraph 
 
 ## Prepare
 
-Run the synthetic tests first. The suite constructs a three-author manifest, simulates isolated jobs including a failed arm, validates a local synthetic export and compares a practice session. Set M to the absolute manifest path and D to a private directory. Default limits are {"minWords":90,"maxWords":180,"minParagraphs":2,"maxParagraphs":3,"perAuthor":4} under limits. Public editions require three authors and four items each. Include url (HTTPS), locator, attribution, rights evidence and explicit permission approved for each publishable source.
+Run the synthetic tests first. The suite constructs a three-author manifest, simulates isolated jobs including a failed arm, validates a local synthetic export and compares a practice session. Set M to the absolute manifest path and D to a private directory. Default limits are {"minWords":90,"maxWords":180,"minParagraphs":2,"maxParagraphs":3,"perAuthor":4} under limits. The `publish` command requires three authors and four items each. For six authors with two items each, see Mixed publication below. Include url (HTTPS), locator, attribution, rights evidence and explicit permission approved for each publishable source.
 
 ```sh
 node cli.mjs prepare "$M" "$D"
@@ -48,6 +48,14 @@ node cli.mjs publish "$D/private.json" "$D/export.json" "$D/approval.json"
 4. Inspect each brief before releasing the selector job. Preserve facts, causal sequence, viewpoint and tense. Reject identifying details, stylistic hints and recognisable phrasing. Check anonymous pool and rule projections. Log any rejected target in exclusions and advance the reserve in a new version if a reader or selector is invalid. Selector indices refer to filtered training documents and rules in manifest and profile order. Verify register and rhetorical relevance before releasing writer jobs.
 5. For each draft, the evaluator checks facts, viewpoint, omissions, inventions, commentary, formatting, attribution clues and memorisation. Write reviews/ID.json with {"failures":[]} only after passing, or include codes facts, viewpoint, omission, invention, meta, format, citation or copy. Automatic gates reject count mismatch, length beyond 15%, shared eight-word runs and at least 70% containment of unique word trigrams. No exceptions by default. Pass only failure codes into retries. Keep the first passing revision. Exhaustion discards all arms together.
 6. Review spelling, quotes, spacing, dashes, transcription, invisible characters and length distributions across arms. Fix systematic clues in a new common pipeline and revalidate all affected items. Unresolved warnings block export. Only with authorisation supply approval.json containing {"revision":"EXACT_PRIVATE_REVISION","approved":true,"editorialReview":true}. Publish discloses shared works among accepted targets in methodNotes. Publish writes a local file and archives approval. Carry registry.json forward between editions. Excerpt identity uses a hash of lowercased words and persists across repacks. Review near duplicates separately. Never deploy automatically.
+
+## Mixed publication
+
+Prepare the philosophy set separately with three authors, `limits.perAuthor` set to 2 and both paragraph limits set to 1. Follow the same review and approval steps above. The published study used a private wrapper around the isolated `generate()` function in `scripts/astra_writer.py`, replacing the fiction prompt with philosophy instructions. The stock command below still handles fiction writers only.
+
+Import `publishMixed(input, approval, fiction)` from `prepare.mjs` and pass the parsed private philosophy record, its exact revision approval and the approved public fiction pack. Use distinct pack IDs and matching model and synthetic settings. Excerpt and run IDs must be unique across both inputs, including fiction omitted from the final set.
+
+The function returns a validated pack with all six philosophy items and the first two items per fiction author in pack order. It derives a new revision and new item IDs while preserving excerpt IDs for repeat detection and run IDs for shared vote totals. Save the result locally and archive the approval separately. Keep examples-only drafts and job evidence private.
 
 ## Compare and private study
 

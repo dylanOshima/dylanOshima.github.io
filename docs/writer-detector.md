@@ -4,9 +4,13 @@ The Lab page reads a static edition at build time. Readers need no account. The 
 
 ## One-paragraph edition
 
-The 12 original excerpts come from 11 nineteenth-century English novels by three authors. Two selections from the same novel come from different chapters. The final review includes a link pinned to the exact Standard Ebooks revision, a chapter and paragraph locator, and attribution.
+The mixed edition pairs six philosophy paragraphs with six returning fiction paragraphs. Each of the six authors appears twice, once against a brief-only draft and once against a profile-assisted draft. Saved fiction games resume in their original edition.
 
-- **UK.** The latest author death was in 1928. The works are beyond the [usual UK term for literary works](https://www.gov.uk/copyright/how-long-copyright-lasts). The game uses text, with its own typesetting.
+The six philosophy paragraphs come from four works by three writers. The original English texts are in the public domain in the UK and US. The selected works were published by 1907 and the training works by 1909. The last of these authors died in 1910.
+
+The original fiction edition’s 12 excerpts come from 11 nineteenth-century English novels by three authors. Two selections from the same novel come from different chapters. The final review includes a link pinned to the exact Standard Ebooks revision, a chapter and paragraph locator, and attribution.
+
+- **UK.** The latest fiction author death was in 1928. The works are beyond the [usual UK term for literary works](https://www.gov.uk/copyright/how-long-copyright-lasts). The game uses text, with its own typesetting.
 - **US.** The selected novels were published before 1900. See [Duke’s public domain reference](https://cspd.law.duke.edu/publicdomainday/2026).
 - **Edition.** Each edition’s src/epub/content.opf records the public domain basis for the underlying text and the contributors’ [CC0 dedication](https://creativecommons.org/publicdomain/zero/1.0/). See [Standard Ebooks](https://standardebooks.org/about). The reader extracts paragraph text, removes markup and normalises typographic whitespace. No artwork, edition layout or editorial apparatus is included.
 
@@ -14,7 +18,11 @@ Approval applies only to this selection. Recheck rights for every new edition, t
 
 ## Method
 
-GPT-6.3 Astra wrote three variants per item in separate ephemeral sessions. Writers received neutral briefs and, where assigned, anonymous training examples and rules. The game includes 12 brief-only and 12 profile-assisted variants. The 12 examples-only variants stay in the private reference study. All 12 accepted targets passed on their first attempt in each arm with the final briefs. One additional target was replaced with a reserve paragraph after exhausting the overlap retries. An earlier ambiguous brief and all its drafts were discarded and regenerated. No offline-model writing was used.
+GPT-6.3 Astra wrote three variants per item in separate ephemeral sessions. Writers received neutral briefs and, where assigned, anonymous training examples and rules. The mixed edition includes 12 brief-only and 12 profile-assisted variants. The 12 examples-only variants stay in the private reference study.
+
+**Philosophy.** All 30 isolated GPT-6.3 Astra sessions were verified. Six readers prepared briefs, six selectors chose supporting material and 18 writers produced the three variants per target, including six private examples-only drafts. All passed on the first attempt.
+
+**Original fiction edition.** All 12 accepted targets passed on their first attempt in each arm with the final briefs. One additional target was replaced with a reserve paragraph after exhausting the overlap retries. An earlier ambiguous brief and all its drafts were discarded and regenerated. No offline-model writing was used.
 
 Differences in punctuation, length, reader familiarity and difficulty can affect detection. This pilot measures detection in a session. It cannot establish that a profile reproduces an author’s voice.
 
@@ -22,7 +30,7 @@ Differences in punctuation, length, reader familiarity and difficulty can affect
 
 This revision supersedes the original delayed reveal, two-paragraph and local-only requirements. Both cards type simultaneously. Choose one, optionally enter confidence, recognition and a reason, then reveal before advancing. Immediate feedback may influence later answers. Keep comparisons separate from the old edition, which used longer excerpts from the same works. Previous players may recognise them.
 
-A fresh unchecked box offers anonymous sharing on each eligible round. The reader can view totals without contributing. The [guess counter](../votes/README.md) stores only totals per published variant. Use its local preview instructions to run the full experience on port 4534.
+A fresh unchecked box offers anonymous sharing on each eligible round. The reader can view totals without contributing. The [guess counter](../votes/README.md) stores only correct guesses and total guesses per published variant. The six returning excerpts keep their original run IDs, so identical pairs share totals across editions. The server stores no per-player scores. Use its local preview instructions to run the full experience on port 4534.
 
 ## Annotater round 2
 
@@ -48,4 +56,4 @@ npm test --prefix skills/capture-writing-style
 python3 -B skills/capture-writing-style/scripts/test_astra_writer.py
 ```
 
-See the [portable skill workflow](../skills/capture-writing-style/references/workflow.md) for Capture, Write, Prepare, Compare and the separate reference study. Keep the corpus and job receipts outside this checkout. Only a validated and approved public export belongs in src/data/reverse-approved.json. Use REVERSE_PACK with an absolute path to preview a different approved export. The synthetic override works only in development. With no selected edition the production route shows an unavailable notice and the Lab index omits it.
+See the [portable skill workflow](../skills/capture-writing-style/references/workflow.md) for Capture, Write, Prepare, Compare and the separate reference study. Keep the corpus and job receipts outside this checkout. Use only validated, approved public exports. The default is `src/data/mixed-approved.json` when present. Keep `src/data/reverse-approved.json` for saved fiction games and as the fallback. Use REVERSE_PACK with an absolute path to preview a different approved export. The synthetic override works only in development. With no selected edition the production route shows an unavailable notice and the Lab index omits it.
