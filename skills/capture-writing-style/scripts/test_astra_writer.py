@@ -74,6 +74,15 @@ class TestWriter(unittest.TestCase):
         self.assertFalse(list((self.root / "results").iterdir()))
 
 
+    def test_final_copy_retry_only(self, calls):
+        job = dict(instructions=writer.WRITER, input=self.data)
+        self.assertNotIn("Copy check failed.", writer.prompt(job, "profile", 3))
+        self.data["failures"].append("copy")
+        first = writer.prompt(job, "profile", 1)
+        self.assertEqual(first, writer.prompt(job, "profile", 2))
+        self.assertTrue(writer.prompt(job, "profile", 3).startswith(first + "\nCopy check failed."))
+        calls.assert_not_called()
+
     def test_wrong_login(self, calls):
         calls.side_effect = None
         calls.return_value = CompletedProcess([], 0, "Logged in using an API key", "")

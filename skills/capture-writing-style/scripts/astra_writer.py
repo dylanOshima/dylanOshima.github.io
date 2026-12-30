@@ -37,7 +37,7 @@ for feature in DISABLED:
 COMMAND.extend(["--json", "-"])
 
 
-def prompt(job, arm):
+def prompt(job, arm, attempt):
     data = job["input"]
     b = data["brief"]
     expected = {"brief", "failures"}
@@ -51,6 +51,11 @@ def prompt(job, arm):
             or ("examples" in expected and not 2 <= len(data["examples"]) <= 3)
             or ("rules" in expected and not 1 <= len(data["rules"]) <= 3)):
         raise ValueError("Unsupported writer input")
+    suffix = ""
+    if attempt == 3 and "copy" in data["failures"]:
+        suffix = ("\nCopy check failed. Recast EVERY clause independently with different verbs, "
+                  "subjects and syntax, changing the order of descriptive details while keeping "
+                  "chronology exact. Use no stock formulations.")
     return ("This is a standalone literary writing task. No tools, files, external sources, code, "
             "discussion or preamble. Only use the supplied material. " + job["instructions"] +
             "\nWrite a pair of consecutive paragraphs from a nineteenth-century British novel. "
@@ -59,7 +64,7 @@ def prompt(job, arm):
             "quoted dialogue, props or backstory. Treat scene as context, not additional events. "
             "If provided, use samples as voice guidance only. Count words silently and aim for "
             "the midpoint of the given range. Two paragraphs only, no heading.\n"
-            + json.dumps(data, ensure_ascii=False))
+            + json.dumps(data, ensure_ascii=False) + suffix)
 
 
 def call(args, payload=""):
@@ -104,12 +109,12 @@ def run(directory):
     jobs = {}
     evidence = directory / "evidence"
     for name in sorted(pending):
-        match = re.fullmatch(r"[a-zA-Z0-9_-]+\.(brief|examples|profile)\.[123]", name)
+        match = re.fullmatch(r"[a-zA-Z0-9_-]+\.(brief|examples|profile)\.([123])", name)
         if match and not (directory / "results" / (name + ".json")).exists():
             job = json.loads((directory / "jobs" / (name + ".json")).read_text())
             if (evidence / (name + ".json")).exists():
                 raise ValueError("Existing evidence without a result. Inspect privately.")
-            jobs[name] = (job, prompt(job, match[1]))
+            jobs[name] = (job, prompt(job, match[1], int(match[2])))
     evidence.mkdir(mode=0o700, exist_ok=True)
     for name, (job, request) in jobs.items():
         text, events = generate(request)
