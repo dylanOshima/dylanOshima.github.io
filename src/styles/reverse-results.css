@@ -81,7 +81,8 @@
     @media (min-width: 36rem) {
       grid-template-columns: repeat(3, 1fr);
       & li {
-        display: block;
+        flex-direction: column;
+        padding-inline: 0.25rem;
         text-align: center;
       }
       & li + li {
