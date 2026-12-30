@@ -48,3 +48,27 @@ test('storage failure falls back to unknown history', async () => {
   expect(store.persistent).toBe(false);
   expect(store.state.active!.current?.exposure).toBe('unknown');
 });
+
+test('resume a fiction reveal, then switch once without forgetting seen excerpts', async () => {
+  vi.stubGlobal('navigator', { locks: { request: async (_: string, run: () => void) => run() } });
+  const old = await Store.open(fixture);
+  await old.apply('start');
+  await old.apply({ chosenSide: 'B', recognised: false, note: 'saved' });
+  const current = structuredClone(fixture);
+  current.packId = 'current';
+  for (const item of current.items) item.excerptId += '-new';
+  const resumed = await Store.open(current, fixture);
+  const other = await Store.open(current, fixture);
+  expect(resumed.pack).toBe(fixture);
+  expect(resumed.state).toEqual(old.state);
+  await resumed.apply('start');
+  expect(resumed.pack).toBe(current);
+  expect(resumed.state.active?.rounds).toEqual([]);
+  expect(resumed.state.seen).toHaveLength(2);
+  expect(resumed.state.seen).toContain(old.state.seen![0]);
+  await other.apply('start');
+  expect(other.stale).toBe(true);
+  expect(other.pack).toBe(current);
+  expect(other.state).toEqual(resumed.state);
+  expect((await Store.open(current)).state).toEqual(resumed.state);
+});

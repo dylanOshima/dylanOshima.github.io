@@ -97,14 +97,30 @@ function read(pack: Pack, active: Active, apply: (a: Action, share?: boolean) =>
 }
 
 export async function start() {
-  const pack = PublicPack.parse(
+  const primary = PublicPack.parse(
     await (
       await fetch('/lab/writer-detector/edition.json', {
         cache: 'no-store',
       })
     ).json(),
   );
-  const store = await Store.open(pack);
+  let store = await Store.open(primary);
+  if (store.conflict && get('switch-edition')) {
+    const response = await fetch('/lab/writer-detector/fiction.json', {
+      cache: 'no-store',
+    });
+    store = await Store.open(primary, PublicPack.parse(await response.json()));
+  }
+  const switchEdition = get<HTMLButtonElement>('switch-edition');
+  if (switchEdition)
+    switchEdition.onclick = () => {
+      if (
+        confirm(
+          'Replace your fiction game, answers and notes with a new mixed game? Seen passage IDs will be kept.',
+        )
+      )
+        void apply('start');
+    };
   const notice = get('notice');
   const room = get('play');
   const intro = get('intro');
@@ -120,6 +136,7 @@ export async function start() {
       const before = store.state.active;
       const optedIn = share && typeof action === 'object' && !!before && canShare(before);
       await store.apply(action);
+      if (action === 'start' && !store.stale) history.replaceState(null, '', '#play');
       get<HTMLDetailsElement>('privacy').open = false;
       render(true, optedIn && store.persistent && !store.stale);
     } finally {
@@ -133,7 +150,10 @@ export async function start() {
     if (confirm('Delete all game data, including repeat history?')) void apply('erase');
   };
   function render(move = false, optedIn = false) {
+    const pack = store.pack;
     const active = store.state.active;
+    const fiction = !!active && pack !== primary;
+    if (switchEdition) switchEdition.hidden = !fiction;
     notice.textContent = !store.persistent
       ? 'Storage unavailable. Changes last only in this tab. New views have unknown history.'
       : store.stale
@@ -146,7 +166,7 @@ export async function start() {
     const playing = (reviewing || location.hash === '#play') && !!active && !store.conflict;
     room.hidden = !playing;
     intro.hidden = playing;
-    button.textContent = active ? 'Resume' : 'Start';
+    button.textContent = fiction ? 'Resume fiction game' : active ? 'Resume' : 'Start';
     button.disabled = store.conflict;
     if (!playing) {
       play.replaceChildren();

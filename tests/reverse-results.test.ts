@@ -3,7 +3,7 @@ import { expect, test, vi } from 'vitest';
 import { fixture } from '../src/lib/reverse/fixture';
 import { Store } from '../src/lib/reverse/storage';
 import { update, type State } from '../src/lib/reverse/state';
-import { scorecard, review } from '../src/lib/reverse/results';
+import { describeHits, scorecard, review } from '../src/lib/reverse/results';
 
 function finish(hits: number[]) {
   let state: State = update(fixture, {}, 'start');
@@ -85,4 +85,9 @@ test('early review cannot start a session or bypass the last reveal', async () =
   await vi.waitFor(() => expect(document.querySelector('#review article')).toBeTruthy());
   vi.unstubAllGlobals();
   localStorage.clear();
+});
+
+test('a five-way tie stays short for a six-writer game', () => {
+  const authors = [2, 2, 2, 2, 2, 1].map((hits, i) => ({ name: 'Writer ' + i, hits }));
+  expect(describeHits(authors)).toBe('You spotted both imitations for 5 of 6 writers.');
 });

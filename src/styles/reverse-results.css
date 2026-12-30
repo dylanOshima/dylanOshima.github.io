@@ -73,6 +73,7 @@
       justify-content: space-between;
       gap: 0.25rem;
       text-align: left;
+      overflow-wrap: anywhere;
     }
     & b {
       white-space: nowrap;
@@ -85,7 +86,7 @@
         padding-inline: 0.25rem;
         text-align: center;
       }
-      & li + li {
+      & li:not(:nth-child(3n + 1)) {
         border-left: 1px solid #976d38;
       }
       & b {

@@ -1,8 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { edition } from '../../lib/reverse/edition';
+import { edition, legacy } from '../../lib/reverse/edition';
 import '../../styles/reverse.css';
 
+const mixed = new Set(edition?.items.map((item) => item.authorId)).size === 6;
 export const title = 'Writer Detector';
 export const description = 'Spot the robot in twelve pairs of passages. Check your answer after each round.';
 export const meta = edition ? { title, date: '2026-12-30', description } : undefined;
@@ -34,16 +35,18 @@ export const meta = edition ? { title, date: '2026-12-30', description } : undef
             ? 'One passage stands in for a published work. The other plays the robot. Try the controls with these short scripted scenes.'
             : 'One passage is from a published work. A language model wrote the other from the same facts. Can you tell which one the model wrote?'}
         </p>
+        {mixed && !edition.synthetic && <p>Six passages of philosophy, six of fiction. Two from each writer.</p>}
         <p class="eyebrow">12 rounds · Pick a passage, then reveal the answer</p>
         <button disabled id="begin">
           Start
         </button>
+        {mixed && legacy && <button hidden class="quiet" id="switch-edition">Start mixed edition</button>}
         <noscript>Enable JavaScript to play.</noscript>
         <details>
           <summary>How it works</summary>
           <p>
             The robot gets a brief for six rounds. For the other six it also gets examples and a writing
-            profile. Each author appears four times. A coin flip decides which side the robot takes each time.
+            profile. {mixed ? 'Each writer appears twice in the mixed edition.' : 'Each writer appears four times.'} A coin flip decides which side the robot takes each time.
           </p>
           {edition.synthetic && (
             <p>This preview simulates both methods. Neither passage is a human sample.</p>
