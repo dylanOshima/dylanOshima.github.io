@@ -155,8 +155,9 @@ function answer(dir, name, change = {}) {
   });
   return result;
 }
-function pilot(t, negative = false) {
+function pilot(t, negative = false, shared = false) {
   const { dir, c } = corpus(t, negative);
+  if (shared) c.manifest.documents.find(d => d.documentId === 'ada5').workId = 'ada3';
   for (let i = 0; i < 12; i++) {
     const { pack, quality } = prepare(c, dir);
     if (quality.complete) return { pack, quality, dir, c };
@@ -234,6 +235,7 @@ test('revision approval and exact session validation', (t) => {
   };
   assert.throws(() => publish(pack, { ...approval, revision: 'wrong' }));
   const p = publish(pack, approval);
+  assert.doesNotMatch(p.methodNotes, /share a work/);
   assert(!('examples' in p.items[0].variants));
   assert.throws(() => publish({ ...pack, complete: false }, approval));
   const rounds = p.items.map((i, n) => {
@@ -293,18 +295,29 @@ test('revision approval and exact session validation', (t) => {
   assert.throws(() => compare(p, [{ ...session, revision: 'changed' }]));
 });
 
-test('independent digest and effective input checks cover real mode', (t) => {
+for (const runner of ['mlx', 'isolated-text'])
+test('independent digest and effective input checks for ' + runner, (t) => {
   const { dir, c } = corpus(t);
   c.manifest.synthetic = false;
   prepare(c, dir);
   const name = 'ada3.reader.1';
-  const result = answer(dir, name, { runner: 'mlx' });
+  const result = answer(dir, name, { runner });
   const digest = (value) =>
     createHash('sha256').update(JSON.stringify(value)).digest('hex');
   assert.throws(() => prepare(c, dir), /Unverified/);
   assert(prepare(c, dir, { [name]: digest(result) }).quality.pending.length);
+  for (const change of [
+    { fresh: false },
+    { capabilities: ['retrieval'] },
+    { model: 'other' },
+    { settings: 'other' },
+    { runner: 'scripted' },
+  ]) {
+    const bad = answer(dir, name, { runner, ...change });
+    assert.throws(() => prepare(c, dir, { [name]: digest(bad) }));
+  }
   const altered = answer(dir, name, {
-    runner: 'mlx',
+    runner,
     job: { ...result.job, input: { target: 'Other text' } },
   });
   assert.throws(
@@ -324,4 +337,14 @@ test('human source approval and private content stay bound to revision', (t) => 
     'private';
   assert.throws(() => publish(changed, approval));
   assert.throws(() => publish({ ...pack, unknown: true }, approval));
+});
+
+test('public method discloses shared works among accepted targets', (t) => {
+  const { pack } = pilot(t, false, true);
+  const published = publish(pack, {
+    revision: pack.revision,
+    approved: true,
+    editorialReview: true,
+  });
+  assert.match(published.methodNotes, /share a work/);
 });

@@ -66,6 +66,7 @@ const Job = z.union([
     }),
   }),
 ]);
+const realRunners = ['mlx', 'isolated-text'];
 const Receipt = obj({
   jobId: str,
   job: Job,
@@ -74,7 +75,7 @@ const Receipt = obj({
   settings: str,
   capabilities: z.tuple([]),
   fresh: z.literal(true),
-  runner: z.enum(['mlx', 'scripted']),
+  runner: z.enum([...realRunners, 'scripted']),
 });
 const Failure = z.enum([
   'facts',
@@ -175,7 +176,7 @@ export function prepare(c, out, trusted = {}) {
     check(
       m.synthetic
         ? r.runner === 'scripted'
-        : r.runner === 'mlx' && trusted[jobId] === hash(raw),
+        : realRunners.includes(r.runner) && trusted[jobId] === hash(raw),
       'Unverified runner',
     );
     const record = { ...r, digest: hash(raw), failures: [] };
@@ -472,7 +473,7 @@ export const Private = obj({
         (a) =>
           a.settings === p.manifest.settings &&
           a.model === p.manifest.model &&
-          a.runner === (p.manifest.synthetic ? 'scripted' : 'mlx') &&
+          (p.manifest.synthetic ? a.runner === 'scripted' : realRunners.includes(a.runner)) &&
           byId(a.jobId.split('.')[0]) &&
           /^[a-zA-Z0-9_-]+\.(?:(reader|selector)\.1|(brief|profile|examples)\.[123])$/.test(
             a.jobId,
@@ -600,9 +601,12 @@ export function publish(input, approval) {
     generatedAt: p.generatedAt,
     model: m.model,
     synthetic: m.synthetic,
-    methodNotes: m.synthetic
+    methodNotes: (m.synthetic
       ? 'Synthetic practice only.'
-      : 'Matched briefs and generation settings. Public works may have appeared in model training.',
+      : 'Matched briefs and generation settings. Public works may have appeared in model training.') +
+      (unique(items.map((item) => item.workId))
+        ? ''
+        : ' Some excerpts share a work, so those rounds may not be independent.'),
     items,
   });
 }
