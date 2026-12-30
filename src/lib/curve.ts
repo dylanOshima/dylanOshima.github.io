@@ -43,12 +43,3 @@ export function curveSvg(frame: number): string {
     <path fill="none" stroke="url(#spectrum)" stroke-width="2.5" pathLength="1" d="${path}"/>
   </svg>`;
 }
-
-export function curveSource(svg: string, animate: boolean): string {
-  const draw = `<style>
-    @keyframes draw { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
-    path { stroke-dasharray: 1; animation: draw 1.4s ease-out }
-  </style>`;
-  const image = animate ? svg.replace('</svg>', draw + '</svg>') : svg;
-  return 'data:image/svg+xml,' + encodeURIComponent(image);
-}

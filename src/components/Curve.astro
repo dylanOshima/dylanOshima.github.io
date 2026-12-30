@@ -14,7 +14,7 @@ const mode = home ? 'home' : /^\/work\/?$/.test(Astro.url.pathname) ? 'work' : '
   :global(.curve-frame) { display: flow-root; position: relative; }
   :global(.curve-frame > img) { visibility: hidden; margin-bottom: 0 !important; }
   :global(.curve-frame > svg) { position: absolute; inset: 0; width: 100%; height: 100%; }
-  :global(.curve-frame) { margin-bottom: var(--space-3); }
+  :global(.home .curve-frame) { margin-bottom: var(--space-3); }
 </style>
 
 <script>

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { curveSource, curveSvg } from '../src/lib/curve';
+import { curveSvg } from '../src/lib/curve';
 
 it('samples different phases of the Fine Line plot without changing intrinsic size', () => {
   const original = curveSvg(5444);
@@ -10,13 +10,4 @@ it('samples different phases of the Fine Line plot without changing intrinsic si
     expect(svg).toContain('width="978" height="1047"');
     expect(svg).not.toMatch(/NaN|Infinity/);
   }
-});
-
-it('removes drawing motion without changing the trace on interruption', () => {
-  const svg = curveSvg(1200);
-  const still = decodeURIComponent(curveSource(svg, false));
-  const drawing = decodeURIComponent(curveSource(svg, true));
-  expect(still).not.toContain('animation');
-  expect(drawing).toContain('animation: draw 1.4s');
-  expect(drawing.replace(/<style>.*?<\/style>/s, '')).toBe(still);
 });
