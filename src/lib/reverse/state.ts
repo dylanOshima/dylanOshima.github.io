@@ -50,8 +50,8 @@ export function schedule(pack: Pack, random = Math.random) {
   return shuffle(
     [...new Set(pack.items.map((i) => i.authorId))].flatMap((authorId) =>
       shuffle(pack.items.filter((i) => i.authorId === authorId)).map(
-        ({ itemId, excerptId, variants }, index) => {
-          const arm = index < 2 ? 'brief' : 'profile';
+        ({ itemId, excerptId, variants }, index, group) => {
+          const arm = index < group.length / 2 ? 'brief' : 'profile';
           return assignment.parse({
             itemId,
             authorId,
