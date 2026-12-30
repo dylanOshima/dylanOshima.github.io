@@ -1,6 +1,6 @@
 # Offline procedure
 
-Run from this directory. Node 22.12 or later and npm are the only prerequisites. Copy the whole skill including public.mjs. No Astro project, credentials, hosted API or browser required for offline validation. The optional Astra writer requires a ChatGPT subscription.
+Run from this directory. Node 22.12 or later and npm are the only prerequisites. Copy the whole skill including public.mjs. No Astro project, credentials, hosted API or browser required for offline validation. The optional GPT-6.3 Astra writer sends approved anonymous briefs, examples, rules and retry codes through a ChatGPT subscription. All remaining scripts operate locally.
 
 ```sh
 npm ci
