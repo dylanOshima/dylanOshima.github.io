@@ -5,6 +5,8 @@ description: Projects, open source and engineering experience.
 nav: 3
 ---
 
+I’m a software engineer. Here are two projects I built for this site. You can find my [professional experience on LinkedIn](https://www.linkedin.com/in/doctor-o/).
+
 ## Publishing from Obsidian
 
 I wanted to publish this site without leaving Obsidian, so I built a plugin. I can check the notes I’ve changed and send them to GitHub Pages from the same editor I use to write them.
@@ -19,7 +21,9 @@ The site builds a list of pages when it starts. While I’m writing, the list in
 
 ## Harmonograph
 
-I use the same pendulum model to draw the still figures on this site and the moving curves in the [Lab](/lab/). On a reading page, I pick one moment and save the curve as an SVG. In the [playground](/lab/harmonograph-playground/), you can pause the drawing at a different moment and save your own image.
+I use virtual pendulums to generate the figures beside the page titles on this site. On the [home page](/), the line draws once and comes to rest.
+
+In the [Harmonograph playground](/lab/harmonograph-playground/), try changing the frequency of one pendulum. Watch how the line shifts on each pass, then pause to save a print.
 
 ## Earlier experience
 
