@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "revision": "v1",
+  "splitRevision": "s1",
+  "profileVersion": "p1",
+  "synthetic": true,
+  "packId": "practice",
+  "model": "scripted",
+  "settings": "offline",
+  "documents": [
+    {
+      "authorId": "ada",
+      "authorName": "Ada Example",
+      "language": "en",
+      "register": "essay",
+      "workId": "garden",
+      "documentId": "train1",
+      "path": "sample.md",
+      "title": "The garden",
+      "edition": "first",
+      "citation": "Example, page 1",
+      "permission": "private",
+      "split": "train"
+    }
+  ]
+}
