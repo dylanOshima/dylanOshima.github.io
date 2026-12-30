@@ -5,7 +5,7 @@ import { localDatabase } from './sqlite.mjs';
 import { readFileSync } from 'node:fs';
 import { createVotes } from './app.mjs';
 const load = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-const api = createVotes(JSON.parse(load('../dist/lab/reverse-turing-test/edition.json')) ?? { items: [] });
+const api = createVotes(JSON.parse(load('../dist/lab/writer-detector/edition.json')) ?? { items: [] });
 const { DB } = localDatabase();
 const port = Number(process.env.PORT ?? 4534);
 createServer(async (req, res) => {

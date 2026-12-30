@@ -47,10 +47,22 @@ describe('astro build', () => {
     expect(existsSync(join(out, 'rss.xml'))).toBe(true);
   });
 
-  it('lists the Reverse-Turing Test only with a public edition', () => {
-    const route = 'lab/reverse-turing-test';
+  it('lists Writer Detector only with a public edition', () => {
+    const route = 'lab/writer-detector';
+    const legacy = 'lab/reverse-turing-test';
+    const canonical = 'https://www.dro.place/' + route + '/';
+    expect(html(route)).toContain('<title>Writer Detector |');
+    expect(html(route)).toContain('rel="canonical" href="' + canonical + '"');
+    expect(html('privacy')).toContain('Writer Detector');
+    expect(html('lab')).not.toContain(legacy);
+    const sitemap = readFileSync(join(out, 'sitemap-0.xml'), 'utf8');
+    expect(sitemap).toContain(canonical);
+    expect(sitemap).not.toContain(legacy);
+    expect(html(legacy)).toContain('location.replace("/lab/writer-detector/" + location.search + location.hash)');
+    expect(readFileSync(join(out, legacy, 'edition.json')))
+      .toEqual(readFileSync(join(out, route, 'edition.json')));
     const selected = !!process.env.REVERSE_PACK || existsSync('src/data/reverse-approved.json');
-    expect(html('lab').includes('href="/' + route + '/"')).toBe(selected);
+    expect(html('lab').split('href="/' + route + '/"').length - 1).toBe(selected ? 1 : 0);
     expect(html(route).includes('currently unavailable')).toBe(!selected);
     const pack = JSON.parse(readFileSync(join(out, route, 'edition.json'), 'utf8'));
     if (selected) expect(pack.synthetic).toBe(false);

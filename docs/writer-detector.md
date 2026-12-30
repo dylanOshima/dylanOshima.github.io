@@ -1,4 +1,4 @@
-# Reverse-Turing Test
+# Writer Detector
 
 The Lab page reads a static edition at build time. Readers need no account. The answer key is inspectable, so avoid opening the JSON before playing.
 
