@@ -63,7 +63,7 @@ test('early review cannot start a session or bypass the last reveal', async () =
   vi.stubGlobal('navigator', { locks: { request: async (_: string, run: () => void) => run() } });
   vi.stubGlobal('fetch', async () => ({ json: async () => fixture }));
   document.body.innerHTML =
-    '<div id="notice"></div><section id="intro"><button id="begin"></button></section><section id="play" hidden><div id="stage"></div></section><details id="privacy"><button id="clear"></button><button id="erase"></button></details>';
+    '<div id="notice"></div><section id="intro"><p id="sharing"><input id="share-game" type="checkbox"></p><button id="begin"></button></section><section id="play" hidden><div id="stage"></div><button id="stop-sharing"></button></section><details id="privacy"><button id="clear"></button><button id="erase"></button></details>';
   history.replaceState(null, '', '#review');
   const { start } = await import('../src/lib/reverse/game');
   await start();

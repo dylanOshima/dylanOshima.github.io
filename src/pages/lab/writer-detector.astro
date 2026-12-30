@@ -27,6 +27,7 @@ export const meta = edition ? { title, date: '2026-12-30', description } : undef
         </header>
         {edition.synthetic && <strong class="eyebrow">Synthetic practice · Both passages are invented</strong>}
         <div id="stage"></div>
+        <button hidden class="quiet" id="stop-sharing">Stop sharing this game</button>
       </section>
       <section id="intro" class="prose">
         <h2>Spot the robot.</h2>
@@ -37,6 +38,13 @@ export const meta = edition ? { title, date: '2026-12-30', description } : undef
         </p>
         {mixed && !edition.synthetic && <p>Six passages of philosophy, six of fiction. Two from each writer.</p>}
         <p class="eyebrow">12 rounds · Pick a passage, then reveal the answer</p>
+        <p hidden id="sharing">
+          <label>
+            <input type="checkbox" id="share-game" autocomplete="off" />
+            Count my first guesses and final score anonymously in this new game
+          </label>
+          <small>We count your score only if all 12 pairs are new to you. You can stop sharing at any time.</small>
+        </p>
         <button disabled id="begin">
           Start
         </button>
@@ -60,8 +68,10 @@ export const meta = edition ? { title, date: '2026-12-30', description } : undef
       <details id="privacy">
         <summary>Privacy and saved progress</summary>
         <p>
-          If you opt in to anonymous totals for a guess, we share only the passage version and whether
-          you guessed correctly. Everything else, including your notes, stays in this browser.
+          If you opt in, each first guess sends the passage version and whether you were right.
+          If all 12 pairs are new, revealing the last answer also sends the edition and your total
+          out of 12. Notes, confidence and recognition stay in this browser. Stopping sharing
+          prevents future submissions and leaves existing counts in place.
         </p>
         <p>
           Clearing results keeps a list of excerpt IDs seen here, even if you
@@ -92,9 +102,6 @@ export const meta = edition ? { title, date: '2026-12-30', description } : undef
               <label>
                 <input type="checkbox" name="recognised" /> I recognise the{' '}
                 {edition.synthetic ? 'sample' : 'published passage'}
-              </label>
-              <label id="share">
-                <input type="checkbox" name="share" /> Include this guess in anonymous totals
               </label>
             </div>
             <button type="submit">Reveal answer</button>

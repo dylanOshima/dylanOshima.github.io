@@ -22,11 +22,11 @@ test('a saved reveal is private to #play and resuming leaves the next passage un
   const round = store.state.active!.rounds[0];
   const item = fixture.items.find((i) => i.itemId === round.itemId)!;
   document.body.innerHTML = `
-    <div id="notice"></div><section id="intro"><button id="begin"></button>
+    <div id="notice"></div><section id="intro"><p id="sharing"><input id="share-game" type="checkbox"></p><button id="begin"></button>
       <button id="switch-edition" hidden></button></section>
     <template id="choices"><form><fieldset id="choose"><input id="confidence"><output></output>
-      <label id="share"></label></fieldset></form></template>
-    <section id="play" hidden><div id="stage"></div></section>
+      </fieldset></form></template>
+    <section id="play" hidden><div id="stage"></div><button id="stop-sharing"></button></section>
     <details id="privacy"><button id="clear"></button><button id="erase"></button></details>`;
   const { start } = await import('../src/lib/reverse/game');
   await start();

@@ -29,9 +29,8 @@ export function totals(hits: number, total: number, robot: Side, submitted: bool
   );
 }
 
-export async function showGuesses(node: HTMLElement, guess: Guess, optedIn: boolean) {
+export async function guesses(guess: Guess, optedIn = false) {
   const send = optedIn && countingAllowed();
-  node.textContent = 'Checking shared guesses…';
   try {
     const response = await fetch('/api/guesses?variant=' + encodeURIComponent(guess.runId), {
       credentials: 'omit',
@@ -43,10 +42,26 @@ export async function showGuesses(node: HTMLElement, guess: Guess, optedIn: bool
     });
     if (!response.ok) throw Error();
     const { hits, total } = await response.json();
-    node.textContent = totals(hits, total, guess.robotSide, send);
+    return totals(hits, total, guess.robotSide, send);
   } catch {
-    node.textContent = send
+    return send
       ? 'Couldn’t confirm your anonymous guess. Your result is saved here.'
       : 'Shared guesses are unavailable.';
+  }
+}
+
+export async function shareScore(revision: string, hits: number) {
+  try {
+    await fetch('/api/labs/writer-detector/score?edition=' + encodeURIComponent(revision), {
+      method: 'POST',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      redirect: 'error',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: String(hits),
+      signal: AbortSignal.timeout(5000),
+    });
+  } catch {
+    // Best effort only. Never replay a saved answer.
   }
 }

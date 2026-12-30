@@ -1,9 +1,9 @@
 import { scorecard, review } from './results';
 import { bindConfidence } from './confidence';
-import { countingAllowed, showGuesses } from './community';
+import { countingAllowed, guesses } from './community';
 import { cards } from './cards';
 import { PublicPack } from '../../../skills/capture-writing-style/public.mjs';
-import { type Action, type Pack, type Active, canShare } from './state';
+import { type Action, type Pack, type Active } from './state';
 import { Store } from './storage';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, text = '') {
@@ -14,7 +14,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, text = '') {
 const get = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const play = get('stage');
 
-function read(pack: Pack, active: Active, apply: (a: Action, share?: boolean) => void) {
+function read(pack: Pack, active: Active, apply: (a: Action) => void) {
   const index = active.rounds.length - Number(!!active.reveal);
   const row = active.order[index];
   const item = pack.items.find((i) => i.itemId === row.itemId)!;
@@ -72,7 +72,6 @@ function read(pack: Pack, active: Active, apply: (a: Action, share?: boolean) =>
   const form = play.querySelector('form')!;
   const options = get('choose');
   const getConfidence = bindConfidence(get('confidence'), form.querySelector('output')!);
-  if (pack.synthetic || !canShare(active) || !countingAllowed()) get('share').remove();
   form.prepend(
     cards(a, b, () => {
       options.hidden = false;
@@ -84,15 +83,12 @@ function read(pack: Pack, active: Active, apply: (a: Action, share?: boolean) =>
     const confidence = getConfidence();
     const note = String(data.get('note')).trim();
     form.querySelector<HTMLButtonElement>('[type=submit]')!.disabled = true;
-    apply(
-      {
-        chosenSide: data.get('choice') as 'A' | 'B',
-        recognised: data.has('recognised'),
-        ...(confidence ? { confidence } : {}),
-        ...(note ? { note } : {}),
-      },
-      canShare(active) && data.has('share'),
-    );
+    apply({
+      chosenSide: data.get('choice') as 'A' | 'B',
+      recognised: data.has('recognised'),
+      ...(confidence ? { confidence } : {}),
+      ...(note ? { note } : {}),
+    });
   };
 }
 
@@ -119,26 +115,40 @@ export async function start() {
           'Replace your fiction game, answers and notes with a new mixed game? Seen passage IDs will be kept.',
         )
       )
-        void apply('start');
+        void begin();
     };
   const notice = get('notice');
   const room = get('play');
   const intro = get('intro');
   const button = get<HTMLButtonElement>('begin');
+  const consent = get<HTMLInputElement>('share-game');
+  const option = get('sharing');
+  const stop = get<HTMLButtonElement>('stop-sharing');
+  function begin() {
+    return apply('start', !option.hidden && consent.checked);
+  }
   button.onclick = () => {
-    location.hash = 'play';
+    if (store.state.active) location.hash = 'play';
+    else void begin();
   };
+  stop.onclick = () => void apply('stop');
   let busy = false;
-  async function apply(action: Action | 'resume', share = false) {
+  async function apply(action: Action | 'resume' | 'stop', share = false) {
     if (busy) return;
     busy = true;
     try {
-      const before = store.state.active;
-      const optedIn = share && typeof action === 'object' && !!before && canShare(before);
-      await store.apply(action);
-      if (action === 'start' && !store.stale) history.replaceState(null, '', '#play');
+      const result = await store.apply(action, share);
+      if (action === 'stop' && !store.stale) {
+        stop.hidden = true;
+        notice.textContent = store.persistent
+          ? 'Sharing stopped for this game.'
+          : 'Sharing stopped in this tab. Storage unavailable. Other tabs and saved games may still share.';
+        return;
+      }
+      if (action === 'start' && !store.stale && location.hash !== '#play')
+        history.pushState(null, '', '#play');
       get<HTMLDetailsElement>('privacy').open = false;
-      render(true, optedIn && store.persistent && !store.stale);
+      render(true, result?.community);
     } finally {
       busy = false;
     }
@@ -149,7 +159,7 @@ export async function start() {
   get('erase').onclick = () => {
     if (confirm('Delete all game data, including repeat history?')) void apply('erase');
   };
-  function render(move = false, optedIn = false) {
+  function render(move = false, community?: Promise<string>) {
     const pack = store.pack;
     const active = store.state.active;
     const fiction = !!active && pack !== primary;
@@ -168,6 +178,15 @@ export async function start() {
     intro.hidden = playing;
     button.textContent = fiction ? 'Resume fiction game' : active ? 'Resume' : 'Start';
     button.disabled = store.conflict;
+    consent.checked = false;
+    option.hidden =
+      playing ||
+      store.conflict ||
+      (!!active && !fiction) ||
+      primary.synthetic ||
+      !store.persistent ||
+      !countingAllowed();
+    stop.hidden = !playing || !store.sharing || active.rounds.length === 12;
     if (!playing) {
       play.replaceChildren();
       if (location.hash === '#play') history.replaceState(null, '', '#intro');
@@ -180,7 +199,13 @@ export async function start() {
     }
     if (active.reveal) {
       read(pack, active, apply);
-      if (!pack.synthetic) void showGuesses(get('community'), active.rounds.at(-1)!, optedIn);
+      if (!pack.synthetic) {
+        const node = get('community');
+        node.textContent = 'Checking shared guesses…';
+        void (community ?? guesses(active.rounds.at(-1)!)).then((message) => {
+          node.textContent = message;
+        });
+      }
     } else if (!active.current)
       play.replaceChildren(
         reviewing ? review(pack, active) : scorecard(pack, active, () => void apply('practice')),

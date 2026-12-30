@@ -322,3 +322,5 @@ html:has(#play:not([hidden])) {
   }
   100% { transform: rotate(var(--tilt)); }
 }
+
+#reverse #stop-sharing { margin-top: 1rem; }
