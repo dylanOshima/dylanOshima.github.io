@@ -30,7 +30,7 @@ Differences in punctuation, length, reader familiarity and difficulty can affect
 
 This revision supersedes the original delayed reveal, two-paragraph and local-only requirements. Both cards type simultaneously. Choose one, optionally enter confidence, recognition and a reason, then reveal before advancing. Immediate feedback may influence later answers. Keep comparisons separate from the old edition, which used longer excerpts from the same works. Previous players may recognise them.
 
-A fresh unchecked box offers anonymous sharing on each eligible round. The reader can view totals without contributing. The [guess counter](../votes/README.md) stores only correct guesses and total guesses per published variant. The six returning excerpts keep their original run IDs, so identical pairs share totals across editions. The server stores no per-player scores. Use its local preview instructions to run the full experience on port 4534.
+An unchecked box before starting offers anonymous sharing for eligible first guesses and the final score; sharing can be stopped during the game. The reader can view totals without contributing. The [guess counter](../votes/README.md) stores only correct guesses and total guesses per published variant. The six returning excerpts keep their original run IDs, so identical pairs share totals across editions. The server stores a score distribution by edition, without per-player scores. Use its local preview instructions to run the full experience on port 4534.
 
 ## Annotater round 2
 

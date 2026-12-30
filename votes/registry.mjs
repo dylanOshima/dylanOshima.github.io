@@ -1,5 +1,5 @@
-// Register one entry per published lab, metric and edition (URL-safe strings).
-// Example: { lab: 'demo', metric: 'score', edition: 'v1', min: 2, max: 10 }
-// POST /api/labs/demo/score?edition=v1 accepts inclusive decimal integers.
-// Bounds default to 0 and 99. Remove retired editions to reject stale tabs.
-export const histograms = [];
+// Register accepted metrics from built releases; synthetic editions never collect data.
+export function histogramsFor(editions) {
+  return [...new Set(editions.filter((pack) => pack && !pack.synthetic && typeof pack.revision === 'string').map((pack) => pack.revision))]
+    .map((edition) => ({ lab: 'writer-detector', metric: 'score', edition, min: 0, max: 12 }));
+}
