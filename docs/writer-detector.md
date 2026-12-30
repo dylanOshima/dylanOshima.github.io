@@ -30,6 +30,14 @@ Start or Resume opens the full-screen game at `#play`. Back to Lab post returns 
 
 Confidence stays unset until you use the slider. Click the left end or press Home for 50%, then use the arrow keys for five-point steps up to 100%. Submitting immediately identifies the original and links its title alongside the author and locator. Only the robot passage changes to a dark monospace panel with an 820 ms sweep. Reduced motion skips both typing and the sweep.
 
+## Results and review
+
+After the last round, `#play` shows your total score and your score for each author. Each of the 12 illustrated envelopes shows whether you spotted or missed the robot that round.
+
+Once you finish, choose **Review rounds** to open `#review`. Step through the rounds in order to compare your choice with the answer, reread both passages and check your notes, the writing method and the source. **Back to results** returns to the scorecard.
+
+Choose **Download JSON** to save your results, including method statistics and private notes. Confirming a replay replaces your saved results with a new practice game.
+
 ## Development
 
 Use the repo’s Node version. From the site root, run these commands for a synthetic game and independent skill checks.
