@@ -4,7 +4,7 @@ import { edition } from '../../lib/reverse/edition';
 import '../../styles/reverse.css';
 
 export const title = 'Reverse-Turing Test';
-export const description = 'Spot the robot in twelve pairs of passages. Get the answers at the end.';
+export const description = 'Spot the robot in twelve pairs of passages. Check your answer after each round.';
 export const meta = edition ? { title, date: '2026-12-30', description } : undefined;
 ---
 
@@ -23,7 +23,7 @@ export const meta = edition ? { title, date: '2026-12-30', description } : undef
             ? 'One passage stands in for a published work. The other plays the robot. Try the controls with these short scripted scenes.'
             : 'One passage is from a published work. A language model wrote the other from the same facts. Can you tell which one the model wrote?'}
         </p>
-        <p class="eyebrow">12 rounds · Answers at the end</p>
+        <p class="eyebrow">12 rounds · Pick a passage, then reveal the answer</p>
         <button disabled id="begin">
           Start
         </button>
@@ -44,9 +44,13 @@ export const meta = edition ? { title, date: '2026-12-30', description } : undef
         </details>
       </section>
       <details id="privacy">
-        <summary>Saved only in this browser</summary>
+        <summary>Privacy and saved progress</summary>
         <p>
-          Answers and notes stay here. Clearing results keeps a list of excerpt IDs seen here, even if you
+          If you opt in to anonymous totals for a guess, we share only the passage version and whether
+          you guessed correctly. Everything else, including your notes, stays in this browser.
+        </p>
+        <p>
+          Clearing results keeps a list of excerpt IDs seen here, even if you
           left before answering. Erasing everything loses repeat detection. No history is shared across
           devices.
         </p>
@@ -59,32 +63,29 @@ export const meta = edition ? { title, date: '2026-12-30', description } : undef
       </details>
       <template id="choices">
         <form autocomplete="off">
-          <fieldset id="choose">
-            <legend>Which passage did the robot write?</legend>
-            {['A', 'B'].map((side) => (
-              <label class="pick">
-                <input type="radio" name="choice" value={side} required /> {side}
-              </label>
-            ))}
+          <fieldset id="choose" hidden>
+            <label>
+              Confidence (optional)
+              <select name="confidence">
+                <option value="">Unsure</option>
+                {Array.from({ length: 11 }, (_, i) => 50 + i * 5).map((v) => (
+                  <option value={v}>{v}%</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              What gave it away?
+              <textarea name="note" rows="2" maxlength="4000" placeholder="Optional"></textarea>
+            </label>
+            <label>
+              <input type="checkbox" name="recognised" /> I recognise the{' '}
+              {edition.synthetic ? 'sample' : 'published passage'}
+            </label>
+            <label id="share">
+              <input type="checkbox" name="share" /> Include this guess in anonymous totals
+            </label>
+            <button type="submit">Reveal answer</button>
           </fieldset>
-          <label>
-            Confidence (optional)
-            <select name="confidence">
-              <option value="">Unsure</option>
-              {Array.from({ length: 11 }, (_, i) => 50 + i * 5).map((v) => (
-                <option value={v}>{v}%</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            What gave it away?
-            <textarea name="note" rows="2" maxlength="4000" placeholder="Optional"></textarea>
-          </label>
-          <label>
-            <input type="checkbox" name="recognised" /> I recognise the{' '}
-            {edition.synthetic ? 'sample' : 'published passage'}
-          </label>
-          <button>Lock in and continue</button>
         </form>
       </template>
     </article>

@@ -25,11 +25,19 @@ const activeSchema = z.strictObject({
   order: z.array(assignment).length(12),
   rounds: z.array(Round).max(12),
   current: display.optional(),
+  reveal: z.literal(true).optional(),
 });
-const ledger = z.strictObject({ seen: z.array(z.string()).optional(), active: z.unknown().optional() });
+const ledger = z.strictObject({
+  seen: z.array(z.string()).optional(),
+  active: z.unknown().optional(),
+});
 export type Active = z.infer<typeof activeSchema>;
 export type State = { seen?: string[]; active?: Active };
-export type Action = 'start' | 'practice' | 'clear' | 'erase' | Answer;
+export type Action = 'next' | 'start' | 'practice' | 'clear' | 'erase' | Answer;
+
+export function canShare(active: Active) {
+  return active.mode === 'scored' && active.current?.exposure === 'first';
+}
 
 export function schedule(pack: Pack, random = Math.random) {
   function shuffle<T>(items: T[]) {
@@ -60,7 +68,7 @@ export function schedule(pack: Pack, random = Math.random) {
 }
 
 export function download(pack: Pack, active: Active) {
-  const { order, current, ...session } = active;
+  const { order, current, reveal, ...session } = active;
   return validateSession(
     {
       ...session,
@@ -79,9 +87,10 @@ export function restore(pack: Pack, raw: string | null): State {
   const active = activeSchema.parse(value);
   const { order, rounds, current } = active;
   // Validate even unplayed assignments against the complete session contract.
-  const time = current?.displayedAt ?? rounds.at(-1)!.committedAt;
+  const reading = !active.reveal && rounds.length < order.length;
   if (
-    !!current !== rounds.length < 12 ||
+    !!current !== reading ||
+    (active.reveal && !rounds.length) ||
     order.some((row, index) => {
       const round = rounds[index];
       return (
@@ -91,6 +100,7 @@ export function restore(pack: Pack, raw: string | null): State {
     })
   )
     throw Error('Invalid progress');
+  const time = current?.displayedAt ?? rounds.at(-1)!.committedAt;
   download(pack, {
     ...active,
     rounds: order.map(
@@ -114,7 +124,11 @@ export function update(pack: Pack, state: State, action: Action, local = true): 
   if (action === 'clear') return { seen: [...seen] };
   const now = new Date().toISOString();
   let active: Active;
-  if (typeof action === 'string') {
+  if (action === 'next') {
+    if (!state.active?.reveal) throw Error('No answer to advance from');
+    active = { ...state.active };
+    delete active.reveal;
+  } else if (typeof action === 'string') {
     active = {
       packId: pack.packId,
       revision: pack.revision,
@@ -126,9 +140,18 @@ export function update(pack: Pack, state: State, action: Action, local = true): 
     };
   } else {
     const a = state.active!;
-    if (!a.current) throw Error('Already complete');
-    const round = Round.parse({ ...a.order[a.rounds.length], ...a.current, ...action, committedAt: now });
-    active = { ...a, rounds: [...a.rounds, round] };
+    if (!a.current) throw Error('No open question');
+    const round = Round.parse({
+      ...a.order[a.rounds.length],
+      ...a.current,
+      ...action,
+      committedAt: now,
+    });
+    const { current, ...session } = a;
+    return {
+      ...state,
+      active: { ...session, rounds: [...a.rounds, round], reveal: true },
+    };
   }
   const next = active.order[active.rounds.length];
   if (next) {
