@@ -1,3 +1,4 @@
+import { countingAllowed, showGuesses } from './community';
 import { cards } from './cards';
 import { PublicPack } from '../../../skills/capture-writing-style/public.mjs';
 import { type Action, type Pack, type Active, download, canShare } from './state';
@@ -43,7 +44,7 @@ function read(pack: Pack, active: Active, apply: (a: Action, share?: boolean) =>
   );
   const form = play.querySelector('form')!;
   const options = get('choose');
-  if (!canShare(active)) get('share').remove();
+  if (pack.synthetic || !canShare(active) || !countingAllowed()) get('share').remove();
   form.prepend(
     cards(a, b, () => {
       options.hidden = false;
@@ -203,9 +204,11 @@ export async function start() {
     if (busy) return;
     busy = true;
     try {
+      const before = store.state.active;
+      const optedIn = share && typeof action === 'object' && !!before && canShare(before);
       await store.apply(action);
       get<HTMLDetailsElement>('privacy').open = false;
-      render(true);
+      render(true, optedIn && store.persistent && !store.stale);
     } finally {
       busy = false;
     }
@@ -216,7 +219,7 @@ export async function start() {
   get('erase').onclick = () => {
     if (confirm('Delete all game data, including repeat history?')) void apply('erase');
   };
-  function render(move = false) {
+  function render(move = false, optedIn = false) {
     const active = store.state.active;
     notice.textContent = !store.persistent
       ? 'Storage unavailable. Changes last only in this tab. New views have unknown history.'
@@ -230,8 +233,10 @@ export async function start() {
         el('p', 'The edition changed or the saved game is damaged. Reset below to play again.'),
       );
       get<HTMLDetailsElement>('privacy').open = true;
-    } else if (active?.reveal) read(pack, active, apply);
-    else if (active && !active.current) review(pack, active, apply);
+    } else if (active?.reveal) {
+      read(pack, active, apply);
+      if (!pack.synthetic) void showGuesses(get('community'), active.rounds.at(-1)!, optedIn);
+    } else if (active && !active.current) review(pack, active, apply);
     else if (active && move) read(pack, active, apply);
     else {
       play.replaceChildren(...Array.from(intro.children, (c) => c.cloneNode(true)));

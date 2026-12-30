@@ -43,6 +43,20 @@ import Base from '../layouts/Base.astro';
     </div>
     <noscript><p>JavaScript is off in your browser, so you aren’t counted.</p></noscript>
 
+    <h2>Reverse-Turing Test</h2>
+    <p>
+      Your answers, notes, confidence and recognition choices stay in your browser unless
+      you choose to share a guess. Each reveal requests the totals for that passage pair.
+      If you tick the sharing box for that round, your browser also sends one bit saying
+      whether you guessed correctly. Notes, confidence and recognition choices always stay local.
+    </p>
+    <p>
+      I keep only the number of guesses and correct answers per pair for as long as the
+      game runs. There’s no player or session identifier. Cloudflare briefly uses your IP
+      address to limit submissions. The counting preferences above also apply here.
+      Clearing your browser data cannot remove an individual guess from the totals.
+    </p>
+
     <h2>Blog comments</h2>
     <p>
       When you load comments or return from GitHub sign-in, giscus receives your IP
