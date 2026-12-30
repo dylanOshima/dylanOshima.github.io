@@ -7,7 +7,7 @@ import { capture, words, sentences, overlap, write } from './capture.mjs';
 import { prepare, Private, audit } from './prepare.mjs';
 import { score } from './public.mjs';
 import { prefer, Preference, report, compare } from './study.mjs';
-import { publish } from './prepare.mjs';
+import { publish, publishMixed } from './prepare.mjs';
 import { createHash } from 'node:crypto';
 import {
   readFileSync,
@@ -155,8 +155,9 @@ function answer(dir, name, change = {}) {
   });
   return result;
 }
-function pilot(t, negative = false, shared = false) {
+function pilot(t, negative = false, shared = false, perAuthor = 4) {
   const { dir, c } = corpus(t, negative);
+  c.manifest.limits.perAuthor = perAuthor;
   if (shared) c.manifest.documents.find(d => d.documentId === 'ada5').workId = 'ada3';
   for (let i = 0; i < 12; i++) {
     const { pack, quality } = prepare(c, dir);
@@ -376,4 +377,42 @@ test('editorial receipts are confined to offline readers and selectors', (t) => 
     assert.throws(() => prepare(c, dir, trusted), /Unverified/);
     receipt(name, 'isolated-text');
   }
+});
+
+test('mixed publication requires reviewed compatible runs and keeps fiction exposure IDs', (t) => {
+  const approval = ({ revision }) => ({ revision, editorialReview: true, approved: true });
+  const legacy = pilot(t).pack;
+  const fiction = publish(legacy, approval(legacy));
+  fiction.packId = 'fiction';
+  for (const item of fiction.items) {
+    item.authorId = 'fiction-' + item.authorId;
+    item.authorName = 'Fiction ' + item.authorName;
+    item.excerptId = 'fiction-' + item.excerptId;
+    for (const v of Object.values(item.variants)) v.runId = 'fiction-' + v.runId;
+  }
+  const { pack } = pilot(t, false, false, 2);
+  const ok = approval(pack);
+  const mixed = publishMixed(pack, ok, fiction);
+  assert.equal(mixed.packId, pack.manifest.packId);
+  assert.notEqual(mixed.revision, pack.revision);
+  assert.notEqual(mixed.revision, publishMixed(pack, ok, { ...fiction, revision: 'another' }).revision);
+  assert.equal(mixed.items.length, 12);
+  for (const group of Object.values(Object.groupBy(fiction.items, i => i.authorId))) {
+    const selected = mixed.items.filter(i => i.authorId === group[0].authorId);
+    assert.deepEqual(selected.map(i => i.excerptId), group.slice(0, 2).map(i => i.excerptId));
+    assert.deepEqual(selected.map(i => i.variants), group.slice(0, 2).map(i => i.variants));
+    assert(selected.every(i => !group.some(old => old.itemId === i.itemId)));
+  }
+  assert.throws(() => publish(pack, ok));
+  assert.throws(() => publishMixed(legacy, approval(legacy), fiction));
+  assert.throws(() => publishMixed(pack, { ...ok, editorialReview: false }, fiction));
+  assert.throws(() => publishMixed(pack, { ...ok, revision: 'wrong' }, fiction));
+  assert.throws(() => publishMixed(pack, ok, { ...fiction, synthetic: false }));
+  assert.throws(() => publishMixed(pack, ok, { ...fiction, model: 'other' }));
+  assert.throws(() => publishMixed(pack, ok, mixed));
+  const reused = structuredClone(fiction);
+  reused.items[3].excerptId = mixed.items[0].excerptId;
+  assert.throws(() => publishMixed(pack, ok, reused));
+  fiction.items[0].approved = false;
+  assert.throws(() => publishMixed(pack, ok, fiction));
 });

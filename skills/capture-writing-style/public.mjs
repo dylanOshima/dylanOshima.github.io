@@ -30,6 +30,11 @@ const item = object({
 const header = { schemaVersion: z.literal(1), packId: id, revision: text, model: text };
 const unique = (values) => new Set(values).size === values.length;
 const groups = (rows) => Object.values(Object.groupBy(rows, (r) => r.authorId));
+function balanced(rows, validGroup) {
+  const authors = groups(rows);
+  return [3, 6].includes(authors.length) &&
+    authors.every(g => g.length === 12 / authors.length && validGroup(g));
+}
 export const PublicPack = object({
   ...header,
   generatedAt: z.iso.datetime(),
@@ -41,8 +46,7 @@ export const PublicPack = object({
     unique(items.map((i) => i.itemId)) &&
     unique(items.map((i) => i.excerptId)) &&
     unique(items.flatMap((i) => Object.values(i.variants).map((v) => v.runId))) &&
-    groups(items).length === 3 &&
-    groups(items).every((g) => g.length === 4 && g.every((i) => i.authorName === g[0].authorName)) &&
+    balanced(items, (g) => g.every((i) => i.authorName === g[0].authorName)) &&
     items.every((i) => Object.values(i.variants).every((v) => v.paragraphs.length === i.original.length)),
 );
 
@@ -130,8 +134,7 @@ export const Session = object({
     unique(s.rounds.map((r) => r.itemId)) &&
     unique(s.rounds.map((r) => r.excerptId)) &&
     unique(s.rounds.map((r) => r.runId)) &&
-    groups(s.rounds).length === 3 &&
-    groups(s.rounds).every((g) => g.length === 4 && g.filter((r) => r.arm === 'brief').length === 2) &&
+    balanced(s.rounds, (g) => g.filter((r) => r.arm === 'brief').length === g.length / 2) &&
     s.rounds.every(
       (r, i) => Date.parse(r.displayedAt) >= Date.parse(s.rounds[i - 1]?.committedAt ?? s.startedAt),
     ) &&

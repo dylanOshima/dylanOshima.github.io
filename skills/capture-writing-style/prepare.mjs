@@ -559,12 +559,16 @@ const Approval = obj({
   approved: z.literal(true),
   editorialReview: z.literal(true),
 });
-export function publish(input, approval) {
+function reviewed(input, approval, perAuthor) {
   const p = Private.parse(input);
   const m = p.manifest;
   check(
     Approval.parse(approval).revision === p.revision &&
       p.complete &&
+      m.limits.perAuthor === perAuthor &&
+      p.profiles.length === 3 &&
+      unique(p.profiles.map(profile => profile.authorId)) &&
+      p.items.length === 3 * perAuthor &&
       !p.warnings.length &&
       !audit(p.items).length,
     'Publication blocked',
@@ -602,10 +606,47 @@ export function publish(input, approval) {
       };
     },
   );
+  return { p, items };
+}
+
+export function publish(input, approval) {
+  const { p, items } = reviewed(input, approval, 4);
+  return edition(p, items, p.revision);
+}
+
+export function publishMixed(input, approval, fiction) {
+  const { p, items } = reviewed(input, approval, 2);
+  const legacy = PublicPack.parse(fiction);
+  const authors = Object.values(Object.groupBy(legacy.items, i => i.authorId));
+  check(
+    authors.length === 3 &&
+      legacy.model === p.manifest.model &&
+      legacy.synthetic === p.manifest.synthetic &&
+      legacy.packId !== p.manifest.packId,
+    'Incompatible fiction edition',
+  );
+  // Even omitted fiction passages may already appear in a reader's history.
+  const sources = [...items, ...legacy.items];
+  check(
+    unique(sources.map(i => i.excerptId)) &&
+      unique(sources.flatMap(i => [i.variants.brief.runId, i.variants.profile.runId])),
+    'Reused excerpt or run',
+  );
+  const selected = authors.flatMap(group => group.slice(0, 2));
+  const revision = hash([p.revision, legacy.revision, selected]);
+  const combined = [...items, ...selected].map(item => ({
+    ...item,
+    itemId: hash([revision, item.itemId]),
+  }));
+  return edition(p, combined, revision);
+}
+
+function edition(p, items, revision) {
+  const m = p.manifest;
   return PublicPack.parse({
     schemaVersion: 1,
     packId: m.packId,
-    revision: p.revision,
+    revision,
     generatedAt: p.generatedAt,
     model: m.model,
     synthetic: m.synthetic,
