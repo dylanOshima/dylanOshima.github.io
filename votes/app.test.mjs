@@ -55,3 +55,13 @@ test('refuses undisclosed data, unknown variant, opt-outs, incorrect origin and 
   env.DB = undefined;
   assert.equal((await get()).status, 503);
 });
+
+test('counts both published editions and ignores synthetic variants', async (t) => {
+  const { env } = setup(t);
+  const pack = (runId) => ({ items: [{ variants: { brief: { runId } } }] });
+  const api = createVotes(pack('one'), pack('two'), null, { ...pack('three'), synthetic: true });
+  for (const id of ['one', 'two', 'three']) {
+    const response = await api.fetch(new Request(route.replace('one', id)), env);
+    assert.equal(response.status, id === 'three' ? 404 : 200);
+  }
+});

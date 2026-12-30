@@ -7,6 +7,20 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, text = '') {
   return node;
 }
 
+export function describeHits(authors: { name: string; hits: number }[]) {
+  const scores = authors.map((a) => a.hits);
+  const best = Math.max(...scores);
+  const leaders = authors.filter((a) => a.hits === best).map((a) => a.name);
+  if (!best) return 'No imitations spotted this time.';
+  if (scores.reduce((sum, n) => sum + n, 0) === 12) return 'Every imitation spotted this time.';
+  if (leaders.length === authors.length) return 'Even across all ' + authors.length + ' writers.';
+  if (authors.length === 6) {
+    const count = best === 2 ? 'both imitations' : 'one imitation';
+    return 'You spotted ' + count + ' for ' + leaders.length + ' of ' + authors.length + ' writers.';
+  }
+  return 'You spotted the most imitations of ' + leaders.join(' and ') + '.';
+}
+
 export function scorecard(pack: Pack, active: Active, practice: () => void) {
   const result = download(pack, active);
   const save = el('button', 'Download JSON');
@@ -30,18 +44,7 @@ export function scorecard(pack: Pack, active: Active, practice: () => void) {
     return { name, hits: rounds.filter(spotted).length, total: rounds.length };
   });
   const hits = result.scores.game.hits;
-  const best = Math.max(...authors.map((a) => a.hits));
-  const leaders = authors.filter((a) => a.hits === best).map((a) => a.name);
-  const insight = el(
-    'p',
-    hits === 0
-      ? 'No imitations spotted this time.'
-      : hits === 12
-        ? 'Every imitation spotted, across all three writers.'
-        : leaders.length === 3
-          ? 'Even across all three writers.'
-          : 'You spotted the most imitations of ' + leaders.join(' and ') + '.',
-  );
+  const insight = el('p', describeHits(authors));
   insight.className = 'insight';
   const card = el('section');
   card.id = 'scorecard';

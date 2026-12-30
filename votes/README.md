@@ -22,7 +22,7 @@ Open http://localhost:4534/lab/writer-detector/. The last command proxies Astro 
 
 The separate Worker needs its own D1 database named dro-guesses. Configure the DB binding in wrangler.jsonc with its ID and apply migrations/0001_votes.sql before enabling the route. Rebuild the Worker whenever the approved edition changes because its variant allowlist is bundled at build time. Keep the site and Worker on the same origin. Static Pages deployment alone does not activate this endpoint. With no endpoint the game still works and shows an unavailable message.
 
-To check bundling without uploading, run this from votes/.
+Run `npm run build` at the repository root before bundling the Worker. It uses the default and fiction JSON endpoints from that build. To check bundling without uploading, run this from votes/.
 
 ```sh
 npx wrangler@4.177.0 deploy --dry-run --outdir "$(mktemp -d)"

@@ -1,9 +1,11 @@
 // The key is the published generation run, never a user or browser ID.
-export function createVotes(edition) {
+export function createVotes(...editions) {
   const allowed = new Set(
-    edition.synthetic
-      ? []
-      : edition.items.flatMap((item) => Object.values(item.variants).map((v) => v.runId)),
+    editions.flatMap((edition) =>
+      !edition || edition.synthetic
+        ? []
+        : edition.items.flatMap((item) => Object.values(item.variants).map((v) => v.runId)),
+    ),
   );
   const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
   const empty = (status) => new Response(null, { status, headers });
