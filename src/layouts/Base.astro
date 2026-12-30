@@ -72,13 +72,13 @@ const navItems = [
     <meta name="theme-color" content="#ffffff" />
     <slot name="head" />
   </head>
-  <body class:list={{ home, compact }}>
+  <body class:list={{ home, compact, work: pathname === '/work/' || pathname === '/work' }}>
     {draft && <div class="draft-banner">DRAFT</div>}
     <a class="skip" href="#main">Skip to content</a>
     <header class="masthead">
       <a class="site-title" href="/" aria-label="DRO home, Dylan R Oshima">
         <img src={wordmark} width="306" height="80" alt="DRO" />
-        <span>Dylan R Oshima</span>
+        <span class="full-name"><span>Dylan</span> <span>R</span> <span>Oshima</span></span>
       </a>
       <nav aria-label="Main">
         <ul class="site-nav">
