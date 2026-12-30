@@ -1,0 +1,31 @@
+.harmonograph-controls {
+  font-size: var(--size-body);
+}
+
+.harmonograph-controls label {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr) 4rem;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.harmonograph-controls input {
+  width: 100%;
+  height: var(--size-control);
+  margin: 0;
+  accent-color: var(--color-link);
+  cursor: pointer;
+}
+
+.harmonograph-controls span {
+  font-family: var(--font-mono);
+  text-align: right;
+}
+
+[data-widget] .harmonograph-controls button {
+  padding-inline: var(--space-3);
+}
+
+@media (max-width: 40rem) {
+  .harmonograph-canvas { max-height: 43svh; }
+}

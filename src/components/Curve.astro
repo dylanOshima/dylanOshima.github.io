@@ -1,0 +1,33 @@
+---
+import plot from '../../brand/assets/harmonograph.svg?url';
+
+interface Props {
+  home: boolean;
+}
+const { home } = Astro.props;
+---
+<img src={plot} alt="" width="978" height="1047" data-curve={home ? 'home' : 'still'} />
+
+<script>
+  import { curveSource, curveSvg } from '../lib/curve';
+
+  const image = document.querySelector<HTMLImageElement>('img[data-curve]');
+  if (image) {
+    const svg = curveSvg(Math.random() * 10000);
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+    const animate = image.dataset.curve === 'home' && motion.matches && !document.hidden;
+    image.src = curveSource(svg, animate);
+    if (animate) {
+      // Finish the same trace on interruption, including back/forward cache restores.
+      const controller = new AbortController();
+      const options = { signal: controller.signal };
+      const finish = () => {
+        controller.abort();
+        image.src = curveSource(svg, false);
+      };
+      motion.addEventListener('change', finish, options);
+      document.addEventListener('visibilitychange', finish, options);
+      window.addEventListener('pagehide', finish, options);
+    }
+  }
+</script>

@@ -192,9 +192,9 @@ Merge the site while `bookingOpen` in `src/lib/booking/open.ts` is `false`. `/bo
 4. **Check that the invite has a working Meet link**: open it from the second address and join. Google's documentation does not say outright that this permission allows it either. If the approval page says there is no link, look at the event a minute later.
 5. Delete the event from the Bookings calendar.
 
-### 9. Open booking
+### 9. Keep booking unlisted
 
-When all of step 8 works, set `bookingOpen` to `true` and push to `main`. The site then links to `/book/`.
+After step 8, leave `bookingOpen` set to `false`. Check that `/book/` has a `noindex` tag, is absent from the sitemap and has no link in the site footer. Access stays the same. Guests can still request a meeting at `/book/` or through an existing private link.
 
 ## Private links
 
