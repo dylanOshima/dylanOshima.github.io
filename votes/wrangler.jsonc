@@ -4,7 +4,7 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
   "preview_urls": false,
-  "routes": [{ "pattern": "www.dro.place/api/guesses*", "zone_name": "dro.place" }],
+  "routes": [{ "pattern": "www.dro.place/api/guesses*", "zone_name": "dro.place" }, { "pattern": "www.dro.place/api/labs/writer-detector/score*", "zone_name": "dro.place" }],
   "vars": { "SITE_ORIGIN": "https://www.dro.place" },
   "d1_databases": [{ "binding": "DB", "database_name": "dro-labs", "database_id": "2261d59a-69d2-470e-81b9-4cd688f6cefa" }],
   "ratelimits": [{ "name": "RATE_LIMIT", "namespace_id": "7303", "simple": { "limit": 30, "period": 60 } }],

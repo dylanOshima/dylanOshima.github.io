@@ -1,8 +1,6 @@
 # Writer Detector guesses
 
-The site requests counts on each reveal. A reader can explicitly include that round’s guess with an initially unchecked box. The client sends a one-byte body (`1` for correct or `0` for incorrect) only after saving an eligible first answer. Refresh, stale submissions, practice, repeats, unknown history, Do Not Track, Global Privacy Control and site counting opt-outs never add a guess. Synthetic previews make no requests.
-
-The public variant key identifies a pair, independent of its random A/B order. The Worker keeps only correct and total counts per published variant. It returns counts before the current vote so the reader can compare with previous guesses. A read-only request returns current totals. Counts describe submissions, not distinct people. There are no cookies, user IDs, session IDs or retry queues. Cloudflare uses the connecting address only for rate limiting. Keep request logs off.
+The site requests counts on reveal. An unchecked box before starting a game offers anonymous sharing of eligible first guesses and the final score. Sharing can be stopped during the game. Scores from 0 to 12 are counted by published edition revision only when all exposures are first. Practice, synthetic editions, stale tabs, privacy signals and counting opt-outs do not submit. Counts describe submissions, not distinct people. No notes, player IDs or session IDs are sent. Cloudflare uses the connecting address only for rate limiting; request logs remain off.
 
 ## Local preview and tests
 
@@ -10,7 +8,7 @@ The Worker preview uses disposable in-memory SQLite and never connects to D1. Fr
 
 ## Production setup and deployment
 
-The Worker and D1 database are both named `dro-labs`. The D1 database is in Western Europe (WEUR), bound as `DB` in `wrangler.jsonc`. The Worker is deployed manually with Wrangler; its configured route serves `www.dro.place/api/guesses*`. Keep request logs disabled. Static Pages deployment does not deploy this Worker.
+The Worker and D1 database are both named `dro-labs`. The D1 database is in Western Europe (WEUR), bound as `DB` in `wrangler.jsonc`. The Worker is deployed manually with Wrangler; its configured route serves `www.dro.place/api/guesses*` and `www.dro.place/api/labs/writer-detector/score*`. Keep request logs disabled. Static Pages deployment does not deploy this Worker.
 
 From the repository root, build the site first so the Worker bundles the current published variant allowlist. From `votes/`, inspect the account and database configuration, then dry-run the Worker bundle:
 
@@ -33,7 +31,16 @@ Verify the live endpoint with read-only requests after deployment. Do not submit
 For owner analysis, use Wrangler-authenticated, read-only SQL. This reports submissions by variant, not people:
 
 ```sh
-npx wrangler@4.177.0 d1 execute dro-labs --remote --command "SELECT variant, SUM(correct) AS hits, COUNT(*) AS total FROM votes GROUP BY variant ORDER BY variant"
+npx wrangler@4.177.0 d1 execute dro-labs --remote --command "SELECT variant, hits, total FROM guesses ORDER BY variant"
 ```
 
 Counts are bounded to published variants and describe submitted guesses only. They cannot identify distinct readers or recover omitted votes. Each lab should register its own accepted operations, public dimensions, and bounded values in code; a new data shape with different retention or constraints gets its own migration.
+
+For score distributions, games and mean by edition, use authenticated Wrangler:
+
+```sh
+npx wrangler@4.177.0 d1 execute dro-labs --remote --command "SELECT edition, value, total FROM histograms WHERE lab='writer-detector' AND metric='score' ORDER BY edition, value"
+npx wrangler@4.177.0 d1 execute dro-labs --remote --command "SELECT edition, SUM(total) AS games, 1.0 * SUM(value * total) / SUM(total) AS mean FROM histograms WHERE lab='writer-detector' AND metric='score' GROUP BY edition"
+```
+
+To add an approved metric, register its lab, metric, built edition and inclusive bounds in `registry.mjs`, add its Worker route in `wrangler.jsonc`, and test the registration and handler. Use a separate migration for a data shape with different constraints or retention.

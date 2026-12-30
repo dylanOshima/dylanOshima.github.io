@@ -1,10 +1,10 @@
-import { histograms as registered } from './registry.mjs';
+import { histogramsFor } from './registry.mjs';
 
 const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
 const empty = (status) => new Response(null, { status, headers });
 
 export function createVotes(...editions) {
-  return createLabStorage({ editions, histograms: registered });
+  return createLabStorage({ editions, histograms: histogramsFor(editions) });
 }
 
 function histogramRoutes(histograms) {
