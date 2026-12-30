@@ -24,6 +24,12 @@ This revision supersedes the original delayed reveal, two-paragraph and local-on
 
 A fresh unchecked box offers anonymous sharing on each eligible round. The reader can view totals without contributing. The [guess counter](../votes/README.md) stores only totals per published variant. Use its local preview instructions to run the full experience on port 4534.
 
+## Annotater round 2
+
+Start or Resume opens the full-screen game at `#play`. Back to Lab post returns to the article. Browser Back and Forward switch views without advancing the round. Saved questions, reveals and results resume in the game only.
+
+Confidence stays unset until you use the slider. Click the left end or press Home for 50%, then use the arrow keys for five-point steps up to 100%. Submitting immediately identifies the original and links its title alongside the author and locator. Only the robot passage changes to a dark monospace panel with an 820 ms sweep. Reduced motion skips both typing and the sweep.
+
 ## Development
 
 Use the repo’s Node version. From the site root, run these commands for a synthetic game and independent skill checks.

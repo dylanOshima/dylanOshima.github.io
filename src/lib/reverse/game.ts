@@ -1,3 +1,4 @@
+import { bindConfidence } from './confidence';
 import { countingAllowed, showGuesses } from './community';
 import { cards } from './cards';
 import { PublicPack } from '../../../skills/capture-writing-style/public.mjs';
@@ -10,7 +11,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, text = '') {
   return node;
 }
 const get = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-const play = get('play');
+const play = get('stage');
 const sides = ['A', 'B'] as const;
 
 function read(pack: Pack, active: Active, apply: (a: Action, share?: boolean) => void) {
@@ -21,6 +22,13 @@ function read(pack: Pack, active: Active, apply: (a: Action, share?: boolean) =>
   const original = item.original.join(' ');
   const [a, b] = row.robotSide === 'A' ? [robot, original] : [original, robot];
   const progress = `${active.mode === 'practice' ? 'Practice · ' : ''}${index + 1} of 12`;
+  const counter = el('p', progress);
+  counter.className = 'counter';
+  const meter = el('progress');
+  meter.max = active.order.length;
+  meter.value = index + 1;
+  meter.setAttribute('aria-label', 'Round');
+  counter.append(meter);
   if (active.reveal) {
     const { chosenSide, robotSide } = active.rounds[index];
     const verdict = chosenSide === robotSide ? 'Correct!' : 'You missed it.';
@@ -29,9 +37,22 @@ function read(pack: Pack, active: Active, apply: (a: Action, share?: boolean) =>
     community.setAttribute('role', 'status');
     const next = el('button', active.rounds.length === active.order.length ? 'See results' : 'Next round');
     next.onclick = () => apply('next');
+    const pair = cards(a, b, () => {}, { chosenSide, robotSide });
+    const reference = pair.querySelectorAll('.sheet')[robotSide === 'A' ? 1 : 0];
+    const citation = el('footer');
+    const source = el('a', item.title);
+    source.href = item.url;
+    source.target = '_blank';
+    source.rel = 'noopener noreferrer';
+    citation.append(
+      el('b', pack.synthetic ? 'Synthetic reference' : 'Human original'),
+      ' · ', item.authorName, ' · ', source, ' · ', item.locator,
+    );
+    reference.append(citation);
     play.replaceChildren(
-      el('h2', `${progress} · ${verdict} The robot wrote ${robotSide}.`),
-      cards(a, b, () => {}, { chosenSide, robotSide }),
+      counter,
+      el('h2', `${verdict} The robot wrote ${robotSide}.`),
+      pair,
       community,
       next,
     );
@@ -39,11 +60,13 @@ function read(pack: Pack, active: Active, apply: (a: Action, share?: boolean) =>
   }
 
   play.replaceChildren(
-    el('h2', `${progress} · Which passage did the robot write?`),
+    counter,
+    el('h2', 'Which passage did the robot write?'),
     get<HTMLTemplateElement>('choices').content.cloneNode(true),
   );
   const form = play.querySelector('form')!;
   const options = get('choose');
+  const getConfidence = bindConfidence(get('confidence'), form.querySelector('output')!);
   if (pack.synthetic || !canShare(active) || !countingAllowed()) get('share').remove();
   form.prepend(
     cards(a, b, () => {
@@ -53,7 +76,7 @@ function read(pack: Pack, active: Active, apply: (a: Action, share?: boolean) =>
   form.onsubmit = (e) => {
     e.preventDefault();
     const data = new FormData(form);
-    const confidence = Number(data.get('confidence'));
+    const confidence = getConfidence();
     const note = String(data.get('note')).trim();
     form.querySelector<HTMLButtonElement>('[type=submit]')!.disabled = true;
     apply(
@@ -198,7 +221,10 @@ export async function start() {
   );
   const store = await Store.open(pack);
   const notice = get('notice');
-  const intro = play.cloneNode(true) as HTMLElement;
+  const room = get('play');
+  const intro = get('intro');
+  const button = get<HTMLButtonElement>('begin');
+  button.onclick = () => { location.hash = 'play'; };
   let busy = false;
   async function apply(action: Action | 'resume', share = false) {
     if (busy) return;
@@ -227,30 +253,37 @@ export async function start() {
         ? 'Another tab changed the game. Its saved progress is shown here.'
         : '';
     get('clear').hidden = !active && !store.state.seen;
-    if (store.conflict) {
-      play.replaceChildren(
-        el('h2', 'Saved game unavailable'),
-        el('p', 'The edition changed or the saved game is damaged. Reset below to play again.'),
-      );
-      get<HTMLDetailsElement>('privacy').open = true;
-    } else if (active?.reveal) {
+    const playing = location.hash === '#play' && !!active && !store.conflict;
+    room.hidden = !playing;
+    intro.hidden = playing;
+    button.textContent = active ? 'Resume' : 'Start';
+    button.disabled = store.conflict;
+    if (!playing) {
+      play.replaceChildren();
+      if (location.hash === '#play') history.replaceState(null, '', '#intro');
+      if (store.conflict) {
+        notice.textContent = 'Saved game unavailable. The edition changed or the saved game is damaged. Reset below to play again.';
+        get<HTMLDetailsElement>('privacy').open = true;
+      } else if (move) button.focus();
+      return;
+    }
+    if (active.reveal) {
       read(pack, active, apply);
       if (!pack.synthetic) void showGuesses(get('community'), active.rounds.at(-1)!, optedIn);
-    } else if (active && !active.current) review(pack, active, apply);
-    else if (active && move) read(pack, active, apply);
-    else {
-      play.replaceChildren(...Array.from(intro.children, (c) => c.cloneNode(true)));
-      const button = get<HTMLButtonElement>('begin');
-      button.textContent = active ? 'Resume' : 'Start';
-      button.disabled = false;
-      button.onclick = () => void apply(active ? 'resume' : 'start');
-    }
+    } else if (!active.current) review(pack, active, apply);
+    else read(pack, active, apply);
     if (move) {
       const heading = play.querySelector('h2')!;
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
-      heading.scrollIntoView({ block: 'start' });
+      window.scrollTo(0, 0);
     }
   }
-  render();
+  function route() {
+    if (location.hash === '#play' && !store.conflict)
+      return apply(store.state.active ? 'resume' : 'start');
+    render(!room.hidden);
+  }
+  window.addEventListener('hashchange', route);
+  await route();
 }
