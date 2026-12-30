@@ -1,10 +1,12 @@
-# Writer Detector guesses
+# Lab storage and Writer Detector results
 
 The site requests counts on reveal. An unchecked box before starting a game offers anonymous sharing of eligible first guesses and the final score. Sharing can be stopped during the game. Scores from 0 to 12 are counted by published edition revision only when all exposures are first. Practice, synthetic editions, stale tabs, privacy signals and counting opt-outs do not submit. Counts describe submissions, not distinct people. No notes, player IDs or session IDs are sent. Cloudflare uses the connecting address only for rate limiting; request logs remain off.
 
 ## Local preview and tests
 
 The Worker preview uses disposable in-memory SQLite and never connects to D1. From the repository root, run `node --test votes/*.test.mjs` for Worker tests. The preview is deliberately memory-only: its counts reset when it stops and never reach the production database.
+
+Build with `npm run build`, then run `npm run preview -- --host 127.0.0.1 --port 4535` and `node votes/preview.mjs` from the repository root. Open [the local game](http://localhost:4534/lab/writer-detector/). Restart the preview proxy after changing editions.
 
 ## Production setup and deployment
 
