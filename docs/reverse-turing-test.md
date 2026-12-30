@@ -1,0 +1,31 @@
+# Reverse-Turing Test
+
+The Lab page reads a static edition at build time. Readers need no account. The answer key is inspectable, so avoid opening the JSON before playing.
+
+## Edition 1
+
+The 12 original excerpts come from 11 nineteenth-century English novels by three authors. Two selections from the same novel come from different chapters. Each reveal includes a link pinned to the exact Standard Ebooks revision, a chapter and paragraph locator, and attribution.
+
+- **UK.** The latest author death was in 1928. The works are beyond the [usual UK term for literary works](https://www.gov.uk/copyright/how-long-copyright-lasts). The game uses text, with its own typesetting.
+- **US.** The selected novels were published before 1900. See [Duke’s public domain reference](https://cspd.law.duke.edu/publicdomainday/2026).
+- **Edition.** Each edition’s src/epub/content.opf records the public domain basis for the underlying text and the contributors’ [CC0 dedication](https://creativecommons.org/publicdomain/zero/1.0/). See [Standard Ebooks](https://standardebooks.org/about). The reader extracts paragraph text, removes markup and normalises typographic whitespace. No artwork, edition layout or editorial apparatus is included.
+
+Approval applies only to this selection. Recheck rights for every new edition, translation or territory. Do not assume a digitisation is freely reusable solely because the original author died long ago.
+
+## Method
+
+GPT-6.3 Astra wrote three variants per item in separate ephemeral sessions. Writers received neutral briefs and, where assigned, anonymous training examples and rules. The game includes 12 brief-only and 12 profile-assisted variants. The 12 examples-only variants stay in the private reference study. First-pass approvals were 12, 11 and 11 respectively. Three drafts failed phrase overlap checks. All 12 targets survived. Earlier offline trials were discarded in full.
+
+Differences in punctuation, length, reader familiarity and difficulty can affect detection. This pilot measures detection in a session. It cannot establish that a profile reproduces an author’s voice.
+
+## Development
+
+Use the repo’s Node version. From the site root, run these commands for a synthetic game and independent skill checks.
+
+```sh
+REVERSE_PREVIEW=synthetic npm run dev
+npm test --prefix skills/capture-writing-style
+python3 -B skills/capture-writing-style/scripts/test_astra_writer.py
+```
+
+See the [portable skill workflow](../skills/capture-writing-style/references/workflow.md) for Capture, Write, Prepare, Compare and the separate reference study. Keep the corpus and job receipts outside this checkout. Only a validated and approved public export belongs in src/data/reverse-approved.json. Use REVERSE_PACK with an absolute path to preview a different approved export. The synthetic override works only in development. With no selected edition the production route shows an unavailable notice and the Lab index omits it.

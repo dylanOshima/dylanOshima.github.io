@@ -1,6 +1,6 @@
 # Reverse-Turing Test
 
-DRO Lab · Implementation specification v2 · Proposed route `/lab/reverse-turing-test/`  
+DRO Lab · Implementation specification v2 · Proposed route `/lab/reverse-turing-test/`
 [dylanOshima/dylanOshima.github.io](https://github.com/dylanOshima/dylanOshima.github.io) · Companion [implementation prompt](DRO-Reverse-Turing-Test-Agent-Prompt.md)
 
 ## The experiment
