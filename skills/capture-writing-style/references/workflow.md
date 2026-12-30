@@ -59,3 +59,25 @@ node cli.mjs prefer "$D/private.json" "$D/preferences.json" study1 reader1
 Compare validates exact sessions and recomputes all denominators and deltas. Review per-author results, repeated notes and suggested checks separately by session. Different passages, familiarity, memorisation and chance can dominate small samples.
 
 Prefer is an offline terminal exercise. Use a separate reader or disjoint material, with consent and a same-register reference work excluded from generation. Never show public variants to a future player. Report profile wins, losses, ties, exclusions and recurring edits only after completion. Repeat on separate synthetic fixtures with an intentionally irrelevant rule. If readers do not distinguish it, sensitivity remains unresolved. Scripted preferences verify direction only. Unpublished studies remain pending without independent inputs and consent.
+
+## Optional local MLX writer
+
+[The Python adapter](../scripts/mlx_writer.py) runs only pending writer jobs. It is specific to adult nineteenth-century English fiction, two paragraphs, British spelling. Use a compatible Apple Silicon environment with Python 3.10+, mlx-lm, mlx and huggingface_hub already installed and `mlx-community/Qwen3-4B-Instruct-2507-4bit` already cached. It uses offline loading. Keep D private and outside the repository. Before Capture use these exact manifest values and set synthetic to false.
+
+```json
+{
+  "model": "Qwen3-4B-Instruct-2507 (MLX 4-bit)",
+  "settings": "MLX, temperature 0.32, top_p 0.92. One internal plan, draft and revision. Independent editorial briefs and deterministic selection."
+}
+```
+
+Run the fake-provider tests first. Complete and verify the reader and selector separately as above, then repeat Prepare until writer jobs appear.
+
+```sh
+python3 -B scripts/test_mlx_writer.py
+python3 scripts/mlx_writer.py "$D"
+```
+
+The adapter projects each job into a single user message using the fixed register, scene, facts, viewpoint, tense, length limits and any permitted examples, rules or retry codes. Each independent sequence has a 325-token limit. The prompt requests one silent planning, drafting and revision pass. Internal reasoning cannot be verified. Private evidence records the rendered request, exact input token IDs, raw output, batch membership, seed, snapshot and package versions. The receipt normalises newlines, apostrophes and spaced em dashes.
+
+An evaluator should inspect the adapter, execution environment, job projection and evidence, confirm no inherited context or tools, and check the recorded model snapshot and settings across all attempts. Recompute each receipt digest with `shasum -a 256 "$D/results/JOB_ID.json"` and compare with resultDigest in the corresponding evidence file. Reject receipts lacking evidence. Add verified digests only to the evaluator ledger, rerun Prepare, complete the independent reviews, and repeat for retries. The adapter skips existing outputs and never writes approvals, reviews or trusted hashes.
