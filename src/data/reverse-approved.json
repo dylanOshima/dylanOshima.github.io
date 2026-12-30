@@ -1,427 +1,391 @@
 {
   "schemaVersion": 1,
-  "packId": "prose-01",
-  "revision": "c57343559ff405f2476f3ea3a2c15897f4645c8c9598ad5fab9f14f754476cff",
+  "packId": "prose-single-01",
+  "revision": "066b74c168088fc21de2ad3cbdc0a842837dc6a227d18ef460b454f690a9333e",
   "model": "GPT-6.3 Astra",
-  "generatedAt": "2026-12-30T17:03:46.378Z",
+  "generatedAt": "2026-12-30T17:19:32.270Z",
   "methodNotes": "Matched briefs and generation settings. Public works may have appeared in model training. Some excerpts share a work, so those rounds may not be independent.",
   "synthetic": false,
   "items": [
     {
-      "itemId": "9e3c0b7bc6f457d1e192700ca79998bd20de86570b9bc151b77ca7375c64e394",
-      "excerptId": "0952261019f8c77f78ba1275bd07bba13a144fa5b8cf8b80b139828dd22c16d0",
+      "itemId": "4156b92031cba378b7cf2140615f00604dd43f8fd1393571a3c2755381cde1fc",
+      "excerptId": "e4fc8792da885703a8abf745109c736bd7a100ba8e1a04d748b5276dbb45e34f",
       "authorId": "a0",
       "authorName": "Anthony Trollope",
       "workId": "anthony-trollope_doctor-thorne",
       "title": "Doctor Thorne",
       "edition": "Standard Ebooks, 2bb089ed2a1a",
-      "locator": "chapter-7, paragraphs 80–81",
+      "locator": "chapter-7, paragraph 81",
       "attribution": "Anthony Trollope · Standard Ebooks",
       "rights": "Original English text in the public domain in the UK (author died 1882) and US (published before 1930). Standard Ebooks contributions dedicated under CC0 1.0.",
       "url": "https://github.com/standardebooks/anthony-trollope_doctor-thorne/blob/2bb089ed2a1a48cc25ef07b7adba19df8cd2252f/src/epub/text/chapter-7.xhtml",
       "approved": true,
       "original": [
-        "And so things had gone on and on, and had not been thought of with much downright thinking; till now, when she was one-and-twenty years of age, his niece came to him, asking as to her position, and inquiring in what rank of life she was to look for a husband.",
         "And so the doctor walked backwards and forwards through the garden, slowly, thinking now with some earnestness what if, after all, he had been wrong about his niece? What if by endeavouring to place her in the position of a lady, he had falsely so placed her, and robbed her of all legitimate position? What if there was no rank of life to which she could now properly attach herself?"
       ],
       "variants": {
         "brief": {
-          "runId": "81cced2718255d5f89a3c8448b30d3b71f1a87b6d27a58c99a76949f4abbe6fa",
+          "runId": "a4a2d9ceb0c149760d7e8d787ad32d4c1ef66c0d3dbb78b6fae85351b293c2c2",
           "paragraphs": [
-            "For years the doctor had given very little serious thought to the matter. But here was his niece, now one-and-twenty, come to learn of her uncle what her place in society was, and in what class of life she might reasonably expect to find a husband. As he walked slowly up and down the garden he did at last give the question the consideration it deserved.",
-            "Had he been wrong in endeavouring to make a lady of her? Possibly she had no title to the rank of a lady, and in seeking to obtain it for her he might have deprived her of the place which was hers by right. He began to fear that there was no longer any class of people to whom she properly belonged."
+            "As the doctor paced slowly up and down the garden, he began seriously to consider whether he had not been mistaken in his estimate of his niece. In his endeavour to secure to her the position of a lady, had he, by giving her a place in society to which she had no claim, deprived her of all right to a place anywhere? To what class could she now be said to belong?"
           ]
         },
         "profile": {
-          "runId": "5966af150096ba0b05ffe96d93e0750a9f24a60fc8271b8837e76582176ed864",
+          "runId": "393d5141263c6cb7d913cd05bbf25af31f88f53a3d85d801b12ba7fe8b29fb08",
           "paragraphs": [
-            "For years the doctor had given the matter very little serious thought. And now his niece, being one-and-twenty, came up to him with some little show of confidence, though with little confidence, perhaps, in her heart, to learn from him what was her position in the world, and into what class she might look to marry.",
-            "The doctor walked slowly up and down the garden, and did at last give his mind to the question. Had he made a mistake in trying to make a lady of her? She might have no right to the place he had sought for her, and in seeking it he might have deprived her of her own. He began to fear that there was no class to which she properly belonged."
+            "As the doctor paced slowly up and down the garden, he began to consider seriously whether he had not misjudged his niece. He had endeavoured to secure for her the position of a lady. Had he, in giving her a place to which she had no title, deprived her of all title to a place in society? To what class could she now be said to belong?"
           ],
           "profileVersion": "p1"
         }
       }
     },
     {
-      "itemId": "01550000b6f06f3e3d8568e752c32ebde09e429d3439a1fa6af467e280150c4c",
-      "excerptId": "455e8b6a1567b1dcb309c2033ac04f87c95e2ef94b6901a075c48c261e275eb1",
+      "itemId": "fa0a22881fe3bf6e18da90bf35d2b605e997bfd796978f354a804847f8d248b7",
+      "excerptId": "0177daa4df2e376b64fed2e207d304a8fba9f450f3b7bf46500b6d6dc2527e78",
       "authorId": "a0",
       "authorName": "Anthony Trollope",
       "workId": "anthony-trollope_doctor-thorne",
       "title": "Doctor Thorne",
       "edition": "Standard Ebooks, 2bb089ed2a1a",
-      "locator": "chapter-41, paragraphs 56–57",
+      "locator": "chapter-41, paragraph 57",
       "attribution": "Anthony Trollope · Standard Ebooks",
       "rights": "Original English text in the public domain in the UK (author died 1882) and US (published before 1930). Standard Ebooks contributions dedicated under CC0 1.0.",
       "url": "https://github.com/standardebooks/anthony-trollope_doctor-thorne/blob/2bb089ed2a1a48cc25ef07b7adba19df8cd2252f/src/epub/text/chapter-41.xhtml",
       "approved": true,
       "original": [
-        "The doctor shook his head and put up his hands. He had nothing to say; no proposition to make; no arrangement to suggest. The thing was so, and he seemed to say that, as far as he was concerned, there was an end of it.",
         "The squire sat looking at him, hardly knowing how to proceed. It seemed to him, that the fact of a young man and a young lady being in love with each other was not a thing to be left to arrange itself, particularly, seeing the rank of life in which they were placed. But the doctor seemed to be of a different opinion."
       ],
       "variants": {
         "brief": {
-          "runId": "453504e44faab0c7b91385a3b63374c03160020973ea852acccd824fcb4945b1",
+          "runId": "a2e9a87f588e90d588cc749cf049b6bbd0f22b9e51dbcc5c8f1b7ffe542b0328",
           "paragraphs": [
-            "The doctor shook his head and held up both his hands. He made no observation, proposed no course of action, and had nothing to suggest in the way of arrangements. He seemed quite reconciled to the existing state of things, and quite willing to leave matters there.",
-            "The squire sat looking at him, at a loss what to do next. When a young woman was in love with a young man, and the young man was in love with her, somebody, he thought, ought to interfere, more especially when the parties occupied such a position in society as did these two. The doctor, it appeared, thought otherwise."
+            "The squire sat watching the doctor, quite at a loss what to do next. Here were a young man and a young woman in love with one another, and surely it was a case for interference, more especially when one came to consider their respective stations in life. The doctor, however, seemed to be of a different opinion."
           ]
         },
         "profile": {
-          "runId": "2af1223854bc30ce6ae23becc971411a71f2b00406bc49eee7d6b3d24ddfadf2",
+          "runId": "b1faf26abd2fae6b77c5676e00e93ecb0074d2fdfb00187cbb3d1953c32be678",
           "paragraphs": [
-            "The doctor shook his head and raised both his hands. He made no remark, proposed no step, and suggested no arrangements. Whether he was content to take things as they were or no, he had quite the air of a man who was content to leave them so.",
-            "The squire sat looking at him, rather at a loss what to do next. He had thought that when a young woman was in love with a young man, and the young man was in love with her, somebody ought to interfere, especially if the two young people held such a position in the world as did these two. The doctor apparently thought otherwise."
+            "The squire sat looking at the doctor, and looked, perhaps, more decided than he felt, for he hardly knew what to do next. Here were a young man and a young woman in love with each other, and surely, considering especially their respective stations in life, it was a case for interference. The doctor, however, seemed to be of a different opinion."
           ],
           "profileVersion": "p1"
         }
       }
     },
     {
-      "itemId": "5ea70edb5e16546f29162869e8d149ef6094f167698f75e13644a70951a11f00",
-      "excerptId": "8f40fcbe6957fa8522ecadb4a85c52cb75d8cced273bbb71cd006687cc0d5371",
+      "itemId": "265c9d1ed63d06c05afdd254fd0b1e9fe81b1fa71e46b4b3bb047335f431835f",
+      "excerptId": "10991853d8253cf38381c1ce7a1774cda7dfcee4b414168d7d840353b0c7348c",
       "authorId": "a0",
       "authorName": "Anthony Trollope",
       "workId": "anthony-trollope_framley-parsonage",
       "title": "Framley Parsonage",
       "edition": "Standard Ebooks, dd8a02650acd",
-      "locator": "chapter-14, paragraphs 45–46",
+      "locator": "chapter-14, paragraph 45",
       "attribution": "Anthony Trollope · Standard Ebooks",
       "rights": "Original English text in the public domain in the UK (author died 1882) and US (published before 1930). Standard Ebooks contributions dedicated under CC0 1.0.",
       "url": "https://github.com/standardebooks/anthony-trollope_framley-parsonage/blob/dd8a02650acdf252be62dc6bdc25d0054e46f435/src/epub/text/chapter-14.xhtml",
       "approved": true,
       "original": [
-        "And then two of them died, and she went forth herself to see them laid under the frost-bound sod, lest he should faint in his work over their graves. For he would ask aid from no man—such at least was his boast through all.",
-        "Two of them died, but their illness had been long; and then debts came upon them. Debt, indeed, had been creeping on them with slow but sure feet during the last five years. Who can see his children hungry, and not take bread if it be offered? Who can see his wife lying in sharpest want, and not seek a remedy if there be a remedy within reach? So debt had come upon them, and rude men pressed for small sums of money—for sums small to the world, but impossibly large to them. And he would hide himself within there, in that cranny of an inner chamber—hide himself with deep shame from the world, with shame, and a sinking heart, and a broken spirit."
+        "And then two of them died, and she went forth herself to see them laid under the frost-bound sod, lest he should faint in his work over their graves. For he would ask aid from no man—such at least was his boast through all."
       ],
       "variants": {
         "brief": {
-          "runId": "2f9a6d0e4b4520af15d2f41041d32f30a0df237d3c9f0435c1803a11ded460f3",
+          "runId": "f67a693a47d5573305d9c3b933dea55dfe0101650b4bc2f302a50a07f24ed27b",
           "paragraphs": [
-            "Two of the family had died after long illnesses, and she had herself gone to see them laid in the frozen earth, for fear he should fall fainting at their graves in the discharge of his duties there. He had always declared that he would never ask assistance of any living soul.",
-            "It was after these deaths that their debts began to press upon them, though for five years past they had been getting deeper and deeper into debt. What father could well refuse the food that was offered him to stay his children’s hunger? And what husband, seeing his wife in sore distress, would leave untried any means within his reach of affording her relief? It was in ways such as these that the debts had been contracted. And now, when uncivil creditors came demanding sums which others would have thought mere trifles, but which it was quite out of their power to pay, how often had he hidden himself in a little recess in an inner room, bitterly ashamed of himself, miserable, and utterly beaten down!"
+            "Two of their number died, and she went herself to see them laid in the frozen earth, for fear he should fall fainting in the discharge of his duties at the grave. He had boasted all along that he would never ask help of any one."
           ]
         },
         "profile": {
-          "runId": "e171b7be6e17c1c75b141e5ebfa1c0fdb7c10e60e3a558208476f4ab40491b16",
+          "runId": "8f127628f613847e0ee0a4884e5161e5f2b0b48259b9e9d3dc1b4d75368611ad",
           "paragraphs": [
-            "Two of the family had died after long illnesses, and she had herself gone to see them laid in the frozen ground, so fearful was she lest he should fall down in the performance of his duties at their graves. He had always declared that he would never ask assistance of any man. It was after these deaths that their debts began to press heavily upon them, though for five years past they had been getting deeper and deeper into debt.",
-            "What father could well refuse the bread that was offered him to appease the hunger of his children? And what husband, seeing his wife in grievous distress, would leave untried any means within his reach of relieving her? It was thus that they had contracted debts. And now, when uncivil creditors came demanding sums which to others would have been mere trifles, but which it was quite impossible for them to pay, he would hide himself in a little recess in an inner room. There he had hidden himself again and again, bitterly ashamed of himself, miserable, and utterly beaten down."
+            "Two of their number died, and she went herself to see them buried in the frozen earth, fearing lest he should faint in the discharge of his duties at the grave. He had boasted all along that he would never ask help of any one."
           ],
           "profileVersion": "p1"
         }
       }
     },
     {
-      "itemId": "3170b80db086f01c1b843e72b078f54be89cbfc388d6be8a74fdf09a2a4ae9b5",
-      "excerptId": "671185a045b67598e18b067736e235c9129f3c1577a08056bdedb969769bb40f",
+      "itemId": "57511aae3a1649b8295685bd4490fe5a4786b87e0ad21d9d7416c335c439f067",
+      "excerptId": "b438aaa946864e5bac936f315695b42723b73474fd17777415a80f161da3b511",
       "authorId": "a0",
       "authorName": "Anthony Trollope",
       "workId": "anthony-trollope_the-warden",
       "title": "The Warden",
       "edition": "Standard Ebooks, c0b132dc125b",
-      "locator": "chapter-19, paragraphs 41–42",
+      "locator": "chapter-19, paragraph 41",
       "attribution": "Anthony Trollope · Standard Ebooks",
       "rights": "Original English text in the public domain in the UK (author died 1882) and US (published before 1930). Standard Ebooks contributions dedicated under CC0 1.0.",
       "url": "https://github.com/standardebooks/anthony-trollope_the-warden/blob/c0b132dc125b62c31f71fcda0af1f3476850e04e/src/epub/text/chapter-19.xhtml",
       "approved": true,
       "original": [
-        "There was something in his manner which taught his daughter to perceive that he was in earnest; she had at one time ruled supreme in her father’s house, but she knew that there were moments when, mild and meek as he was, he would have his way, and the present was an occasion of the sort. She returned, therefore, to her knitting, and very shortly after left the room.",
-        "The warden was now at liberty to compose his letter, and, as it was characteristic of the man, it shall be given at full length. The official letter, which, when written, seemed to him to be too formally cold to be sent alone to so dear a friend, was accompanied by a private note; and both are here inserted."
+        "There was something in his manner which taught his daughter to perceive that he was in earnest; she had at one time ruled supreme in her father’s house, but she knew that there were moments when, mild and meek as he was, he would have his way, and the present was an occasion of the sort. She returned, therefore, to her knitting, and very shortly after left the room."
       ],
       "variants": {
         "brief": {
-          "runId": "9c1e5883b90158cbe47527eec913479cf53e90ed812565b5f32990b776b49c6c",
+          "runId": "981746a0f78882155640908d3e778650f7071a0884f4231c556c1be3715320ef",
           "paragraphs": [
-            "She knew by her father’s manner that he meant what he said. Even in the days when she had ruled the whole household, she had learnt that her father, gentle and yielding as he was, would upon occasion have his own way. She saw that this was one of those occasions, took up her knitting again, and in a little while left the room.",
-            "He had the room to himself now, and was at liberty to write. He drew up a formal letter, but felt that he might have written in much the same terms to a stranger, and so, for the sake of a friend whom he valued very highly, enclosed a little private note. As the two together give a very good notion of the man, the reader shall have both at length."
+            "She had once been absolute mistress of her father’s household, and knew very well that, gentle and yielding as he generally was, there were occasions on which he would have his own way. His manner convinced her that he was in earnest, and that this was one of those occasions. She accordingly took up her knitting again, and shortly afterwards left the room."
           ]
         },
         "profile": {
-          "runId": "610845ea5629e47a1320a5da8840cea6f6a68d1b35fc953b113b903d28a9905c",
+          "runId": "0b687fc1fc3ac81eb3eef0698fb00c5bd34ea09ba9a1e656d14351b808dd3c41",
           "paragraphs": [
-            "She looked up at her father, hardly in doubt as to his meaning, though her look may have expressed a doubt. She knew by his manner that he meant what he said. There had been a time when she had ruled the whole household, and even then, gentle and yielding as he was, there had been occasions on which he would have his own way. She knew that this was one of them, and, taking up her knitting again, soon afterwards left the room.",
-            "Having the room to himself he was now free to write. He wrote a formal letter, but it seemed to him so cold a letter to send to a friend whom he valued so highly, that he enclosed a private note. As the two together show what manner of man he was, we give them both at length."
+            "There had been a time when she was absolute mistress of her father’s household, and she knew that, gentle and yielding as he generally was, there were occasions on which he would have his own way. She could tell by his manner that he was in earnest now, and that he would have his way. So she took up her knitting again, and very shortly afterwards left the room."
           ],
           "profileVersion": "p1"
         }
       }
     },
     {
-      "itemId": "cc9716088fdbec399daf5d3d355650c6197d14db0f2092cdf4c90cbd02adef1c",
-      "excerptId": "b4f2b4a399b494c2a11d4f6fff0933cd21daae343b91df8d0f6ef921cb47fb6b",
+      "itemId": "b2995de9b14e364e633b767c5b1063b4619ac76dfae50d0bdc8150e6e23728fa",
+      "excerptId": "eb0f440ba658dac8a224767f37bc39e08a6d8ad780380fa741b687472de3f69c",
       "authorId": "a1",
       "authorName": "Charles Dickens",
       "workId": "charles-dickens_hard-times",
       "title": "Hard Times",
       "edition": "Standard Ebooks, 7f8b62267f9a",
-      "locator": "chapter-1-13, paragraphs 42–43",
+      "locator": "chapter-1-13, paragraph 43",
       "attribution": "Charles Dickens · Standard Ebooks",
       "rights": "Original English text in the public domain in the UK (author died 1870) and US (published before 1930). Standard Ebooks contributions dedicated under CC0 1.0.",
       "url": "https://github.com/standardebooks/charles-dickens_hard-times/blob/7f8b62267f9a7619a96d5de3079d93712d895c08/src/epub/text/chapter-1-13.xhtml",
       "approved": true,
       "original": [
-        "Stupidly dozing, or communing with her incapable self about nothing, she sat for a little while with her hands at her ears, and her head resting on them. Presently, she resumed her staring round the room. And now, for the first time, her eyes stopped at the table with the bottles on it.",
         "Straightway she turned her eyes back to his corner, with the defiance of last night, and moving very cautiously and softly, stretched out her greedy hand. She drew a mug into the bed, and sat for a while considering which of the two bottles she should choose. Finally, she laid her insensate grasp upon the bottle that had swift and certain death in it, and, before his eyes, pulled out the cork with her teeth."
       ],
       "variants": {
         "brief": {
-          "runId": "c31ae3a437864cb2fe62b7b43684e173d780afffc7a186c4623831ee72cfd25f",
+          "runId": "afb2b1224dc856184505875286d7d291a3318c287fd78d1a2b9bc55bace4506b",
           "paragraphs": [
-            "For a little while she sat with her hands pressed against her ears, supporting her head between them. She might have been dozing, or she might have been thinking, in a vague way, of nothing at all. Presently she began again to look about the room, and for the first time caught sight of the two bottles on the table.",
-            "She looked towards the corner where he was, with the same air of defiance he had remarked in her the night before. Eagerly, but very cautiously, lest she should make a noise, she put out her hand and drew the mug into bed with her. She was some time deciding which bottle to take. At last she took the one containing a poison that killed in a few moments, and he watched her draw the cork with her teeth."
+            "She looked back at once towards his corner, with the same air of defiance she had worn the night before. Eagerly, but with great care to make no sound, she put out her hand, drew the mug into bed with her, and hesitated some time between the two bottles. Little did she know that the one she chose held a speedy and certain death for her. He watched her draw the cork with her teeth."
           ]
         },
         "profile": {
-          "runId": "fcf65d135ab77c716f4b91e8966b35a973e682c368b95ec5a23e8936d855a242",
+          "runId": "43eb57d9a26b5462c414470fb7d36dc6f7cbef5b3adea9f8ce373b471a5aa67b",
           "paragraphs": [
-            "For a little while she sat with a hand pressed against either ear, supporting her head between the two, and perhaps taking a short nap, or perhaps thinking in a vague way of nothing at all. Then she began to look about the room again, and for the first time took notice of the two bottles on the table.",
-            "She looked at him in his corner with the same air of defiance she had worn overnight. He looked at her. Eagerly as she put out her hand, she was very wary in her movements, and took great care to make no noise. She got the mug into bed with her, and was some time choosing between the bottles. At last she took the one that held the quick and deadly poison. He saw her draw the cork with her teeth."
+            "She looked back at once towards the man in his corner, with the same air of defiance as on the night before. Eagerly, but very softly and cautiously, she reached out her hand, drew the mug into bed, and was some time in choosing between the two bottles. Little dreaming of her danger, she chose the one that held swift and certain death for her. She had looked at him. He looked at her now, as she drew the cork with her teeth."
           ],
           "profileVersion": "p1"
         }
       }
     },
     {
-      "itemId": "a7785336c7ee301d6da6cc1de9a1754cc07d974bf140bd93ca05a849d52656d1",
-      "excerptId": "42027d94ee35bfdd34f2ceb16f02457b4e5ca703fc723ba6e7deed4f0facf242",
+      "itemId": "1e18f3bc1b48625a62f330404b972ce016396d8a4747b7fef1d83dc25f44a7a2",
+      "excerptId": "d15334c400e15c401bcdaf2977256149d954be7c4385d119c17ac5a99a037324",
       "authorId": "a1",
       "authorName": "Charles Dickens",
       "workId": "charles-dickens_little-dorrit",
       "title": "Little Dorrit",
       "edition": "Standard Ebooks, 74740f0ad1ee",
-      "locator": "chapter-1-2, paragraphs 109–110",
+      "locator": "chapter-1-2, paragraph 109",
       "attribution": "Charles Dickens · Standard Ebooks",
       "rights": "Original English text in the public domain in the UK (author died 1870) and US (published before 1930). Standard Ebooks contributions dedicated under CC0 1.0.",
       "url": "https://github.com/standardebooks/charles-dickens_little-dorrit/blob/74740f0ad1eef636c3bbba58311d5a183eeee6f4/src/epub/text/chapter-1-2.xhtml",
       "approved": true,
       "original": [
-        "Now, there were many stairs and passages that she had to traverse in passing from that part of the spacious house to the chamber she had secured for her own occupation. When she had almost completed the journey, and was passing along the gallery in which her room was, she heard an angry sound of muttering and sobbing. A door stood open, and within she saw the attendant upon the girl she had just left; the maid with the curious name.",
-        "She stood still, to look at this maid. A sullen, passionate girl! Her rich black hair was all about her face, her face was flushed and hot, and as she sobbed and raged, she plucked at her lips with an unsparing hand."
+        "Now, there were many stairs and passages that she had to traverse in passing from that part of the spacious house to the chamber she had secured for her own occupation. When she had almost completed the journey, and was passing along the gallery in which her room was, she heard an angry sound of muttering and sobbing. A door stood open, and within she saw the attendant upon the girl she had just left; the maid with the curious name."
       ],
       "variants": {
         "brief": {
-          "runId": "17604b78f2eb8731998443c5083a201a00b0deed3d24ae382ab1be5b6c354b4f",
+          "runId": "f1c8d029a0f11800dc18b7322c215d5ea95ed32732cb015bd0a83f9f6d09ce43",
           "paragraphs": [
-            "There were many flights of stairs to go up and down, and many passages to traverse in that great house, before she could get to the room she had secured for herself. She was very near it, in the gallery upon which it opened, when she heard some one crying and muttering angrily, and saw, through an open doorway, the maid with the odd name who waited upon the girl she had just left.",
-            "She stopped where she was to watch her. The maid looked full of resentment, and in the greatest distress. Her thick black hair hung all about her hot, flushed face, and every now and then, as she sobbed in her anger, she gave her own lips a violent pull."
+            "From the part of the great house in which she now was, she had many staircases to go up and down, and many passages to traverse, before she could reach the room she had secured for her own use. She was nearly there when she heard an angry muttering and a sound of sobbing in the gallery outside her room, and saw, through an open doorway, the maid with the singular name who waited on the girl she had just left."
           ]
         },
         "profile": {
-          "runId": "de236d18056af94a3a00e54c1c516503cd71523640738dc9e03f30140fa873b6",
+          "runId": "bbb519e34e617de580c97710f518365bd65d995ee1b81199d80b1bf535054af4",
           "paragraphs": [
-            "There were a great many staircases to go up and down, and a great many passages to traverse, in that large house, before she could get to the room she had secured for herself. She was very near it, however, and was in the gallery upon which it opened, when she heard somebody crying and muttering angrily.",
-            "Through a doorway which stood open she saw the oddly named maid who waited on the girl she had just left. She stopped where she stood and looked at the maid. The maid looked full of resentment, and in a very agony of distress. With her thick black hair all about her hot flushed face, she was sobbing angrily, and tugging again and again at her own lips."
+            "To get from the part of the great house in which she was, to the room she had secured for her own use, she had many a staircase to go up and down, and many a long corridor to traverse. She was near her journey’s end when she heard an angry muttering and a sobbing in the gallery outside her room, and saw, through an open doorway, the maid with the odd name who waited on the girl she had so lately left."
           ],
           "profileVersion": "p1"
         }
       }
     },
     {
-      "itemId": "6c460d299749c48ffa9ace64dbf341ae03d7d73a6ed0825100f55e5f0ca3ffdb",
-      "excerptId": "bcdecff88c54c13729371377268d5db963d3f3c3f38e43b1766df22f8874a42f",
+      "itemId": "8f94ca5a69c52448df827effca38ecaeaa0f40eb4e8401bf38634f2ffe780239",
+      "excerptId": "efe745b65fd8518ed6003c65f30ceb717b99032aac4fe465ea0a5c6444d0ec8b",
       "authorId": "a1",
       "authorName": "Charles Dickens",
       "workId": "charles-dickens_oliver-twist",
       "title": "Oliver Twist",
       "edition": "Standard Ebooks, 67f11fe3c479",
-      "locator": "chapter-28, paragraphs 42–43",
+      "locator": "chapter-28, paragraph 43",
       "attribution": "Charles Dickens · Standard Ebooks",
       "rights": "Original English text in the public domain in the UK (author died 1870) and US (published before 1930). Standard Ebooks contributions dedicated under CC0 1.0.",
       "url": "https://github.com/standardebooks/charles-dickens_oliver-twist/blob/67f11fe3c47929935889ceccd635438abf6cb9b7/src/epub/text/chapter-28.xhtml",
       "approved": true,
       "original": [
-        "Thus he staggered on, creeping, almost mechanically, between the bars of gates, or through hedge-gaps as they came in his way, until he reached a road. Here the rain began to fall so heavily, that it roused him.",
         "He looked about, and saw that at no great distance there was a house, which perhaps he could reach. Pitying his condition, they might have compassion on him; and if they did not, it would be better, he thought, to die near human beings, than in the lonely open fields. He summoned up all his strength for one last trial, and bent his faltering steps towards it."
       ],
       "variants": {
         "brief": {
-          "runId": "694479f0c16b479a6908953fde5d23b6b6848ae27bc4247905f986da8b82ebcb",
+          "runId": "ebc71a8ca27b3d565ee393d5159cb9b03228889a6c0e7796cc53aa5593eec1ce",
           "paragraphs": [
-            "He staggered on, scarce knowing what he did, squeezing himself now between the bars of a gate, now through a gap in a hedge, till at length he came out upon a road. Here the rain beat so heavily upon him as to rouse him, and looking about him he espied a house which he thought he might yet reach.",
-            "The people there might take pity on him and give him some assistance. Even should they refuse it, he would rather die near his fellow-creatures than out in the fields alone. Gathering up all his remaining strength for one last effort, he set off with tottering steps towards the house."
+            "He descried a house so near that he thought he might yet reach it. Surely the people of the house, seeing his piteous condition, would have compassion on him; and even should they afford him no relief, he would rather die within reach of a human voice than alone in the open air. He summoned what strength remained to him for a last effort, and bent his tottering steps towards the house."
           ]
         },
         "profile": {
-          "runId": "f5de59ab67d936fdd302d9253c093c7b46f0897641c8b63fe70d3a6be5df3b39",
+          "runId": "5d25a7a43dafc8f4927e0e44173273de88e94a76cc9320ac0dc9d42bb9b1a557",
           "paragraphs": [
-            "He stumbled on, scarcely knowing what he did, squeezing himself now between the bars of a gate, now through a gap in a hedge, until at last he came out upon a road. Here the rain beat so heavily upon him as to rouse him. Looking about him, he saw a house which he thought he might yet reach.",
-            "The people in it might take pity on him and help him. Even if they would not, he had rather die near his fellow-creatures than alone in the open fields. Gathering up what little strength he had left for one last effort, he staggered towards the house."
+            "He espied a house so near at hand that he thought he might yet reach it. The sight of him in his wretched plight might move the inmates to pity, and even should they afford him no assistance, he would rather die amongst his fellow-creatures than alone in the open air. Collecting what strength he had left for one last effort, he staggered towards the house."
           ],
           "profileVersion": "p1"
         }
       }
     },
     {
-      "itemId": "6c440bb4be2439ca84e90a96263925a56333a8b0b3b515ea5971ce71eef0b060",
-      "excerptId": "a08ecd25e3f2e46e4091f1f055533301c10ebe6dd2d6b585eb7d22e421dd501d",
+      "itemId": "590a659575537474603805b549ed4ab0bff9941302a8e53390f8bd7a6c0346f7",
+      "excerptId": "87e0258365dcfa8be7f4457f25f05f909ccd42a90b2861f4d88aefab0b65e30e",
       "authorId": "a1",
       "authorName": "Charles Dickens",
       "workId": "charles-dickens_the-old-curiosity-shop",
       "title": "The Old Curiosity Shop",
       "edition": "Standard Ebooks, 449dc2b00ede",
-      "locator": "chapter-12, paragraphs 41–42",
+      "locator": "chapter-12, paragraph 41",
       "attribution": "Charles Dickens · Standard Ebooks",
       "rights": "Original English text in the public domain in the UK (author died 1870) and US (published before 1930). Standard Ebooks contributions dedicated under CC0 1.0.",
       "url": "https://github.com/standardebooks/charles-dickens_the-old-curiosity-shop/blob/449dc2b00ededb6c5bbd5f3c895e980ad9121a94/src/epub/text/chapter-12.xhtml",
       "approved": true,
       "original": [
-        "From many dreams of rambling through light and sunny places, but with some vague object unattained which ran indistinctly through them all, she awoke to find that it was yet night, and that the stars were shining brightly in the sky. At length the day began to glimmer and the stars to grow pale and dim. As soon as she was sure of this, she arose, and dressed herself for the journey.",
-        "The old man was yet asleep, and as she was unwilling to disturb him, she left him to slumber on until the sun rose. He was anxious that they should leave the house without a minute’s loss of time, and was soon ready."
+        "From many dreams of rambling through light and sunny places, but with some vague object unattained which ran indistinctly through them all, she awoke to find that it was yet night, and that the stars were shining brightly in the sky. At length the day began to glimmer and the stars to grow pale and dim. As soon as she was sure of this, she arose, and dressed herself for the journey."
       ],
       "variants": {
         "brief": {
-          "runId": "a842169419e803b2eafb041654a1f7d2918cb34a1e6d52dd0ff62fa5c78ab098",
+          "runId": "eae0f6c1a5d9773650ef91817152b6af00d574c78336ee06af1ab49243cd43df",
           "paragraphs": [
-            "Again and again she dreamt that she was walking in the sunshine, with some indistinct notion of an errand which, however far she went, she never accomplished. When she awoke it was still dark, and the stars shone brightly. By and by a faint light appeared in the east, and the stars grew pale. She waited till she was quite sure it was morning, and then rose and dressed for the journey.",
-            "Her old companion was still asleep, and she was careful to make no noise that might disturb him, but let him sleep till sunrise. He was then so anxious that they should quit the house at once, that in a very few minutes he was himself ready to set out."
+            "She had several dreams, in all of which she wandered through pleasant sunny places, always on her way to some spot of which she had but an indistinct notion, and which she never reached. When she awoke it was still dark, and the stars shone brightly. At length a faint light appeared, and the stars grew dim. As soon as she was quite sure that day was breaking, she rose and dressed for her journey."
           ]
         },
         "profile": {
-          "runId": "d5606596bd058cb272d82b9ebc65ae84eb633679b72d607a10bb62f59e82ff73",
+          "runId": "b4ef59b41db2c2c0d5068ccb1b2d45642904451904337ec4c8ced76dddec4d44",
           "paragraphs": [
-            "Again and again she dreamt that she was walking in pleasant sunny places, always with some indistinct notion of what she had to do there, and always without doing it. When she awoke it was quite dark, and the stars shone brightly. By and by a little daylight stole into the sky, and the stars grew pale. She waited till she could be sure that it was morning, before she rose and dressed for her journey.",
-            "Her old companion was still asleep, and she took care not to disturb him, but let him sleep till sunrise. She had been in no haste to hurry him. He was in the greatest haste to hurry her out of the house, and was himself ready in a very few minutes."
+            "She had several dreams of wandering in sunny places, always on her way to some spot of which she had but a dim notion, and never coming to it. When she awoke it was still dark, and the stars shone brilliantly. By and by the daylight stole in, and the stars grew faint, and as soon as she was sure that the day was breaking, she rose and dressed for her journey."
           ],
           "profileVersion": "p1"
         }
       }
     },
     {
-      "itemId": "5511e8891640a8b7fa7e48557347f5a3f6083710f330a855ed4e722892f0c3af",
-      "excerptId": "cad44034011f998520dfb0036536ce12bccbf0507f924b6723edcc4d702b9ce1",
+      "itemId": "4ff7b6867f28fed16c6329239e45d078b423fb5a89b832558865928312b8f0db",
+      "excerptId": "480d9448bad78f5542380fc9d072a88e847839f8810a6e86bdc1acb67320cc97",
       "authorId": "a2",
       "authorName": "Thomas Hardy",
       "workId": "thomas-hardy_a-pair-of-blue-eyes",
       "title": "A Pair of Blue Eyes",
       "edition": "Standard Ebooks, 2128204d9969",
-      "locator": "chapter-20, paragraphs 7–8",
+      "locator": "chapter-20, paragraph 8",
       "attribution": "Thomas Hardy · Standard Ebooks",
       "rights": "Original English text in the public domain in the UK (author died 1928) and US (published before 1930). Standard Ebooks contributions dedicated under CC0 1.0.",
       "url": "https://github.com/standardebooks/thomas-hardy_a-pair-of-blue-eyes/blob/2128204d9969daebe23c5153d07de72b2d34462d/src/epub/text/chapter-20.xhtml",
       "approved": true,
       "original": [
-        "Thus, having passively gathered up images of her which his mind did not act upon till the cause of them was no longer before him, he appeared to himself to have fallen in love with her soul, which had temporarily assumed its disembodiment to accompany him on his way.",
         "She began to rule him so imperiously now that, accustomed to analysis, he almost trembled at the possible result of the introduction of this new force among the nicely adjusted ones of his ordinary life. He became restless: then he forgot all collateral subjects in the pleasure of thinking about her."
       ],
       "variants": {
         "brief": {
-          "runId": "73909668a554a30eeeaee5a2e3dcdb9bab12960df5ef0b3224e58d849f2ab518",
+          "runId": "34a431a7a35e5aa9467d790853e0f8e8b1f6a068a635395e7f5e01bddd391fae",
           "paragraphs": [
-            "It was only when she was gone that he began to sort the many impressions he had received in her company. He felt now that he loved the very soul of the woman, and fancied that in all his travels she bore him company in spirit.",
-            "Her ascendancy over him became so complete that he, who was given to analysing everything, almost trembled to think what derangement this new influence might occasion in the nicely balanced economy of his day. He grew restless. By degrees the mere pleasure of thinking of her put all else out of his head."
+            "She began to exercise a powerful sway over him. His habit of weighing consequences made him apprehensive lest her influence should disturb the nice adjustment of his daily occupations. He grew restless, and presently found such pleasure in thinking of her that he forgot all his other cares."
           ]
         },
         "profile": {
-          "runId": "7505fea0241120b70135bc58f3a8d31a9ebf92126364f43df420e31e16d84dcc",
+          "runId": "7101e49ea1e3db735e209f6b1890b7c40fb4c92f0869dfc4bb2bbca6b2e1d092",
           "paragraphs": [
-            "Whilst she was with him he had been too busy receiving impressions of her to put them together, and it was only when she was gone that he began to do so. He now felt that he loved her very soul, and fancied that in spirit she bore him company on his travels.",
-            "Her ascendancy over him became absolute. Given as he was to the analysis of everything, he almost trembled to think how this new influence might disturb the nice adjustment of his daily occupations. He grew restless. At length the delight of dwelling upon her put all else out of his head."
+            "She began to exercise a powerful sway over him. His habit of tracing consequences, commonly a source of composure, now made him fear lest she should disturb the nice balance of his daily life. He grew restless, then found such pleasure in thinking of her that he forgot all his other concerns."
           ],
           "profileVersion": "p1"
         }
       }
     },
     {
-      "itemId": "e7ffa0027420efe4eee9f0e07cb4b8190eafea84532f77cee3433adabb79f27e",
-      "excerptId": "a53a74d40ee75ec967f32a4c1afdc1198ea2dc0746b45550951a85433274081c",
+      "itemId": "51c626e2fa4bcb25223cdaf43bd887627958269bbfef0d3844f23c652a0365c4",
+      "excerptId": "7e62657bab21b4562df2500128afa5fb74b59ec390c5121d0ce8ba1203d536d0",
       "authorId": "a2",
       "authorName": "Thomas Hardy",
       "workId": "thomas-hardy_far-from-the-madding-crowd",
       "title": "Far from the Madding Crowd",
       "edition": "Standard Ebooks, 0709d2384a1c",
-      "locator": "chapter-15, paragraphs 2–3",
+      "locator": "chapter-15, paragraph 3",
       "attribution": "Thomas Hardy · Standard Ebooks",
       "rights": "Original English text in the public domain in the UK (author died 1928) and US (published before 1930). Standard Ebooks contributions dedicated under CC0 1.0.",
       "url": "https://github.com/standardebooks/thomas-hardy_far-from-the-madding-crowd/blob/0709d2384a1cd650c8d6b014b68b0bceef75f69a/src/epub/text/chapter-15.xhtml",
       "approved": true,
       "original": [
-        "The scarlet and orange light outside the malthouse did not penetrate to its interior, which was, as usual, lighted by a rival glow of similar hue, radiating from the hearth.",
         "The maltster, after having lain down in his clothes for a few hours, was now sitting beside a three-legged table, breakfasting off bread and bacon. This was eaten on the plateless system, which is performed by placing a slice of bread upon the table, the meat flat upon the bread, a mustard plaster upon the meat, and a pinch of salt upon the whole, then cutting them vertically downwards with a large pocket-knife till wood is reached, when the severed lump is impaled on the knife, elevated, and sent the proper way of food."
       ],
       "variants": {
         "brief": {
-          "runId": "10a457ed13552349c34e7f611931ff9f7e5cbf63a4af9348cc5be1e320576062",
+          "runId": "13b5e101be97ae361942049f8c1703d12fafef62408b27b2cb0102c564f8a810",
           "paragraphs": [
-            "The reddish orange light out of doors found no entrance into the malt-house, where the fire, as usual, gave a light of much the same hue. The maltster, having taken several hours’ rest in his clothes, now sat at a three-legged table eating his breakfast of bacon and bread.",
-            "He dispensed with a plate, and his manner of proceeding was this. He laid the bread upon the bare table, and the bacon flat upon the bread, spread a little mustard over the bacon, and sprinkled a little salt over the mustard. With a stout clasp-knife he cut straight down through the whole till the edge came against the wood. He then stuck the point of the knife into the morsel thus severed and conveyed it to his mouth."
+            "The maltster, having taken several hours’ rest without undressing, was now seated beside a three-legged table, breakfasting upon bread and bacon. In the maltster’s manner of breakfasting a plate is a superfluity. One lays a slice of bread upon the bare table, disposes the bacon flat upon the bread, spreads mustard over it, and adds a little salt. One then cuts straight down through the whole with a large pocket-knife till the blade touches the wood of the table, sticks the point into the morsel so detached, and raises it to one’s mouth."
           ]
         },
         "profile": {
-          "runId": "f216e37f9ef2d683709f4cb97511ca478ca59af3448f92ae0ae90934c502fdb4",
+          "runId": "7e6fb658b408dc47f75d8d177da6ecab06daf0ab2f9a90614c45c4ff84f4959a",
           "paragraphs": [
-            "The reddish orange light without did not penetrate into the malthouse, which, however, had its customary illumination from the fire, of very nearly the same hue. The maltster, having taken several hours’ rest in his clothes, now sat at a three-legged table eating his breakfast of bacon and bread.",
-            "He had no plate, and as the top of the table did duty for one, he laid his bread upon the bare wood, disposed his bacon flat upon the bread, spread a coat of mustard over the bacon, and sprinkled on a little salt. With a stout clasp-knife he then cut perpendicularly through the whole till the edge came in contact with the wood, and sticking the point into the morsel thus detached, lifted it to his mouth and ate it."
+            "The maltster, who had taken several hours’ rest without undressing, was now seated beside a three-legged table, breakfasting upon bread and bacon. His manner of breakfasting is this. As the slice of bread has to do duty for a plate, he lays it upon the bare table, lays the bacon flat upon the bread, spreads mustard over the bacon, and adds a little salt. He then cuts straight down through the whole with a large pocket-knife till the blade touches the wood, sticks the point into the piece thus detached, and conveys it to his mouth."
           ],
           "profileVersion": "p1"
         }
       }
     },
     {
-      "itemId": "7f6e00abfdf4f95749905ae41c79d26a3bb8889a3fb42311e50abfa7363adb02",
-      "excerptId": "8ab12853f1ad75ed02738af975e55301dc0a489e987f44445827bf8bb920cec6",
+      "itemId": "095d7ee8804c5de0a6a20d2db159b2cb8015d61895ca79f1e7b5e4c274acd9dd",
+      "excerptId": "9865ed6dbfd6e4bdf6a195d983f79e7c66dd76e8d797239896fbdf211debd0af",
       "authorId": "a2",
       "authorName": "Thomas Hardy",
       "workId": "thomas-hardy_the-mayor-of-casterbridge",
       "title": "The Mayor of Casterbridge",
       "edition": "Standard Ebooks, 8a7d601fdd25",
-      "locator": "chapter-1, paragraphs 70–71",
+      "locator": "chapter-1, paragraph 70",
       "attribution": "Thomas Hardy · Standard Ebooks",
       "rights": "Original English text in the public domain in the UK (author died 1928) and US (published before 1930). Standard Ebooks contributions dedicated under CC0 1.0.",
       "url": "https://github.com/standardebooks/thomas-hardy_the-mayor-of-casterbridge/blob/8a7d601fdd2576f93940170a2a23a82848a7eefe/src/epub/text/chapter-1.xhtml",
       "approved": true,
       "original": [
-        "The sight of real money in full amount, in answer to a challenge for the same till then deemed slightly hypothetical had a great effect upon the spectators. Their eyes became riveted upon the faces of the chief actors, and then upon the notes as they lay, weighted by the shillings, on the table.",
-        "Up to this moment it could not positively have been asserted that the man, in spite of his tantalizing declaration, was really in earnest. The spectators had indeed taken the proceedings throughout as a piece of mirthful irony carried to extremes; and had assumed that, being out of work, he was, as a consequence, out of temper with the world, and society, and his nearest kin. But with the demand and response of real cash the jovial frivolity of the scene departed. A lurid colour seemed to fill the tent, and change the aspect of all therein. The mirth-wrinkles left the listeners’ faces, and they waited with parting lips."
+        "The sight of real money in full amount, in answer to a challenge for the same till then deemed slightly hypothetical had a great effect upon the spectators. Their eyes became riveted upon the faces of the chief actors, and then upon the notes as they lay, weighted by the shillings, on the table."
       ],
       "variants": {
         "brief": {
-          "runId": "fc376295754e24f43e542a06168d9666954b1de1befaec42cef1949b1ddc061a",
+          "runId": "00343dfc6c7c5cd02b9ebda332562b616951349f7f646e8e2efb668289622c53",
           "paragraphs": [
-            "The challenge to produce the money had seemed to most of the company to belong to the argument merely, and the appearance of the full sum in money of the realm made a great impression upon them. They stared first at the two chiefly concerned in the transaction, and then at the bank-notes which the shillings kept down upon the table.",
-            "For all the boldness of the man’s defiance, nobody had felt quite sure till now that he was in earnest. They had set down the whole business as a very elaborate joke carried a good deal too far, supposing him to have been thrown by want of employment into a state of ill-will towards society at large, extending even to his nearest relations. But with the money actually called for and forthcoming, the fun of the thing was gone. An alarming tinge seemed to have overspread the interior of the tent, making a different person of everybody in it. The listeners ceased to smile, and waited with their lips a little apart."
+            "The spectators had regarded the challenge to produce the money as somewhat hypothetical, and were much struck by the appearance, in answer to it, of the whole sum in cash. They stared first at the faces of the principals, and then at the bank-notes which a few shillings kept in place upon the table."
           ]
         },
         "profile": {
-          "runId": "27504d2090f141fccdd29272c4c92478f1f9473a38399bbdf3b7b6ce972edaf5",
+          "runId": "838cb56dfb12ef6be262ed8bb4092098ad0bea6b75504698d361e17b6abb2117",
           "paragraphs": [
-            "The challenge to produce the money had seemed one of those to which an assurance of ability to do so would be a sufficient reply. Hence the appearance of the entire sum in current money made a considerable impression. The company stared first at the principals in the affair, and then at the bank-notes which the shillings kept down upon the table. For all the defiance of the man’s declaration nobody had been quite sure that he meant it. They had set down the whole proceeding as an elaborate joke carried much too far by one whom want of employment had put out of humour with society at large, and even with his nearest relations.",
-            "But now that the money had actually been called for and was forthcoming, the humour of the thing was lost upon the company. The interior of the tent seemed to have taken a tint of so alarming a character as to change the countenance of every soul within it. The listeners ceased to smile, and waited with their lips a little apart."
+            "The spectators, who had understood the challenge to produce the money in a somewhat hypothetical sense, were much struck at seeing the whole sum forthcoming in cash. They stared first at the faces of the principals, and then at the bank-notes which lay upon the table, kept in their places by shilling-pieces."
           ],
           "profileVersion": "p1"
         }
       }
     },
     {
-      "itemId": "8c6bcd1ae2a440d72e5398c43803069d07cc0c1b1c4a59d26b95635611b9236c",
-      "excerptId": "e2d1beaf4bd8609b2433cd54e90dd620466dd704ef59bc7fb4c36cd2c8060e22",
+      "itemId": "5b5d7163b757c30068ab0b4fc913016e114e362dda86a0130c2a79d4aec774de",
+      "excerptId": "3c6a3ab68373a7742d4743fe56ec82f1f268dd1976fb583e7823740d3ed4b512",
       "authorId": "a2",
       "authorName": "Thomas Hardy",
       "workId": "thomas-hardy_the-woodlanders",
       "title": "The Woodlanders",
       "edition": "Standard Ebooks, 081112d8a5af",
-      "locator": "chapter-18, paragraphs 5–6",
+      "locator": "chapter-18, paragraph 6",
       "attribution": "Thomas Hardy · Standard Ebooks",
       "rights": "Original English text in the public domain in the UK (author died 1928) and US (published before 1930). Standard Ebooks contributions dedicated under CC0 1.0.",
       "url": "https://github.com/standardebooks/thomas-hardy_the-woodlanders/blob/081112d8a5af65cf70cd884cd4b208baa169ead3/src/epub/text/chapter-18.xhtml",
       "approved": true,
       "original": [
-        "Her startled perplexity as to what he could be meaning was sufficient to lead her to precipitately abandon her errand. She crossed quickly to the door, opened and closed it noiselessly, and went out of the house unobserved. By the time that she had gone down the path and through the garden door into the lane she had recovered her equanimity. Here, screened by the hedge, she stood and considered a while.",
         "Drip, drip, drip, fell the rain upon her umbrella and around; she had come out on such a morning because of the seriousness of the matter in hand; yet now she had allowed her mission to be stultified by a momentary tremulousness concerning an incident which perhaps had meant nothing after all."
       ],
       "variants": {
         "brief": {
-          "runId": "5aaaf4b0dcc9082d179c571c8d566f5f164735b2a1d9f8c92e66becd1cc8df68",
+          "runId": "bc581687f47be6b53267ac9608b6f2b9093a34a22f6d0b3634681bb5b55498df",
           "paragraphs": [
-            "What he meant she could not tell, but she was so startled and bewildered that she gave up on the instant all thought of doing what she had come to do. She hurried to the door, opened it and shut it again without a sound, and slipped away unobserved. By the time she had followed the path through the garden gate into the lane she was quite composed again.",
-            "Here, screened by the hedge, she stood still to consider. The rain was pattering away on her umbrella and splashing on the ground all about her. Nothing but the importance of her business would have brought her out in such weather, and yet she had suffered a moment’s alarm at what might after all be a mere trifle to defeat her purpose."
+            "The rain fell upon her umbrella and all about her. The importance of her errand had brought her out on so wet a morning, and yet she had suffered a moment’s uneasiness about an incident which might be of no consequence whatever to defeat the very purpose of her coming."
           ]
         },
         "profile": {
-          "runId": "d64e7b7b0e7db7a4eac6f7e54c4763b1b00929bc7cb8ae8940f8d12c55b2dc88",
+          "runId": "370f6d5abcce56591f87e3a37960d8b3fe1b751264427436d92a1275eebde244",
           "paragraphs": [
-            "The uncertainty as to his meaning so startled and bewildered her that she gave up on the instant what she had come to do. She hurried to the door, opened and shut it again without a sound, and slipped away unobserved. By the time she had followed the path out at the garden gate into the lane she was quite composed again.",
-            "Here, as the hedge screened her from view, she stood still to reflect. The rain still pattered on her umbrella and splashed on the ground all round her. Nothing short of the importance of her business would have brought her out in such weather, and here was her whole purpose defeated by a moment’s failure of courage over what might be a mere nothing."
+            "The rain fell upon her umbrella and all round her. Her errand had been of sufficient importance to bring her out on so wet a morning, and yet she had suffered its success to be imperilled by a moment’s anxiety over an incident which might signify nothing at all."
           ],
           "profileVersion": "p1"
         }
