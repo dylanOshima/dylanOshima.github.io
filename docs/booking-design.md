@@ -4,7 +4,7 @@ Follow the [site principles](DESIGN.md) and [booking contract](booking.md). Quot
 
 ## Entry and layout
 
-While `bookingOpen` is false, keep the page available by direct URL only, with `noindex` and no sitemap entry. When it is true, allow indexing and include the page in the sitemap. Add an underlined **Request a meeting** link to `/book/` above the copyright in the [Base footer](../src/layouts/Base.astro) on every other page using Base, including home, only when open.
+Keep booking available by direct link with `noindex` and no sitemap entry. Leave the meeting link out of the shared footer regardless of `bookingOpen`.
 
 Use `<Base compact>` for the shared navigation, 88 px DRO wordmark and small harmonograph still in the header. Leave room for the month on arrival. Keep the calendar, labels and inputs on solid paper. Follow [Fine Line](../brand/design-system.md) for Karla headings and controls, Lato body text and the Ubuntu Mono host name.
 

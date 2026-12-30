@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { bookingOpen } from '../src/lib/booking/open';
-import { cpSync, symlinkSync, writeFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, symlinkSync, writeFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -82,16 +82,28 @@ describe('astro build', () => {
     expect(html('book')).toMatch(/<a [^>]*href="\/privacy\/"[^>]*rel="noopener noreferrer"/);
   });
 
-  it('controls discovery in both launch states without disabling direct access', () => {
+  it('keeps production booking direct-only and supports opt-in indexing', () => {
     function verify(dir: string, open: boolean) {
       const read = (file: string) => readFileSync(join(dir, file), 'utf8');
       for (const file of ['index.html', 'blog/harmonographs/index.html', 'privacy/index.html']) {
         expect(read(file), file).not.toContain('href="/book/"');
       }
-      expect(read('book/index.html').includes('content="noindex"')).toBe(!open);
-      expect(read('sitemap-0.xml').includes('https://www.dro.place/book/')).toBe(open);
+      expect(read('book/index.html').includes('name="robots" content="noindex"')).toBe(!open);
+      const index = read('sitemap-index.xml');
+      expect(index).not.toContain('/book/');
+      const children = readdirSync(dir).filter(file => file !== 'sitemap-index.xml' && /^sitemap.*\.xml$/.test(file));
+      expect(children.length).toBeGreaterThan(0);
+      for (const file of children) {
+        expect(index).toContain(`<loc>https://www.dro.place/${file}</loc>`);
+      }
+      const pages = children.map(read).join('\n');
+      for (const path of ['/', '/blog/', '/privacy/']) {
+        expect(pages).toContain(`<loc>https://www.dro.place${path}</loc>`);
+      }
+      expect(pages.includes('https://www.dro.place/book/')).toBe(open);
     }
-    verify(out, bookingOpen);
+    expect(bookingOpen).toBe(false);
+    verify(out, false);
     // Build the opposite setting in isolation, leaving the actual site untouched.
     const root = mkdtempSync(join(tmpdir(), 'dro-launch-'));
     try {

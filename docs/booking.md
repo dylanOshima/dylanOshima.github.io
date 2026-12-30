@@ -23,9 +23,9 @@ In `worker/src/config.ts`: time zone, bookable weekdays and hours, meeting lengt
 
 Secrets and private values are Worker secrets, never in this public repository: owner's email address, calendar id, Google client id, client secret and refresh token, Turnstile secret, hash key. The Turnstile site key is public and is given to the page as `PUBLIC_TURNSTILE_SITE_KEY`, from a GitHub repository variable of that name. The Pages build fails without it.
 
-## Going live
+## Direct links
 
-`bookingOpen` in `src/lib/booking/open.ts` starts as `false`: `/book/` works, but nothing links to it, and it is `noindex` and not in the sitemap. The order is: Worker deployed, site merged, one real booking tried, then `bookingOpen` set to `true`.
+Keep `bookingOpen` in `src/lib/booking/open.ts` set to `false` in production. Share `/book/` or a private link directly. The page requests `noindex` and stays out of the sitemap. Anyone with the URL can still visit it.
 
 ## Which times are offered
 
