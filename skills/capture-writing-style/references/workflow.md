@@ -1,6 +1,6 @@
 # Offline procedure
 
-Run from this directory. Node 22.12 or later and npm are the only prerequisites. Copy the whole skill including public.mjs. No Astro project, credentials, hosted API or browser required.
+Run from this directory. Node 22.12 or later and npm are the only prerequisites. Copy the whole skill including public.mjs. No Astro project, credentials, hosted API or browser required for offline validation. The optional Astra writer requires a ChatGPT subscription.
 
 ```sh
 npm ci
@@ -60,24 +60,27 @@ Compare validates exact sessions and recomputes all denominators and deltas. Rev
 
 Prefer is an offline terminal exercise. Use a separate reader or disjoint material, with consent and a same-register reference work excluded from generation. Never show public variants to a future player. Report profile wins, losses, ties, exclusions and recurring edits only after completion. Repeat on separate synthetic fixtures with an intentionally irrelevant rule. If readers do not distinguish it, sensitivity remains unresolved. Scripted preferences verify direction only. Unpublished studies remain pending without independent inputs and consent.
 
-## Optional local MLX writer
+## Optional GPT-6.3 Astra writer
 
-[The Python adapter](../scripts/mlx_writer.py) runs only pending writer jobs. It is specific to adult nineteenth-century English fiction, two paragraphs, British spelling. Use a compatible Apple Silicon environment with Python 3.10+, mlx-lm, mlx and huggingface_hub already installed and `mlx-community/Qwen3-4B-Instruct-2507-4bit` already cached. It uses offline loading. Keep D private and outside the repository. Before Capture use these exact manifest values and set synthetic to false.
+[The Python adapter](../scripts/astra_writer.py) handles pending writer jobs only. Its fixed prompt assumes two paragraphs of nineteenth-century British fiction. Use Python 3.10+ and a Codex CLI supporting the listed flags. Confirm permission for hosted processing of every supplied input, including anonymous training examples. Verify that the account uses the ChatGPT subscription with no paid extras. Login status cannot establish the remaining allowance or billing settings. Stop if unsure. Never use an API key or enable metered usage.
+
+Set synthetic to false and use these exact manifest fields before Capture.
 
 ```json
 {
-  "model": "Qwen3-4B-Instruct-2507 (MLX 4-bit)",
-  "settings": "MLX, temperature 0.32, top_p 0.92. One internal plan, draft and revision. Independent editorial briefs and deterministic selection."
+  "model": "GPT-6.3 Astra",
+  "settings": "gpt-6.3-astra · medium reasoning · ephemeral text sessions · one silent plan, draft and revision · sampling defaults unavailable"
 }
 ```
 
-Run the fake-provider tests first. Complete and verify the reader and selector separately as above, then repeat Prepare until writer jobs appear.
+Run the fake-provider tests first. Verify the reader and selector separately and rerun Prepare until writer jobs appear. Keep D private outside the repository.
 
 ```sh
-python3 -B scripts/test_mlx_writer.py
-python3 scripts/mlx_writer.py "$D"
+python3 -B scripts/test_astra_writer.py
+codex login status
+python3 scripts/astra_writer.py "$D" --confirmed-subscription-only
 ```
 
-The adapter projects each job into a single user message using the fixed register, scene, facts, viewpoint, tense, length limits and any permitted examples, rules or retry codes. Each independent sequence has a 325-token limit. The prompt requests one silent planning, drafting and revision pass. Internal reasoning cannot be verified. Private evidence records the rendered request, exact input token IDs, raw output, batch membership, seed, snapshot and package versions. The receipt normalises newlines, apostrophes and spaced em dashes.
+Each job starts a new ephemeral CLI invocation in a fresh empty directory with a single user message. The adapter strips API credentials from the environment, requires ChatGPT login, pins Astra with medium effort, disables tools and rejects unexpected events. It requests one silent planning, drafting and revision pass. Internal reasoning cannot be verified. Do not loosen checks or switch providers if the CLI rejects an option.
 
-An evaluator should inspect the adapter, execution environment, job projection and evidence, confirm no inherited context or tools, and check the recorded model snapshot and settings across all attempts. Recompute each receipt digest with `shasum -a 256 "$D/results/JOB_ID.json"` and compare with resultDigest in the corresponding evidence file. Reject receipts lacking evidence. Add verified digests only to the evaluator ledger, rerun Prepare, complete the independent reviews, and repeat for retries. The adapter skips existing outputs and never writes approvals, reviews or trusted hashes.
+Verify the local CLI version and effective permissions independently. Inspect the command, exact input and event stream in evidence/JOB_ID.json. Check that the rendered request contains only fixed instructions and the approved anonymous job payload. Recompute each digest with `shasum -a 256 "$D/results/JOB_ID.json"` and compare with resultDigest. Reject missing evidence. The event stream alone cannot prove isolation. Add verified digests only to the evaluator ledger, rerun Prepare, complete independent reviews, and repeat for retries. The adapter skips existing outputs and never writes approvals, reviews or trusted hashes.
