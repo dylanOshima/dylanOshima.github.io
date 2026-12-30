@@ -1,0 +1,9 @@
+{
+  "name":"capture-writing-style",
+  "version":"1.0.0",
+  "private":true,
+  "type":"module",
+  "engines":{"node":">=22.12"},
+  "scripts":{"test":"node --test"},
+  "dependencies":{"zod":"4.6.7"}
+}
