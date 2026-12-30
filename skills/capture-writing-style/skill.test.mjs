@@ -295,7 +295,7 @@ test('revision approval and exact session validation', (t) => {
   assert.throws(() => compare(p, [{ ...session, revision: 'changed' }]));
 });
 
-for (const runner of ['mlx', 'isolated-text'])
+for (const runner of ['mlx', 'isolated-text', 'editorial'])
 test('independent digest and effective input checks for ' + runner, (t) => {
   const { dir, c } = corpus(t);
   c.manifest.synthetic = false;
@@ -347,4 +347,33 @@ test('public method discloses shared works among accepted targets', (t) => {
     editorialReview: true,
   });
   assert.match(published.methodNotes, /share a work/);
+});
+
+test('editorial receipts are confined to offline readers and selectors', (t) => {
+  const { dir, c } = corpus(t);
+  c.manifest.synthetic = false;
+  const trusted = {};
+  function receipt(name, runner) {
+    const result = answer(dir, name, { runner });
+    trusted[name] = createHash('sha256').update(JSON.stringify(result)).digest('hex');
+  }
+  for (const role of ['reader', 'selector']) {
+    const name = 'ada4.' + role + '.1';
+    assert(prepare(c, dir, trusted).quality.pending.includes(name));
+    receipt(name, 'editorial');
+  }
+  for (const arm of ['profile', 'examples', 'brief']) {
+    const name = 'ada4.' + arm + '.1';
+    assert(prepare(c, dir, trusted).quality.pending.includes(name));
+    receipt(name, 'editorial');
+    assert.throws(() => prepare(c, dir, trusted), /Unverified/);
+    receipt(name, 'mlx');
+  }
+  for (const retry of [2, 3]) {
+    const name = 'ada4.brief.' + retry;
+    assert(prepare(c, dir, trusted).quality.pending.includes(name));
+    receipt(name, 'editorial');
+    assert.throws(() => prepare(c, dir, trusted), /Unverified/);
+    receipt(name, 'isolated-text');
+  }
 });

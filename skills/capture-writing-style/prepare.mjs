@@ -67,6 +67,16 @@ const Job = z.union([
   }),
 ]);
 const realRunners = ['mlx', 'isolated-text'];
+function validRunner(r, synthetic) {
+  if (synthetic) return r.runner === 'scripted';
+  if (r.runner !== 'editorial') return realRunners.includes(r.runner);
+  return (
+    (/^[a-zA-Z0-9_-]+\.reader\.1$/.test(r.jobId) &&
+      'target' in r.job.input && Brief.safeParse(r.output).success) ||
+    (/^[a-zA-Z0-9_-]+\.selector\.1$/.test(r.jobId) &&
+      'pool' in r.job.input && Selection.safeParse(r.output).success)
+  );
+}
 const Receipt = obj({
   jobId: str,
   job: Job,
@@ -75,7 +85,7 @@ const Receipt = obj({
   settings: str,
   capabilities: z.tuple([]),
   fresh: z.literal(true),
-  runner: z.enum([...realRunners, 'scripted']),
+  runner: z.enum([...realRunners, 'editorial', 'scripted']),
 });
 const Failure = z.enum([
   'facts',
@@ -174,9 +184,7 @@ export function prepare(c, out, trusted = {}) {
       'Runner input mismatch',
     );
     check(
-      m.synthetic
-        ? r.runner === 'scripted'
-        : realRunners.includes(r.runner) && trusted[jobId] === hash(raw),
+      validRunner(r, m.synthetic) && (m.synthetic || trusted[jobId] === hash(raw)),
       'Unverified runner',
     );
     const record = { ...r, digest: hash(raw), failures: [] };
@@ -473,7 +481,7 @@ export const Private = obj({
         (a) =>
           a.settings === p.manifest.settings &&
           a.model === p.manifest.model &&
-          (p.manifest.synthetic ? a.runner === 'scripted' : realRunners.includes(a.runner)) &&
+          validRunner(a, p.manifest.synthetic) &&
           byId(a.jobId.split('.')[0]) &&
           /^[a-zA-Z0-9_-]+\.(?:(reader|selector)\.1|(brief|profile|examples)\.[123])$/.test(
             a.jobId,
