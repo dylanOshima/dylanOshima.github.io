@@ -12,7 +12,7 @@ The site uses this directory directly. Keep it alongside `src/` when copying the
 | Fixed, animated background | Let the home drawing settle once. Use a still in reading headers and at a smaller scale on booking. Keep interactive drawing in the lab. | [Base](../src/layouts/Base.astro), [post layout](../src/layouts/Post.astro) and [harmonograph widget](../src/widgets/harmonograph/index.ts) |
 | Three large justified navigation labels | Bio, Blog, Work and Lab. Give the current page a filled selection and a distinct keyboard focus indicator. | [Base](../src/layouts/Base.astro) |
 | Google Fonts stylesheet in the page head | Bundle Karla, Lato and Ubuntu Mono locally with Fontsource | [Package dependencies](../package.json) |
-| Age, location and university introduction | Rotate the welcome, introduce Dylan once and point readers to [the publishing example](../content/pages/work.md) at `/work/#publishing-from-obsidian` | [Home](../src/pages/index.astro) and [Bio](../content/pages/bio.md) |
+| Age, location and university introduction | Rotate the welcome, introduce Dylan once and point readers to [the publishing steps](../README.md#publish) on GitHub | [Home](../src/pages/index.astro) and [Bio](../content/pages/bio.md) |
 | Previous gradient icon | Use the white and spectrum [square D](assets/logo-mark.svg) for raster exports | [Favicon directory](../public/favicon/) |
 
 ## Maintain the assets
@@ -25,7 +25,7 @@ The site uses this directory directly. Keep it alongside `src/` when copying the
 
 Run `npm run check`, `npm test` and `npm run build` from the repository root. Then inspect the following on a phone and a wide screen.
 
-- On Home, follow the publishing example to its heading. Check all four navigation destinations and return with the wordmark.
+- On Home, follow the Obsidian link to the Publish section of the GitHub README. Check all four navigation destinations and return with the wordmark.
 - Open a long article. Check that the drawing stays clear of the title and body at 200% zoom. Check the lab widget separately with reduced motion enabled.
 - With test availability, tab through meeting length, date and time. Make sure the selected item remains distinguishable from the focused one. Stop before sending a real request.
 - Check the privacy link and confirm that the browser loads the fonts from the site itself.

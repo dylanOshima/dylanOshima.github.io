@@ -187,14 +187,22 @@ describe('Fine Line home page', () => {
   const styles = () => [...html('').matchAll(/href="(\/_astro\/[^"]+\.css)"/g)]
     .map((m) => readFileSync(join(out, m[1]!), 'utf8')).join('\n');
 
-  it('introduces Dylan and links to the published project and experiment', () => {
+  it('introduces Dylan and links to the publishing instructions and experiment', () => {
     const home = html('');
     expect(home).toContain('id="welcome-msg"');
     expect(home).toContain('I’m Dylan R. Oshima.');
     expect(home).toContain('I build software and write about the decisions behind it.');
-    expect(home).toContain('href="/work/#publishing-from-obsidian"');
-    expect(html('work')).toContain('<h2 id="publishing-from-obsidian">Publishing from Obsidian</h2>');
+    expect(home).toContain('href="https://github.com/dylanOshima/dylanOshima.github.io/blob/main/README.md#publish"');
+    expect(home).toContain('How I publish this site from Obsidian');
     expect(home).toContain('href="/lab/harmonograph-playground/"');
+  });
+
+  it('links Bio to current and earlier experience on Work', () => {
+    expect(html('bio')).toContain('href="/work/"');
+    const work = html('work');
+    expect(work).toContain('I’m a software engineer based in London. I work at Meta.');
+    expect(work).toContain('<h2 id="earlier-experience">Earlier experience</h2>');
+    expect(work).not.toMatch(/<h2[^>]*>(Publishing from Obsidian|Harmonograph)<\/h2>/);
   });
 
   it('includes Lab in the main navigation and marks the active section', () => {
