@@ -1,0 +1,101 @@
+---
+import Base from '../../layouts/Base.astro';
+import { edition } from '../../lib/reverse/edition';
+import '../../styles/reverse.css';
+
+export const title = 'Reverse-Turing Test';
+export const description = 'Spot the robot in twelve pairs of passages. Get the answers at the end.';
+export const meta = edition ? { title, date: '2026-12-30', description } : undefined;
+---
+
+<Base {title} {description}>
+  <h1 slot="heading">{title}</h1>
+  {!edition ? (
+    <p>This experiment is currently unavailable.</p>
+  ) : (
+    <article id="reverse" class="prose">
+      {edition.synthetic && <strong class="eyebrow">Synthetic practice · Both passages are invented</strong>}
+      <p role="status" id="notice"></p>
+      <section id="play">
+        <h2>Spot the robot.</h2>
+        <p>
+          {edition.synthetic
+            ? 'One passage stands in for a published work. The other plays the robot. Try the controls with these short scripted scenes.'
+            : 'One passage is from a published work. A language model wrote the other from the same facts. Can you tell which one the model wrote?'}
+        </p>
+        <p class="eyebrow">12 rounds · Answers at the end</p>
+        <button disabled id="begin">
+          Start
+        </button>
+        <noscript>Enable JavaScript to play.</noscript>
+        <details>
+          <summary>How it works</summary>
+          <p>
+            The robot gets a brief for six rounds. For the other six it also gets examples and a writing
+            profile. Each author appears four times. A coin flip decides which side the robot takes each time.
+          </p>
+          {edition.synthetic && (
+            <p>This preview simulates both methods. Neither passage is a human sample.</p>
+          )}
+          <p>
+            Known works may have appeared in model training. The answers are in static files anyone can
+            inspect.
+          </p>
+        </details>
+      </section>
+      <details id="privacy">
+        <summary>Saved only in this browser</summary>
+        <p>
+          Answers and notes stay here. Clearing results keeps a list of excerpt IDs seen here, even if you
+          left before answering. Erasing everything loses repeat detection. No history is shared across
+          devices.
+        </p>
+        <button class="quiet" id="clear">
+          Clear results
+        </button>
+        <button class="quiet" id="erase">
+          Erase all local game data
+        </button>
+      </details>
+      <template id="choices">
+        <form autocomplete="off">
+          <fieldset id="choose">
+            <legend>Which passage did the robot write?</legend>
+            {['A', 'B'].map((side) => (
+              <label class="pick">
+                <input type="radio" name="choice" value={side} required /> {side}
+              </label>
+            ))}
+          </fieldset>
+          <label>
+            Confidence (optional)
+            <select name="confidence">
+              <option value="">Unsure</option>
+              {Array.from({ length: 11 }, (_, i) => 50 + i * 5).map((v) => (
+                <option value={v}>{v}%</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            What gave it away?
+            <textarea name="note" rows="2" maxlength="4000" placeholder="Optional"></textarea>
+          </label>
+          <label>
+            <input type="checkbox" name="recognised" /> I recognise the{' '}
+            {edition.synthetic ? 'sample' : 'published passage'}
+          </label>
+          <button>Lock in and continue</button>
+        </form>
+      </template>
+    </article>
+  )}
+</Base>
+<script>
+  if (document.querySelector('#reverse')) {
+    import('../../lib/reverse/game')
+      .then((m) => m.start())
+      .catch(() => {
+        document.querySelector('#notice')!.textContent = 'Could not load this edition. Reload to try again.';
+      });
+  }
+</script>

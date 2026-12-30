@@ -47,6 +47,16 @@ describe('astro build', () => {
     expect(existsSync(join(out, 'rss.xml'))).toBe(true);
   });
 
+  it('lists the Reverse-Turing Test only with a public edition', () => {
+    const route = 'lab/reverse-turing-test';
+    const selected = !!process.env.REVERSE_PACK || existsSync('src/data/reverse-approved.json');
+    expect(html('lab').includes('href="/' + route + '/"')).toBe(selected);
+    expect(html(route).includes('currently unavailable')).toBe(!selected);
+    const pack = JSON.parse(readFileSync(join(out, route, 'edition.json'), 'utf8'));
+    if (selected) expect(pack.synthetic).toBe(false);
+    else expect(pack).toBeNull();
+  });
+
   it('links to the meeting page and keeps its script local', () => {
     const loader = /book\.astro[^"']*\.js/;
     expect(html('book')).toMatch(loader);
@@ -93,7 +103,7 @@ describe('astro build', () => {
     // Build the opposite setting in isolation, leaving the actual site untouched.
     const root = mkdtempSync(join(tmpdir(), 'dro-launch-'));
     try {
-      for (const file of ['src', 'content', 'brand', 'astro.config.mjs', 'package.json', 'tsconfig.json']) {
+      for (const file of ['src', 'skills/capture-writing-style/public.mjs', 'content', 'brand', 'astro.config.mjs', 'package.json', 'tsconfig.json']) {
         cpSync(file, join(root, file), { recursive: true });
       }
       symlinkSync(join(process.cwd(), 'node_modules'), join(root, 'node_modules'), 'junction');
