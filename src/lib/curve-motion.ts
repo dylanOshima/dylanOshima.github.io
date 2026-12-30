@@ -1,6 +1,6 @@
 import { curveSource, curveSvg } from './curve';
 
-export function mountCurve(image: HTMLImageElement, toggle: HTMLButtonElement | null) {
+export function mountCurve(image: HTMLImageElement) {
   const svg = curveSvg(Math.random() * 10000);
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const mode = image.dataset.curve;
@@ -19,9 +19,9 @@ export function mountCurve(image: HTMLImageElement, toggle: HTMLButtonElement | 
     window.addEventListener('pagehide', finish, options);
   }
 
-  if (mode !== 'home' || !toggle || !Element.prototype.animate) return;
+  if (mode !== 'home' || !Element.prototype.animate) return;
 
-  // Only the local model supplies markup. A live path lets pause hold the exact frame.
+  // Only the local model supplies markup.
   const drawing = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
   const path = drawing.querySelector('path');
   if (!path) return;
@@ -31,7 +31,6 @@ export function mountCurve(image: HTMLImageElement, toggle: HTMLButtonElement | 
   image.replaceWith(frame);
   frame.append(image, drawing);
 
-  let paused = false;
   let loop: Animation | undefined;
   function update() {
     if (!motion.matches) {
@@ -39,7 +38,7 @@ export function mountCurve(image: HTMLImageElement, toggle: HTMLButtonElement | 
       loop = undefined;
       return;
     }
-    if (paused || document.hidden) {
+    if (document.hidden) {
       loop?.pause();
       return;
     }
@@ -55,19 +54,9 @@ export function mountCurve(image: HTMLImageElement, toggle: HTMLButtonElement | 
     ], { duration: 3600, easing: 'ease-in-out', iterations: Infinity, direction: 'alternate' });
   }
 
-  const sync = () => {
-    toggle.hidden = !motion.matches;
-    toggle.toggleAttribute('data-paused', paused);
-    toggle.setAttribute('aria-label', paused ? 'Resume harmonograph' : 'Pause harmonograph');
-    update();
-  };
-  toggle.addEventListener('click', () => {
-    paused = !paused;
-    sync();
-  });
-  motion.addEventListener('change', sync);
-  document.addEventListener('visibilitychange', sync);
+  motion.addEventListener('change', update);
+  document.addEventListener('visibilitychange', update);
   window.addEventListener('pagehide', () => loop?.pause());
-  window.addEventListener('pageshow', sync);
-  sync();
+  window.addEventListener('pageshow', update);
+  update();
 }

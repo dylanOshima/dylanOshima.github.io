@@ -8,31 +8,8 @@ const { home } = Astro.props;
 const mode = home ? 'home' : /^\/work\/?$/.test(Astro.url.pathname) ? 'work' : 'still';
 ---
 <img src={plot} alt="" width="978" height="1047" data-curve={mode} />
-{home && (
-  <button type="button" data-curve-toggle hidden aria-label="Pause harmonograph">
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-      <path class="pause" d="M3 2h3.5v12H3zm6.5 0H13v12H9.5z" />
-      <path class="play" d="M3 1.5 14 8 3 14.5Z" />
-    </svg>
-  </button>
-)}
 
 <style>
-  button {
-    width: 2rem;
-    height: 2rem;
-    margin-right: var(--space-2);
-    padding: 0;
-    border: 1px solid var(--color-rule);
-    border-radius: 50%;
-    background: var(--color-paper);
-    color: var(--color-link);
-    vertical-align: middle;
-    cursor: pointer;
-  }
-  button:hover { border-color: currentColor; }
-  svg { display: block; margin: auto; }
-  button:not([data-paused]) .play, button[data-paused] .pause { display: none; }
   /* Keep the image as the sizing reference for the live SVG. */
   :global(.curve-frame) { display: flow-root; position: relative; }
   :global(.curve-frame > img) { visibility: hidden; margin-bottom: 0 !important; }
@@ -44,5 +21,5 @@ const mode = home ? 'home' : /^\/work\/?$/.test(Astro.url.pathname) ? 'work' : '
   import { mountCurve } from '../lib/curve-motion';
 
   const image = document.querySelector<HTMLImageElement>('img[data-curve]');
-  if (image) mountCurve(image, document.querySelector<HTMLButtonElement>('[data-curve-toggle]'));
+  if (image) mountCurve(image);
 </script>

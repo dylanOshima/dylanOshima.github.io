@@ -22,11 +22,10 @@ function setup(mode: string, allowed = true) {
   Object.defineProperty(Element.prototype, 'animate', { configurable: true, value: animate });
   const image = document.createElement('img');
   image.dataset.curve = mode;
-  const button = document.createElement('button');
-  document.body.append(image, button);
-  mountCurve(image, mode === 'home' ? button : null);
+  document.body.append(image);
+  mountCurve(image);
   return {
-    image, button, animation, animate,
+    image, animation, animate,
     visibility(value: boolean) {
       hidden.mockReturnValue(value);
       document.dispatchEvent(new Event('visibilitychange'));
@@ -38,35 +37,30 @@ function setup(mode: string, allowed = true) {
   };
 }
 
-it('resumes the same loop on return unless explicitly paused', () => {
-  const { button, animation, animate, visibility } = setup('home');
-  expect(animate).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ iterations: Infinity }));
+it('resumes the same loop on return', () => {
+  const { animation, animate, visibility } = setup('home');
+  expect(animate).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ duration: 3600, iterations: Infinity, direction: 'alternate' }));
   visibility(true);
   expect(animation.pause).toHaveBeenCalled();
   visibility(false);
   expect(animation.play).toHaveBeenCalledTimes(1);
-  button.click();
-  expect(button.getAttribute('aria-label')).toBe('Resume harmonograph');
-  visibility(true);
-  visibility(false);
-  expect(animation.play).toHaveBeenCalledTimes(1);
-  button.click();
+  window.dispatchEvent(new Event('pagehide'));
+  expect(animation.pause).toHaveBeenCalledTimes(2);
+  window.dispatchEvent(new Event('pageshow'));
   expect(animation.play).toHaveBeenCalledTimes(2);
   expect(animate).toHaveBeenCalledTimes(1);
 });
 
-it('shows the whole trace at reduced motion and preserves user pause', () => {
-  const { button, animate, animation, preference } = setup('home', false);
+it('shows the whole trace at reduced motion and restores motion on the same path', () => {
+  const { animate, animation, preference } = setup('home', false);
   const path = document.querySelector('path');
   expect(path).toBeTruthy();
-  expect(button.hidden).toBe(true);
   expect(animate).not.toHaveBeenCalled();
   preference(true);
-  button.click();
   preference(false);
   expect(animation.cancel).toHaveBeenCalled();
   preference(true);
-  expect(animate).toHaveBeenCalledTimes(1);
+  expect(animate).toHaveBeenCalledTimes(2);
   expect(document.querySelector('path')).toBe(path);
 });
 

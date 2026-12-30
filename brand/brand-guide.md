@@ -41,7 +41,7 @@ Leave half the letter height clear around the unpadded wordmark. Use it at least
 
 The [harmonograph](assets/harmonograph.svg) is the main colour in a page of ink and white paper. Let the setting determine its size.
 
-- **Home.** Pair the curve with the introduction. Loop the drawing with a pause and resume control. Leave room for the greeting to change language.
+- **Home.** Pair the curve with the introduction. Loop the drawing without playback controls. Leave room for the greeting to change language.
 - **Reading.** Keep the title and drawing in one row. Draw the curve once on Work and keep it still on other reading pages. End the illustration before the first paragraph.
 - **Booking.** Reduce the plot to a small signature. Keep the controls, labels and calendar on solid paper.
 - **Lab.** The experiment can take centre stage. Keep animation controls close to the experiment.
