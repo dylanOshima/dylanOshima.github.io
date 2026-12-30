@@ -1,3 +1,5 @@
+import '../../styles/robot-reveal.css';
+
 type Side = 'A' | 'B';
 
 export function cards(
@@ -8,7 +10,8 @@ export function cards(
 ): HTMLElement {
   const grid = document.createElement('div');
   grid.className = 'passages';
-  const animate = !reveal && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const animate = !reveal && motion;
   const skip = document.createElement('button');
   const updates: ((fraction: number) => void)[] = [];
   let frame: number;
@@ -32,6 +35,17 @@ export function cards(
     body.textContent = passage;
     if (reveal) {
       heading.textContent += side === reveal.robotSide ? ' · Robot' : ' · Reference';
+      if (side === reveal.robotSide) {
+        sheet.classList.add('robot');
+        const machine = document.createElement('span');
+        machine.className = 'machine';
+        machine.textContent = passage;
+        body.replaceChildren(machine);
+        if (motion) {
+          body.classList.add('scanning');
+          body.dataset.ink = passage;
+        }
+      }
       if (side === reveal.chosenSide) {
         heading.textContent += ' · Your choice';
         sheet.classList.add('chosen');
