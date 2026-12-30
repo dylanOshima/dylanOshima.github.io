@@ -1,4 +1,4 @@
-# Reverse-Turing Test guesses
+# Writer Detector guesses
 
 The site requests counts on each reveal. A reader can explicitly include that round’s guess with an initially unchecked box. The client sends a one-byte body (`1` for correct or `0` for incorrect) only after saving an eligible first answer. Refresh, stale submissions, practice, repeats, unknown history, Do Not Track, Global Privacy Control and site counting opt-outs never add a guess. Synthetic previews make no requests.
 
@@ -16,7 +16,7 @@ npm run preview -- --host 127.0.0.1 --port 4535
 node votes/preview.mjs
 ```
 
-Open http://localhost:4534/lab/reverse-turing-test/. The last command proxies Astro and runs the Worker logic using an in-memory SQLite database without the edge rate limiter. Restart it after changing editions. Counts disappear on restart.
+Open http://localhost:4534/lab/writer-detector/. The last command proxies Astro and runs the Worker logic using an in-memory SQLite database without the edge rate limiter. Restart it after changing editions. Counts disappear on restart.
 
 ## Production prerequisites
 

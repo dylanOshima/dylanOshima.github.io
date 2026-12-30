@@ -13,6 +13,6 @@ async function selected() {
   } catch {
     // Never include the candidate or Zod issues in build output.
   }
-  throw Error('Missing, invalid or unapproved Reverse-Turing Test edition');
+  throw Error('Missing, invalid or unapproved Writer Detector edition');
 }
 export const edition = await selected();

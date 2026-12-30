@@ -1,4 +1,1 @@
-import { edition } from '../../../lib/reverse/edition';
-export function GET() {
-  return Response.json(edition);
-}
+export { GET } from '../writer-detector/edition.json';
