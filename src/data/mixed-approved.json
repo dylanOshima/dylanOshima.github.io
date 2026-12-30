@@ -1,0 +1,395 @@
+{
+  "schemaVersion": 1,
+  "packId": "mixed-essay-01",
+  "revision": "4c21991534539aba0119351573be802415648a8da0861e0db2b50d8924c51b56",
+  "model": "GPT-6.3 Astra",
+  "generatedAt": "2026-12-30T18:20:47.206Z",
+  "methodNotes": "Matched briefs and generation settings. Public works may have appeared in model training. Some excerpts share a work, so those rounds may not be independent.",
+  "synthetic": false,
+  "items": [
+    {
+      "itemId": "3870328608c2afa4437f9bedfc68187e4232c3b623b83a4cd1e725407258fc70",
+      "excerptId": "fd1bd56ebebbdd3e289eb229a0b1f0e0b2057683c0ecc6920df164b6c7788035",
+      "authorId": "phi0",
+      "authorName": "David Hume",
+      "workId": "david-hume_an-enquiry-concerning-human-understanding",
+      "title": "An Enquiry Concerning Human Understanding",
+      "edition": "Standard Ebooks, 13d5bae33919",
+      "locator": "chapter-12, paragraph 34",
+      "attribution": "David Hume · Standard Ebooks",
+      "rights": "Public domain original English text in the UK and US. Standard Ebooks contributions dedicated under CC0.",
+      "url": "https://github.com/standardebooks/david-hume_an-enquiry-concerning-human-understanding/blob/13d5bae33919925dbbafbb81debc18bcaf6dbb49/src/epub/text/chapter-12.xhtml",
+      "approved": true,
+      "original": [
+        "Morals and criticism are not so properly objects of the understanding as of taste and sentiment. Beauty, whether moral or natural, is felt, more properly than perceived. Or if we reason concerning it, and endeavour to fix its standard, we regard a new fact, to wit, the general tastes of mankind, or some such fact, which may be the object of reasoning and enquiry."
+      ],
+      "variants": {
+        "brief": {
+          "runId": "f904973fde81aa99ed7796089cbdffec340efab199fd3122f915ab5e0b1ece96",
+          "paragraphs": [
+            "In morals and in criticism we judge more by taste and sentiment than by the understanding. Beauty, whether moral or natural, we rather feel than perceive. When we reason concerning beauty, and endeavour to settle a standard of it, we pass to another question, and enquire wherein the tastes of men agree, or examine some like matter of fact which falls within the province of reason."
+          ]
+        },
+        "profile": {
+          "runId": "b88135d683f2241e73486c5cee9a1449c556f77afb23b2762bf8d05328b36f0b",
+          "paragraphs": [
+            "In morals and criticism we judge more by taste and sentiment than by the understanding, and we rather feel than perceive the beauties of morals and of nature. When we reason upon beauty, and endeavour to fix its standard, we enter upon another enquiry, concerning the agreement of men in their preferences, or some like matter of fact within the province of reason."
+          ],
+          "profileVersion": "essay1"
+        }
+      }
+    },
+    {
+      "itemId": "7cd25d613afb6e96701ab5cb7e71c9deab7b8cdfce81deb2b394bb95e960a142",
+      "excerptId": "e4f9a442abafb1eb36b651b4b27cf10402099c66114931d41afb5c0ffc77d4dc",
+      "authorId": "phi0",
+      "authorName": "David Hume",
+      "workId": "david-hume_an-enquiry-concerning-human-understanding",
+      "title": "An Enquiry Concerning Human Understanding",
+      "edition": "Standard Ebooks, 13d5bae33919",
+      "locator": "chapter-5, paragraph 8",
+      "attribution": "David Hume · Standard Ebooks",
+      "rights": "Public domain original English text in the UK and US. Standard Ebooks contributions dedicated under CC0.",
+      "url": "https://github.com/standardebooks/david-hume_an-enquiry-concerning-human-understanding/blob/13d5bae33919925dbbafbb81debc18bcaf6dbb49/src/epub/text/chapter-5.xhtml",
+      "approved": true,
+      "original": [
+        "Without the influence of custom, we should be entirely ignorant of every matter of fact beyond what is immediately present to the memory and senses. We should never know how to adjust means to ends, or to employ our natural powers in the production of any effect. There would be an end at once of all action, as well as of the chief part of speculation."
+      ],
+      "variants": {
+        "brief": {
+          "runId": "92e9df124e9f02a37e0c98a567b1a7aed3432001b94253242c55f5990763c222",
+          "paragraphs": [
+            "Were we destitute of habit, our knowledge of matters of fact would extend no farther than our immediate remembrance or perception of them. We should never know by what means to attain our ends, nor how to employ the faculties we have from nature to produce any effect whatever. All action and the greater part of our speculations would immediately cease."
+          ]
+        },
+        "profile": {
+          "runId": "471a0fba2d977df80c8fca610f260171c833e726164aff910df798d8b1edbf09",
+          "paragraphs": [
+            "Were we destitute of habit, our knowledge of matters of fact would extend no farther than our immediate perception or remembrance. We should never know by what means to attain our ends, nor how to employ our natural faculties in the production of any effect. All our actions, and the greater part of our speculations, would at once be at an end."
+          ],
+          "profileVersion": "essay1"
+        }
+      }
+    },
+    {
+      "itemId": "b7ca76a553cc0d1e76147ffa35c82cd7c707ecb26298c04ace870ac512a53776",
+      "excerptId": "c0fc32b930d8149fd3ecaa34b2b27ea2c4605943d5ff87cc315ba9d81b8576f2",
+      "authorId": "phi1",
+      "authorName": "Ralph Waldo Emerson",
+      "workId": "ralph-waldo-emerson_essays_history",
+      "title": "History",
+      "edition": "Standard Ebooks, f548b7063f2e",
+      "locator": "history, paragraph 17",
+      "attribution": "Ralph Waldo Emerson · Standard Ebooks",
+      "rights": "Public domain original English text in the UK and US. Standard Ebooks contributions dedicated under CC0.",
+      "url": "https://github.com/standardebooks/ralph-waldo-emerson_essays/blob/f548b7063f2efaabd86b9f809d22f893e561aa10/src/epub/text/history.xhtml",
+      "approved": true,
+      "original": [
+        "Everyone must have observed faces and forms which, without any resembling feature, make a like impression on the beholder. A particular picture or copy of verses, if it do not awaken the same train of images, will yet superinduce the same sentiment as some wild mountain walk, although the resemblance is nowise obvious to the senses, but is occult and out of the reach of the understanding. Nature is an endless combination and repetition of a very few laws. She hums the old well-known air through innumerable variations."
+      ],
+      "variants": {
+        "brief": {
+          "runId": "855887a8c12ce5fe24717d44347eec3358100ac0297642725cb569aed4391663",
+          "paragraphs": [
+            "Every one, I suppose, has remarked how much alike we are impressed by two faces, or by two human forms, which have not a single feature in common. A picture or a poem may give us the very feeling of a walk through a wild mountainous country, though it presents to the mind quite another set of images. The resemblance in such cases escapes our senses and passes our comprehension. By ever new combinations of a few laws Nature produces an endless variety."
+          ]
+        },
+        "profile": {
+          "runId": "0b02eae6efdd0c9f8c08ea3520eac158cdd8ef47d50365c2a2791a6382961420",
+          "paragraphs": [
+            "We have all, I suppose, remarked how nearly the same impression is made upon us by faces and figures which have no one feature in common. A picture or a poem may revive in us the feeling of a ramble through a wild mountain country, though it presents to the mind quite another train of images. The resemblance here escapes our senses, and wherein it consists is beyond our comprehension. Nature produces an endless variety by combining a few laws over and over again."
+          ],
+          "profileVersion": "essay1"
+        }
+      }
+    },
+    {
+      "itemId": "792ffa9ffd66c7994f7255ff8ff25e84cec9980bc52e805459fdca220108bd80",
+      "excerptId": "c0fec90e396013d8bc1a1278a8fcede835e51750fb5def9d1f7d085589e99527",
+      "authorId": "phi1",
+      "authorName": "Ralph Waldo Emerson",
+      "workId": "ralph-waldo-emerson_essays_intellect",
+      "title": "Intellect",
+      "edition": "Standard Ebooks, f548b7063f2e",
+      "locator": "intellect, paragraph 7",
+      "attribution": "Ralph Waldo Emerson · Standard Ebooks",
+      "rights": "Public domain original English text in the UK and US. Standard Ebooks contributions dedicated under CC0.",
+      "url": "https://github.com/standardebooks/ralph-waldo-emerson_essays/blob/f548b7063f2efaabd86b9f809d22f893e561aa10/src/epub/text/intellect.xhtml",
+      "approved": true,
+      "original": [
+        "If we consider what persons have stimulated and profited us, we shall perceive the superiority of the spontaneous or intuitive principle over the arithmetical or logical. The first contains the second, but virtual and latent. We want in every man a long logic; we cannot pardon the absence of it, but it must not be spoken. Logic is the procession or proportionate unfolding of the intuition; but its virtue is as silent method; the moment it would appear as propositions and have a separate value it is worthless."
+      ],
+      "variants": {
+        "brief": {
+          "runId": "f421d150526eadc9a19f94d69b360d205f4def6028fb5e82359f166662309420",
+          "paragraphs": [
+            "When we recall those to whom we owe inspiration and aid, we perceive the superiority of spontaneous insight to calculation or logical reasoning. In intuition the power of reasoning lies implicit. We expect every man to be able to sustain a train of reasoning, and deem his inability inexcusable, yet we expect him to leave it unspoken. Logic unfolds our insight step by step, in proportion to its compass. As a tacit method we prize it, but it loses all value the moment it takes the form of express propositions claiming a worth of their own."
+          ]
+        },
+        "profile": {
+          "runId": "ae9b230b79499302b46b5f1626443fe49dc25da158a1b3d4f9cfecf8501bd08b",
+          "paragraphs": [
+            "When we consider who they are that inspire and help us, we perceive how far spontaneous insight excels calculation or logical reasoning. In intuition lies the germ of logic. We expect of every man that he can pursue a long train of reasoning, and hold the want of this power inexcusable, yet we expect him to keep his reasoning to himself. Logic unfolds the intuition step by step, in proportion to its fulness. Its value as a tacit method vanishes the moment it takes the form of propositions claiming a worth of their own."
+          ],
+          "profileVersion": "essay1"
+        }
+      }
+    },
+    {
+      "itemId": "1af14a03782b47d85a01fe3e61dd2f493b14650c1a04f190fac8e11592952b2e",
+      "excerptId": "d033f23bdadbd72c5587ab81d8b0eca3b090cc116ba39e50715ea9dc4d427bfe",
+      "authorId": "phi2",
+      "authorName": "William James",
+      "workId": "william-james_pragmatism",
+      "title": "Pragmatism",
+      "edition": "Standard Ebooks, 0a04c1d82b0d",
+      "locator": "chapter-4, paragraph 12",
+      "attribution": "William James · Standard Ebooks",
+      "rights": "Public domain original English text in the UK and US. Standard Ebooks contributions dedicated under CC0.",
+      "url": "https://github.com/standardebooks/william-james_pragmatism/blob/0a04c1d82b0d4c736f341f4e4d5ba417b82028a8/src/epub/text/chapter-4.xhtml",
+      "approved": true,
+      "original": [
+        "Even grains of sand hang together through the space in which they are embedded, and if you can in any way move through such space, you can pass continuously from number one of them to number two. Space and time are thus vehicles of continuity, by which the world’s parts hang together. The practical difference to us, resultant from these forms of union, is immense. Our whole motor life is based upon them."
+      ],
+      "variants": {
+        "brief": {
+          "runId": "21087c1efb52ec1ea4dece90c2496395cdd2cbbca19cca4af4d25eda343b3572",
+          "paragraphs": [
+            "Even the separate grains of sand are connected by the very space they occupy. If you can by any means traverse that space, you can pass from one grain to another without a break. Space and time thus bind the parts of the world together by the continuity they afford. The practical consequences of these connexions are immense for us, since every bodily movement we make depends upon them."
+          ]
+        },
+        "profile": {
+          "runId": "e9183aad3851a328a95a3879446b735b5058fbf17d9bdf46ea20e783b832fef6",
+          "paragraphs": [
+            "Even separate grains of sand are joined by the space they occupy. If by any means you can travel through that space, you can pass without a break from one grain to another. By their continuity, then, space and time bind the parts of our world together. Of what enormous practical consequence these connexions are to us you may judge when you consider that every bodily movement we make depends upon them."
+          ],
+          "profileVersion": "essay1"
+        }
+      }
+    },
+    {
+      "itemId": "64646d59e49bd734ab3ab396493e82648c2262da1c9ccebdc2386aa3a58901f9",
+      "excerptId": "b46bc5ec998ad970f0d20f87ede5ad2409b484d9284fb87bfe0faefa0e92c0ef",
+      "authorId": "phi2",
+      "authorName": "William James",
+      "workId": "william-james_pragmatism",
+      "title": "Pragmatism",
+      "edition": "Standard Ebooks, 0a04c1d82b0d",
+      "locator": "chapter-8, paragraph 27",
+      "attribution": "William James · Standard Ebooks",
+      "rights": "Public domain original English text in the UK and US. Standard Ebooks contributions dedicated under CC0.",
+      "url": "https://github.com/standardebooks/william-james_pragmatism/blob/0a04c1d82b0d4c736f341f4e4d5ba417b82028a8/src/epub/text/chapter-8.xhtml",
+      "approved": true,
+      "original": [
+        "To unreflecting men the possible means a sort of third estate of being, less real than existence, more real than nonexistence, a twilight realm, a hybrid status, a limbo into which and out of which realities ever and anon are made to pass. Such a conception is of course too vague and nondescript to satisfy us. Here, as elsewhere, the only way to extract a term’s meaning is to use the pragmatic method on it. When you say that a thing is possible, what difference does it make?"
+      ],
+      "variants": {
+        "brief": {
+          "runId": "7fda4dda03dde59b08ff8756b2e31ec8e698627d3d31c7ae39454680f8fd5add",
+          "paragraphs": [
+            "If you and I give the matter little thought, we fancy that possibility is a sort of middle state between existence and non-existence. A possible thing has, in our eyes, less reality than a thing which exists, but more than one which does not. We imagine real things passing now and then into this state and out of it again. But all this is too vague to satisfy us. Our only way of getting at the meaning of this term, as of any other, is to ask what practical difference it makes to call a thing possible."
+          ]
+        },
+        "profile": {
+          "runId": "d98d3c56ee4ec0f03b80a7dd7ecad5aa10d5a17416dd570d6eb65e6f69c72c71",
+          "paragraphs": [
+            "When we give the matter little thought, we take possibility for a state between existence and non-existence. A possible thing has for us less reality than one that exists, though more than one that doesn’t. Real things, we fancy, pass at times into this state and out of it again. But the account is too vague to satisfy us. Our only way of clearing up the meaning of possibility, as of any term, is to ask you what difference it makes in practice to call a thing possible."
+          ],
+          "profileVersion": "essay1"
+        }
+      }
+    },
+    {
+      "itemId": "deae6686723b10598512854082037f26fbe10860cee1838fdb72d94548d792c8",
+      "excerptId": "e4fc8792da885703a8abf745109c736bd7a100ba8e1a04d748b5276dbb45e34f",
+      "authorId": "a0",
+      "authorName": "Anthony Trollope",
+      "workId": "anthony-trollope_doctor-thorne",
+      "title": "Doctor Thorne",
+      "edition": "Standard Ebooks, 2bb089ed2a1a",
+      "locator": "chapter-7, paragraph 81",
+      "attribution": "Anthony Trollope · Standard Ebooks",
+      "rights": "Original English text in the public domain in the UK (author died 1882) and US (published before 1930). Standard Ebooks contributions dedicated under CC0 1.0.",
+      "url": "https://github.com/standardebooks/anthony-trollope_doctor-thorne/blob/2bb089ed2a1a48cc25ef07b7adba19df8cd2252f/src/epub/text/chapter-7.xhtml",
+      "approved": true,
+      "original": [
+        "And so the doctor walked backwards and forwards through the garden, slowly, thinking now with some earnestness what if, after all, he had been wrong about his niece? What if by endeavouring to place her in the position of a lady, he had falsely so placed her, and robbed her of all legitimate position? What if there was no rank of life to which she could now properly attach herself?"
+      ],
+      "variants": {
+        "brief": {
+          "runId": "a4a2d9ceb0c149760d7e8d787ad32d4c1ef66c0d3dbb78b6fae85351b293c2c2",
+          "paragraphs": [
+            "As the doctor paced slowly up and down the garden, he began seriously to consider whether he had not been mistaken in his estimate of his niece. In his endeavour to secure to her the position of a lady, had he, by giving her a place in society to which she had no claim, deprived her of all right to a place anywhere? To what class could she now be said to belong?"
+          ]
+        },
+        "profile": {
+          "runId": "393d5141263c6cb7d913cd05bbf25af31f88f53a3d85d801b12ba7fe8b29fb08",
+          "paragraphs": [
+            "As the doctor paced slowly up and down the garden, he began to consider seriously whether he had not misjudged his niece. He had endeavoured to secure for her the position of a lady. Had he, in giving her a place to which she had no title, deprived her of all title to a place in society? To what class could she now be said to belong?"
+          ],
+          "profileVersion": "p1"
+        }
+      }
+    },
+    {
+      "itemId": "b45028635126fe66ad4ccfb208e6989b815afb2ac0a7eb3512a8d66408882667",
+      "excerptId": "0177daa4df2e376b64fed2e207d304a8fba9f450f3b7bf46500b6d6dc2527e78",
+      "authorId": "a0",
+      "authorName": "Anthony Trollope",
+      "workId": "anthony-trollope_doctor-thorne",
+      "title": "Doctor Thorne",
+      "edition": "Standard Ebooks, 2bb089ed2a1a",
+      "locator": "chapter-41, paragraph 57",
+      "attribution": "Anthony Trollope · Standard Ebooks",
+      "rights": "Original English text in the public domain in the UK (author died 1882) and US (published before 1930). Standard Ebooks contributions dedicated under CC0 1.0.",
+      "url": "https://github.com/standardebooks/anthony-trollope_doctor-thorne/blob/2bb089ed2a1a48cc25ef07b7adba19df8cd2252f/src/epub/text/chapter-41.xhtml",
+      "approved": true,
+      "original": [
+        "The squire sat looking at him, hardly knowing how to proceed. It seemed to him, that the fact of a young man and a young lady being in love with each other was not a thing to be left to arrange itself, particularly, seeing the rank of life in which they were placed. But the doctor seemed to be of a different opinion."
+      ],
+      "variants": {
+        "brief": {
+          "runId": "a2e9a87f588e90d588cc749cf049b6bbd0f22b9e51dbcc5c8f1b7ffe542b0328",
+          "paragraphs": [
+            "The squire sat watching the doctor, quite at a loss what to do next. Here were a young man and a young woman in love with one another, and surely it was a case for interference, more especially when one came to consider their respective stations in life. The doctor, however, seemed to be of a different opinion."
+          ]
+        },
+        "profile": {
+          "runId": "b1faf26abd2fae6b77c5676e00e93ecb0074d2fdfb00187cbb3d1953c32be678",
+          "paragraphs": [
+            "The squire sat looking at the doctor, and looked, perhaps, more decided than he felt, for he hardly knew what to do next. Here were a young man and a young woman in love with each other, and surely, considering especially their respective stations in life, it was a case for interference. The doctor, however, seemed to be of a different opinion."
+          ],
+          "profileVersion": "p1"
+        }
+      }
+    },
+    {
+      "itemId": "97bdf7b0185cf78c484f622aeaa3a94c9182871e14a8537b8830e52a82bbf089",
+      "excerptId": "eb0f440ba658dac8a224767f37bc39e08a6d8ad780380fa741b687472de3f69c",
+      "authorId": "a1",
+      "authorName": "Charles Dickens",
+      "workId": "charles-dickens_hard-times",
+      "title": "Hard Times",
+      "edition": "Standard Ebooks, 7f8b62267f9a",
+      "locator": "chapter-1-13, paragraph 43",
+      "attribution": "Charles Dickens · Standard Ebooks",
+      "rights": "Original English text in the public domain in the UK (author died 1870) and US (published before 1930). Standard Ebooks contributions dedicated under CC0 1.0.",
+      "url": "https://github.com/standardebooks/charles-dickens_hard-times/blob/7f8b62267f9a7619a96d5de3079d93712d895c08/src/epub/text/chapter-1-13.xhtml",
+      "approved": true,
+      "original": [
+        "Straightway she turned her eyes back to his corner, with the defiance of last night, and moving very cautiously and softly, stretched out her greedy hand. She drew a mug into the bed, and sat for a while considering which of the two bottles she should choose. Finally, she laid her insensate grasp upon the bottle that had swift and certain death in it, and, before his eyes, pulled out the cork with her teeth."
+      ],
+      "variants": {
+        "brief": {
+          "runId": "afb2b1224dc856184505875286d7d291a3318c287fd78d1a2b9bc55bace4506b",
+          "paragraphs": [
+            "She looked back at once towards his corner, with the same air of defiance she had worn the night before. Eagerly, but with great care to make no sound, she put out her hand, drew the mug into bed with her, and hesitated some time between the two bottles. Little did she know that the one she chose held a speedy and certain death for her. He watched her draw the cork with her teeth."
+          ]
+        },
+        "profile": {
+          "runId": "43eb57d9a26b5462c414470fb7d36dc6f7cbef5b3adea9f8ce373b471a5aa67b",
+          "paragraphs": [
+            "She looked back at once towards the man in his corner, with the same air of defiance as on the night before. Eagerly, but very softly and cautiously, she reached out her hand, drew the mug into bed, and was some time in choosing between the two bottles. Little dreaming of her danger, she chose the one that held swift and certain death for her. She had looked at him. He looked at her now, as she drew the cork with her teeth."
+          ],
+          "profileVersion": "p1"
+        }
+      }
+    },
+    {
+      "itemId": "3bbe0c9dc37b9dc70d7bddefa761473513345a567b5b725c17624ce308ab0a29",
+      "excerptId": "d15334c400e15c401bcdaf2977256149d954be7c4385d119c17ac5a99a037324",
+      "authorId": "a1",
+      "authorName": "Charles Dickens",
+      "workId": "charles-dickens_little-dorrit",
+      "title": "Little Dorrit",
+      "edition": "Standard Ebooks, 74740f0ad1ee",
+      "locator": "chapter-1-2, paragraph 109",
+      "attribution": "Charles Dickens · Standard Ebooks",
+      "rights": "Original English text in the public domain in the UK (author died 1870) and US (published before 1930). Standard Ebooks contributions dedicated under CC0 1.0.",
+      "url": "https://github.com/standardebooks/charles-dickens_little-dorrit/blob/74740f0ad1eef636c3bbba58311d5a183eeee6f4/src/epub/text/chapter-1-2.xhtml",
+      "approved": true,
+      "original": [
+        "Now, there were many stairs and passages that she had to traverse in passing from that part of the spacious house to the chamber she had secured for her own occupation. When she had almost completed the journey, and was passing along the gallery in which her room was, she heard an angry sound of muttering and sobbing. A door stood open, and within she saw the attendant upon the girl she had just left; the maid with the curious name."
+      ],
+      "variants": {
+        "brief": {
+          "runId": "f1c8d029a0f11800dc18b7322c215d5ea95ed32732cb015bd0a83f9f6d09ce43",
+          "paragraphs": [
+            "From the part of the great house in which she now was, she had many staircases to go up and down, and many passages to traverse, before she could reach the room she had secured for her own use. She was nearly there when she heard an angry muttering and a sound of sobbing in the gallery outside her room, and saw, through an open doorway, the maid with the singular name who waited on the girl she had just left."
+          ]
+        },
+        "profile": {
+          "runId": "bbb519e34e617de580c97710f518365bd65d995ee1b81199d80b1bf535054af4",
+          "paragraphs": [
+            "To get from the part of the great house in which she was, to the room she had secured for her own use, she had many a staircase to go up and down, and many a long corridor to traverse. She was near her journey’s end when she heard an angry muttering and a sobbing in the gallery outside her room, and saw, through an open doorway, the maid with the odd name who waited on the girl she had so lately left."
+          ],
+          "profileVersion": "p1"
+        }
+      }
+    },
+    {
+      "itemId": "ed944499da6616330c6c4ff684cdad27af1ecdc34ad5b77981c8916a704434aa",
+      "excerptId": "480d9448bad78f5542380fc9d072a88e847839f8810a6e86bdc1acb67320cc97",
+      "authorId": "a2",
+      "authorName": "Thomas Hardy",
+      "workId": "thomas-hardy_a-pair-of-blue-eyes",
+      "title": "A Pair of Blue Eyes",
+      "edition": "Standard Ebooks, 2128204d9969",
+      "locator": "chapter-20, paragraph 8",
+      "attribution": "Thomas Hardy · Standard Ebooks",
+      "rights": "Original English text in the public domain in the UK (author died 1928) and US (published before 1930). Standard Ebooks contributions dedicated under CC0 1.0.",
+      "url": "https://github.com/standardebooks/thomas-hardy_a-pair-of-blue-eyes/blob/2128204d9969daebe23c5153d07de72b2d34462d/src/epub/text/chapter-20.xhtml",
+      "approved": true,
+      "original": [
+        "She began to rule him so imperiously now that, accustomed to analysis, he almost trembled at the possible result of the introduction of this new force among the nicely adjusted ones of his ordinary life. He became restless: then he forgot all collateral subjects in the pleasure of thinking about her."
+      ],
+      "variants": {
+        "brief": {
+          "runId": "34a431a7a35e5aa9467d790853e0f8e8b1f6a068a635395e7f5e01bddd391fae",
+          "paragraphs": [
+            "She began to exercise a powerful sway over him. His habit of weighing consequences made him apprehensive lest her influence should disturb the nice adjustment of his daily occupations. He grew restless, and presently found such pleasure in thinking of her that he forgot all his other cares."
+          ]
+        },
+        "profile": {
+          "runId": "7101e49ea1e3db735e209f6b1890b7c40fb4c92f0869dfc4bb2bbca6b2e1d092",
+          "paragraphs": [
+            "She began to exercise a powerful sway over him. His habit of tracing consequences, commonly a source of composure, now made him fear lest she should disturb the nice balance of his daily life. He grew restless, then found such pleasure in thinking of her that he forgot all his other concerns."
+          ],
+          "profileVersion": "p1"
+        }
+      }
+    },
+    {
+      "itemId": "182fc11948296810e84c1e0031e33a855ee78f9bbf87af165449718cdffc3473",
+      "excerptId": "7e62657bab21b4562df2500128afa5fb74b59ec390c5121d0ce8ba1203d536d0",
+      "authorId": "a2",
+      "authorName": "Thomas Hardy",
+      "workId": "thomas-hardy_far-from-the-madding-crowd",
+      "title": "Far from the Madding Crowd",
+      "edition": "Standard Ebooks, 0709d2384a1c",
+      "locator": "chapter-15, paragraph 3",
+      "attribution": "Thomas Hardy · Standard Ebooks",
+      "rights": "Original English text in the public domain in the UK (author died 1928) and US (published before 1930). Standard Ebooks contributions dedicated under CC0 1.0.",
+      "url": "https://github.com/standardebooks/thomas-hardy_far-from-the-madding-crowd/blob/0709d2384a1cd650c8d6b014b68b0bceef75f69a/src/epub/text/chapter-15.xhtml",
+      "approved": true,
+      "original": [
+        "The maltster, after having lain down in his clothes for a few hours, was now sitting beside a three-legged table, breakfasting off bread and bacon. This was eaten on the plateless system, which is performed by placing a slice of bread upon the table, the meat flat upon the bread, a mustard plaster upon the meat, and a pinch of salt upon the whole, then cutting them vertically downwards with a large pocket-knife till wood is reached, when the severed lump is impaled on the knife, elevated, and sent the proper way of food."
+      ],
+      "variants": {
+        "brief": {
+          "runId": "13b5e101be97ae361942049f8c1703d12fafef62408b27b2cb0102c564f8a810",
+          "paragraphs": [
+            "The maltster, having taken several hours’ rest without undressing, was now seated beside a three-legged table, breakfasting upon bread and bacon. In the maltster’s manner of breakfasting a plate is a superfluity. One lays a slice of bread upon the bare table, disposes the bacon flat upon the bread, spreads mustard over it, and adds a little salt. One then cuts straight down through the whole with a large pocket-knife till the blade touches the wood of the table, sticks the point into the morsel so detached, and raises it to one’s mouth."
+          ]
+        },
+        "profile": {
+          "runId": "7e6fb658b408dc47f75d8d177da6ecab06daf0ab2f9a90614c45c4ff84f4959a",
+          "paragraphs": [
+            "The maltster, who had taken several hours’ rest without undressing, was now seated beside a three-legged table, breakfasting upon bread and bacon. His manner of breakfasting is this. As the slice of bread has to do duty for a plate, he lays it upon the bare table, lays the bacon flat upon the bread, spreads mustard over the bacon, and adds a little salt. He then cuts straight down through the whole with a large pocket-knife till the blade touches the wood, sticks the point into the piece thus detached, and conveys it to his mouth."
+          ],
+          "profileVersion": "p1"
+        }
+      }
+    }
+  ]
+}
