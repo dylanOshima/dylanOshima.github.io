@@ -1,5 +1,4 @@
 ---
-import { bookingOpen } from '../lib/booking/open';
 import '@fontsource/karla/latin-600.css';
 import '@fontsource/lato/latin-400.css';
 import '@fontsource/lato/latin-700.css';
@@ -7,6 +6,7 @@ import '@fontsource/lato/latin-400-italic.css';
 import '@fontsource/ubuntu-mono/latin-400.css';
 import '../../brand/tokens/tokens.css';
 import '../styles/global.css';
+import Curve from '../components/Curve.astro';
 import wordmark from '../../brand/assets/logo-wordmark.svg?url';
 import mark from '../../brand/assets/logo-mark.svg?url';
 import plot from '../../brand/assets/harmonograph.svg?url';
@@ -25,7 +25,6 @@ interface Props {
 
 const pathname = Astro.url.pathname;
 const isArticle = /^\/blog\/[^/]+\/?$/.test(pathname);
-const isBooking = pathname === '/book/' || pathname === '/book';
 const {
   title,
   description = 'Software, project notes and experiments by Dylan R. Oshima.',
@@ -77,8 +76,9 @@ const navItems = [
     {draft && <div class="draft-banner">DRAFT</div>}
     <a class="skip" href="#main">Skip to content</a>
     <header class="masthead">
-      <a class="site-title" href="/" aria-label="DRO home">
+      <a class="site-title" href="/" aria-label="DRO home, Dylan R Oshima">
         <img src={wordmark} width="306" height="80" alt="DRO" />
+        <span>Dylan R Oshima</span>
       </a>
       <nav aria-label="Main">
         <ul class="site-nav">
@@ -97,7 +97,7 @@ const navItems = [
           <div><slot name="heading" /></div>
           {background && (
             <div class="figure">
-              <img src={plot} alt="" width="978" height="1047" />
+              <Curve home={home} />
               {home && <a href="/lab/harmonograph-playground/">Fig. 01 · Harmonograph ↗</a>}
             </div>
           )}
@@ -107,7 +107,6 @@ const navItems = [
     </main>
     <footer class="site-footer">
       <span>&copy; {new Date().getFullYear()} DRO</span>
-      {bookingOpen && !isBooking && <a href="/book/">Request a meeting</a>}
       {(home || isArticle) && <a href="/privacy/">Privacy policy</a>}
     </footer>
   </body>
