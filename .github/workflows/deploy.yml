@@ -34,6 +34,9 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Test lab votes Worker
+        run: node --test votes/*.test.mjs
+
       - name: Check the Turnstile site key is set
         env:
           SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
