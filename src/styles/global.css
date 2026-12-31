@@ -134,6 +134,8 @@ body { isolation: isolate; }
   opacity: .42;
   mask-image: linear-gradient(65deg, transparent 8%, #0003 42%, black 80%);
 }
+/* Match Writer Detector's full-screen desk across play, results and review. */
+html:has(#play:not([hidden])) .curve-background { display: none; }
 @media (max-width: 50rem) {
   .curve-background {
     width: min(65vw, 20rem);
