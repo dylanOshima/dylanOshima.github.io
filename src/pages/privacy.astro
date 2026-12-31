@@ -43,6 +43,21 @@ import Base from '../layouts/Base.astro';
     </div>
     <noscript><p>JavaScript is off in your browser, so you aren’t counted.</p></noscript>
 
+    <h2>Writer Detector</h2>
+    <p>
+      Each reveal requests totals for the passage pair. If you opt in before starting,
+      your browser also sends whether you guessed correctly the first time you saw each pair.
+      If all 12 pairs are new to you, the last reveal sends the edition and your score out of 12.
+      You can stop sharing during the game. Your notes, confidence and recognition choices stay in your browser.
+    </p>
+    <p>
+      I keep aggregate correct and total guesses per pair and a score distribution
+      per edition for as long as the game runs. These count submissions, not people.
+      There’s no player or session identifier. Cloudflare briefly uses your IP address
+      to limit submissions. The counting preferences above also apply here. Clearing
+      browser data cannot remove an individual submission from the totals.
+    </p>
+
     <h2>Blog comments</h2>
     <p>
       When you load comments or return from GitHub sign-in, giscus receives your IP

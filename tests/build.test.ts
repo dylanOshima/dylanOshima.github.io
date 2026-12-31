@@ -47,6 +47,28 @@ describe('astro build', () => {
     expect(existsSync(join(out, 'rss.xml'))).toBe(true);
   });
 
+  it('lists Writer Detector only with a public edition', () => {
+    const route = 'lab/writer-detector';
+    const legacy = 'lab/reverse-turing-test';
+    const canonical = 'https://www.dro.place/' + route + '/';
+    expect(html(route)).toContain('<title>Writer Detector |');
+    expect(html(route)).toContain('rel="canonical" href="' + canonical + '"');
+    expect(html('privacy')).toContain('Writer Detector');
+    expect(html('lab')).not.toContain(legacy);
+    const sitemap = readFileSync(join(out, 'sitemap-0.xml'), 'utf8');
+    expect(sitemap).toContain(canonical);
+    expect(sitemap).not.toContain(legacy);
+    expect(html(legacy)).toContain('location.replace("/lab/writer-detector/" + location.search + location.hash)');
+    expect(readFileSync(join(out, legacy, 'edition.json')))
+      .toEqual(readFileSync(join(out, route, 'edition.json')));
+    const selected = !!process.env.REVERSE_PACK || existsSync('src/data/reverse-approved.json');
+    expect(html('lab').split('href="/' + route + '/"').length - 1).toBe(selected ? 1 : 0);
+    expect(html(route).includes('currently unavailable')).toBe(!selected);
+    const pack = JSON.parse(readFileSync(join(out, route, 'edition.json'), 'utf8'));
+    if (selected) expect(pack.synthetic).toBe(false);
+    else expect(pack).toBeNull();
+  });
+
   it('keeps meeting links out of shared pages and its script local', () => {
     const loader = /book\.astro[^"']*\.js/;
     expect(html('book')).toMatch(loader);
@@ -107,7 +129,7 @@ describe('astro build', () => {
     // Build the opposite setting in isolation, leaving the actual site untouched.
     const root = mkdtempSync(join(tmpdir(), 'dro-launch-'));
     try {
-      for (const file of ['src', 'content', 'brand', 'astro.config.mjs', 'package.json', 'tsconfig.json']) {
+      for (const file of ['src', 'skills/capture-writing-style/public.mjs', 'content', 'brand', 'astro.config.mjs', 'package.json', 'tsconfig.json']) {
         cpSync(file, join(root, file), { recursive: true });
       }
       symlinkSync(join(process.cwd(), 'node_modules'), join(root, 'node_modules'), 'junction');

@@ -29,7 +29,12 @@ export default defineConfig({
     server: { proxy: { '/api/booking': 'http://127.0.0.1:8787', '/api/views': 'http://127.0.0.1:8788' } },
   } : {},
   trailingSlash: isDev ? 'ignore' : 'always',
-  integrations: [sitemap({ filter: url => bookingOpen || new URL(url).pathname !== '/book/' })],
+  integrations: [sitemap({
+    filter(url) {
+      const { pathname } = new URL(url);
+      return pathname !== '/lab/reverse-turing-test/' && (bookingOpen || pathname !== '/book/');
+    },
+  })],
   markdown: {
     processor: unified({
       remarkPlugins: [

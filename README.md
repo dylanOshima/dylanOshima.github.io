@@ -105,3 +105,8 @@ One-time cutover (done with the repo owner):
 5. Archive the old `Personal-Site-Build` repo.
 
 Cloudflare configuration is unchanged.
+# Lab storage
+
+Labs that need shared persistent data use the manually deployed Cloudflare Worker and D1 database `dro-labs` in Western Europe (WEUR). The Worker is bound to `DB` and serves `www.dro.place/api/guesses*`; it is separate from the booking and article counter databases. Deployment, remote migrations, dry-run, rollback, owner read access, and vote count limitations are documented in [votes/README.md](votes/README.md).
+
+Local Worker previews use disposable in-memory SQLite and do not connect to production D1. New labs register their accepted operations, public dimensions, and bounded response values in code. Give a new data shape its own migration when its constraints or retention policy differ.
