@@ -37,7 +37,7 @@ Reserve violet `#7038C9`, coral `#F04454` and amber `#F6A52B` for the plotted li
 
 | Use | Face | Size at a 16 px root | Treatment |
 | --- | --- | --- | --- |
-| Page title | Karla 600 | 32–43 px | Use `--size-h1` and allow long titles to wrap |
+| Page title | Karla 600 | 28–43 px | Use 28–32 px on inner pages and `--size-h1` on Home. Allow long titles to wrap |
 | Section and subsection | Karla 600 | 26 and 20 px | Keep a 1.1 line height and more space above than below |
 | Body and introduction | Lato 400 | 16 and 18 px | Set reading text at 1.6 line height and aim for a 66ch measure |
 | Metadata and code | Ubuntu Mono 400 | 14 px metadata | Keep dates short and use prose scale for inline code |
@@ -48,9 +48,9 @@ Use `--space-1` through `--space-6` in quarter-rem steps. Use `--space-8`, `--sp
 
 | Component | Appearance and behaviour |
 | --- | --- |
-| Wordmark | Use the supplied SVG as a home link with the accessible name “DRO”. Keep its proportions. Start at 116 px on reading pages, 98 px on narrow screens and 88 px for booking. |
-| Harmonograph | Use the most space on the home page. Beside an article title, give the curve about a third of the header. On booking, keep it within a small corner of the masthead. Hide decorative art from assistive technology. Give an interactive lab experiment a visible title and labelled controls. |
-| Navigation | Use short labels and keep the current page visible in ink with white lettering. Expose the same state through `aria-current="page"`. Let links wrap when space runs out. |
+| Wordmark | Use the supplied SVG as a home link with an accessible name that includes DRO and Dylan R Oshima. Keep its proportions. Scale from 116 px down to 68 px on phones. Allow two lines for the full name on hover and keyboard focus. |
+| Harmonograph | Use the most space on the home page. Beside inner page titles, including Work, size the curve to one line of type. On booking, keep it within a small corner of the masthead. Hide decorative art from assistive technology. Give an interactive lab experiment a visible title and labelled controls. |
+| Navigation | Use short labels and keep the current page visible in ink with white lettering. Expose the same state through `aria-current="page"`. Keep the masthead on one row down to 320 px with 44 px minimum targets. Allow wrapping for enlarged text. |
 | Post list | Pair a muted date with a linked title. Put an optional description beneath it. Mark drafts in text in development. The title remains usable without the description. |
 | Article | Use one page heading, then a byline or date and the reading column. Underline links in prose. Scale images to the column and scroll wide code blocks within it. |
 | Buttons | Use Karla 600, a 7 px corner and a minimum height of 44 px for primary actions and time choices. Fill primary actions with ink. Give secondary actions a visible border. On hover, strengthen the edge or change the fill without moving the label. Disable unavailable actions with the native `disabled` attribute. |

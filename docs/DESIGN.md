@@ -6,12 +6,12 @@ Start with the [Fine Line kit and assets](../design.md). These principles apply 
 
 1. **Welcome readers into Dylan’s working notebook.** Keep the changing greeting on [Home](../src/pages/index.astro). Introduce Dylan once, in the first person. Give readers a route to finished work and an experiment they can try.
 2. **Show a decision.** For a project, describe the problem, explain one choice and link to the result. Home links to the [publishing steps](../README.md#publish) on GitHub. In the lab, tell visitors what to change and what to watch for.
-3. **Give the line room where it helps.** On Home, loop the curve beside the introduction. On Work, draw it once. Keep it still on other reading pages. Show the finished drawing immediately for reduced motion. Keep the title and drawing in one row, even on narrow screens. End the drawing before the first paragraph. On [booking](booking-design.md), keep a small still in the compact header. Give looping experiments labelled controls and a pause option.
+3. **Give the line room where it helps.** On Home, loop the curve beside the introduction. On Work, draw it once. Keep it still on other reading pages. Show the finished drawing immediately for reduced motion. Keep the drawing as small as one line of the title, even on Work. Let long titles wrap beside it. End the drawing before the first paragraph. On [booking](booking-design.md), keep a small still in the compact header. Give looping experiments labelled controls and a pause option.
 4. **Keep the next choice clear.** Use a single reading column with one h1 and ordered headings. Give the calendar and times extra width side by side, then stack them on phones. Use paper on ink for the current navigation link or selected date. Expose the state with `aria-current` or `aria-pressed` and keep keyboard focus distinct.
 
 ## Shared components
 
-Use [Base](../src/layouts/Base.astro) for local fonts, the DRO home link, navigation, artwork and footer. [Global CSS](../src/styles/global.css) applies the shared tokens to the column, typography and navigation. Reuse [PostList](../src/components/PostList.astro) for dated entries. Prefer native HTML and keep controls scoped to their page until another page needs them.
+Keep the wordmark and navigation in a single compact row at 320 px and above. Allow extra lines for enlarged text. Use [Base](../src/layouts/Base.astro) for local fonts, the DRO home link, navigation, artwork and footer. [Global CSS](../src/styles/global.css) applies the shared tokens to the column, typography and navigation. Reuse [PostList](../src/components/PostList.astro) for dated entries. Prefer native HTML and keep controls scoped to their page until another page needs them.
 
 ## Actions and recovery
 
