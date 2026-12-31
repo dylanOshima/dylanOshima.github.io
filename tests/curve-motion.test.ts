@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, expect, it, onTestFinished, vi } from 'vitest';
 import { mountCurve } from '../src/lib/curve-motion';
 
 const originalAnimate = Object.getOwnPropertyDescriptor(Element.prototype, 'animate');
@@ -27,7 +27,15 @@ function setup(mode: string, allowed = true) {
   const caption = document.createElement('a');
   caption.href = '/lab/harmonograph-playground/';
   document.body.append(image, caption);
+  const documentEvents = vi.spyOn(document, 'addEventListener');
+  const windowEvents = vi.spyOn(window, 'addEventListener');
   mountCurve(image);
+  const visibilityEvents = documentEvents.mock.calls.slice();
+  const pageEvents = windowEvents.mock.calls.slice();
+  onTestFinished(() => {
+    for (const [type, listener] of visibilityEvents) document.removeEventListener(type, listener);
+    for (const [type, listener] of pageEvents) window.removeEventListener(type, listener);
+  });
   return {
     image, caption, animate,
     latest: () => animate.mock.results.at(-1)!.value,
@@ -90,26 +98,14 @@ it('replaces an interrupted Home replay and returns to the full-trace reversal',
   expect(latest().currentTime).toBe(3600);
 });
 
-it('ends the Work entrance when hidden and only draws again on hover', () => {
-  const { latest, visibility, animate, enter } = setup('work');
-  expect(animate).toHaveBeenCalledOnce();
-  visibility(true);
-  expect(latest().cancel).toHaveBeenCalledOnce();
-  visibility(false);
-  expect(animate).toHaveBeenCalledOnce();
-  enter();
-  latest().onfinish!();
-  expect(animate).toHaveBeenCalledTimes(2);
-});
-
-it.each(['home', 'work', 'still'])('ignores touch and reduced motion on %s', (mode) => {
+it.each(['home', 'background'])('ignores touch and reduced motion on %s', (mode) => {
   const { enter, caption, animate, preference, latest } = setup(mode, false);
   enter();
   caption.focus();
   expect(animate).not.toHaveBeenCalled();
   preference(true);
   enter('touch');
-  expect(animate).toHaveBeenCalledTimes(mode === 'home' ? 1 : 0);
+  expect(animate).toHaveBeenCalledTimes(1);
   enter();
   const replay = latest();
   preference(false);
@@ -117,12 +113,27 @@ it.each(['home', 'work', 'still'])('ignores touch and reduced motion on %s', (mo
   expect(replay.onfinish).toBeNull();
 });
 
-it('leaves reading pages still between repeated entries', () => {
-  const { enter, animate, latest } = setup('still');
-  expect(animate).not.toHaveBeenCalled();
+it('keeps most of the background visible and ignores hover and focus', () => {
+  const { enter, caption, animate, latest, visibility, preference } = setup('background');
+  expect(animate).toHaveBeenCalledWith([
+    { strokeDashoffset: '0.4' },
+    { strokeDashoffset: '0', offset: 0.84 },
+    { strokeDashoffset: '0' },
+  ], expect.objectContaining({ duration: 10000, iterations: Infinity, direction: 'alternate' }));
+  const loop = latest();
   enter();
-  latest().onfinish!();
-  enter();
-  latest().onfinish!();
+  caption.focus();
+  visibility(true);
+  expect(loop.pause).toHaveBeenCalledOnce();
+  visibility(false);
+  expect(loop.play).toHaveBeenCalledOnce();
+  expect(animate).toHaveBeenCalledOnce();
+  visibility(true);
+  preference(false);
+  expect(loop.cancel).toHaveBeenCalledOnce();
+  visibility(false);
+  expect(animate).toHaveBeenCalledOnce();
+  preference(true);
   expect(animate).toHaveBeenCalledTimes(2);
+  expect(latest().currentTime).toBe(10000);
 });

@@ -5,7 +5,7 @@ interface Props {
   home: boolean;
 }
 const { home } = Astro.props;
-const mode = home ? 'home' : /^\/work\/?$/.test(Astro.url.pathname) ? 'work' : 'still';
+const mode = home ? 'home' : 'background';
 ---
 <img src={plot} alt="" width="978" height="1047" data-curve={mode} />
 

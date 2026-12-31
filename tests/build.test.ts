@@ -219,6 +219,17 @@ describe('Fine Line home page', () => {
     expect(home).toContain('href="/lab/harmonograph-playground/"');
   });
 
+  it('keeps the decorative background outside the reading column', () => {
+    for (const route of ['bio', 'work', 'blog', 'blog/hello-world', 'lab', 'lab/writer-detector']) {
+      const [before, main] = html(route).split('<main');
+      expect(before).toContain('class="curve-background" aria-hidden="true"');
+      expect(before).toContain('data-curve="background"');
+      expect(main).not.toContain('data-curve=');
+    }
+    expect(html('')).toContain('data-curve="home"');
+    for (const route of ['', 'book', 'privacy']) expect(html(route)).not.toContain('class="curve-background"');
+  });
+
   it('links Bio to current and earlier experience on Work', () => {
     expect(html('bio')).toContain('href="/work/"');
     const work = html('work');

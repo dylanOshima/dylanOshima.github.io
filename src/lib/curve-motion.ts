@@ -1,11 +1,10 @@
 import { curveSvg } from './curve';
 
-const halfCycle = 3600;
-
 export function mountCurve(image: HTMLImageElement) {
   const svg = curveSvg(Math.random() * 10000);
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-  const mode = image.dataset.curve;
+  const home = image.dataset.curve === 'home';
+  const halfCycle = home ? 3600 : 10000;
   image.src = 'data:image/svg+xml,' + encodeURIComponent(svg);
   if (!Element.prototype.animate) return;
 
@@ -24,9 +23,9 @@ export function mountCurve(image: HTMLImageElement) {
   let draw: Animation | undefined;
 
   function startLoop(fromFinished = false) {
-    if (mode !== 'home' || !motion.matches || document.hidden || draw || loop) return;
+    if (!motion.matches || document.hidden || draw || loop) return;
     loop = path!.animate([
-      { strokeDashoffset: '0.8' },
+      { strokeDashoffset: home ? '0.8' : '0.4' },
       { strokeDashoffset: '0', offset: 0.84 },
       { strokeDashoffset: '0' },
     ], { duration: halfCycle, easing: 'ease-in-out', iterations: Infinity, direction: 'alternate' });
@@ -77,17 +76,13 @@ export function mountCurve(image: HTMLImageElement) {
     }
   }
 
-  frame.addEventListener('pointerenter', (event) => {
-    if (event.pointerType !== 'touch') replay();
-  });
-  if (mode === 'home') {
+  if (home) {
+    frame.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'touch') replay();
+    });
     frame.parentElement?.querySelector('a')?.addEventListener('focus', replay);
-    startLoop();
-  } else if (mode === 'work' && motion.matches && !document.hidden) {
-    draw = path.animate([{ strokeDashoffset: '1' }, { strokeDashoffset: '0' }],
-      { duration: 1400, easing: 'ease-out' });
-    draw.onfinish = () => { draw = undefined; };
   }
+  startLoop();
 
   motion.addEventListener('change', update);
   document.addEventListener('visibilitychange', update);

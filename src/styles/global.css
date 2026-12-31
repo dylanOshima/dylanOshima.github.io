@@ -121,19 +121,31 @@ code, pre, kbd, .eyebrow, .article-date, .post-list-date, .figure a {
 .site-footer span { margin-right: auto; }
 .site-footer a { color: inherit; }
 
-/* The figure gets its own space, independent of the length of the title. */
-.introduction {
-  display: flex;
-  gap: clamp(var(--space-3), 3vw, var(--space-6));
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--space-4);
+/* Only the artwork sits behind the page. Keep control and focus overflow visible. */
+body { isolation: isolate; }
+.curve-background {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+  top: 4rem;
+  right: max(1vw, 50% - 44rem);
+  width: clamp(20rem, 42vw, 32rem);
+  opacity: .42;
+  mask-image: linear-gradient(65deg, transparent 8%, #0003 42%, black 80%);
 }
+@media (max-width: 50rem) {
+  .curve-background {
+    width: min(65vw, 20rem);
+    opacity: .32;
+    mask-image: linear-gradient(55deg, transparent 12%, #0004 50%, black 88%);
+  }
+}
+@media (forced-colors: active) {
+  .curve-background { display: none; }
+}
+.introduction { margin-bottom: var(--space-4); }
 .introduction > :first-child { min-width: 0; }
-body:not(.home) .figure {
-  flex: none;
-  width: clamp(2rem, 4.4vw, 2.25rem);
-}
 body:not(.home) .introduction h1 { font-size: clamp(1.75rem, 4vw, 2rem); }
 .figure { text-align: center; }
 .figure img { margin-inline: auto; object-fit: contain; }

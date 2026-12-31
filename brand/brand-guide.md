@@ -42,13 +42,13 @@ Leave half the letter height clear around the unpadded wordmark. Use it at least
 The [harmonograph](assets/harmonograph.svg) is the main colour in a page of ink and white paper. Let the setting determine its size.
 
 - **Home.** Pair the curve with the introduction. Loop the drawing without playback controls. Leave room for the greeting to change language.
-- **Reading.** Keep the title and drawing in one row. Draw the curve once on Work and leave it still on other reading pages until hover. End the illustration before the first paragraph.
+- **Reading.** Set a large looping trace behind the upper right of the page. Fade it toward the reading column and keep it visible throughout the loop. Leave Privacy plain. End the illustration before the first paragraph.
 - **Booking.** Reduce the plot to a small signature. Keep the controls, labels and calendar on solid paper.
 - **Lab.** The experiment can take centre stage. Keep animation controls close to the experiment.
 
-Use spacing to separate titles, features and list entries. Leave the space between the title and drawing clear.
+Use spacing to separate titles, features and list entries. Let inner page titles use the full column.
 
-Hover over a heading drawing to retrace it. Focusing the Home caption also replays the curve before the loop continues. With reduced motion, show the finished drawing immediately. If the mark already identifies the site, the decorative curve needs no spoken description. When the drawing teaches something, explain what changes and why.
+Hover over the Home drawing to retrace it. Focusing the Home caption also replays the curve before the loop continues. With reduced motion, show the finished drawing immediately. If the mark already identifies the site, the decorative curve needs no spoken description. When the drawing teaches something, explain what changes and why.
 
 ## Colour and type
 

@@ -91,14 +91,19 @@ const navItems = [
         <div id="bg-harmonograph" aria-hidden="true"><img src={plot} alt="" width="978" height="1047" /></div>
       )}
     </header>
+    {background && !home && !compact && Astro.slots.has('heading') && (
+      <div class="curve-background" aria-hidden="true">
+        <Curve home={false} />
+      </div>
+    )}
     <main id="main">
       {Astro.slots.has('heading') && (
         <div class="introduction">
           <div><slot name="heading" /></div>
-          {background && (
+          {home && background && (
             <div class="figure">
-              <Curve home={home} />
-              {home && <a href="/lab/harmonograph-playground/">Fig. 01 · Harmonograph ↗</a>}
+              <Curve home />
+              <a href="/lab/harmonograph-playground/">Fig. 01 · Harmonograph ↗</a>
             </div>
           )}
         </div>
