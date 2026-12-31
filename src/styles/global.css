@@ -13,6 +13,7 @@ main, .masthead, .site-footer {
   margin-inline: auto;
 }
 main { overflow-wrap: anywhere; }
+main:has(> .visually-hidden:first-child) { padding-block-start: var(--space-6); }
 a {
   color: var(--color-link);
   text-underline-offset: .2em;
@@ -228,6 +229,7 @@ ul.post-list { display: grid; gap: var(--space-8); padding: 0; list-style: none;
 [data-widget] button:hover { background: var(--color-subtle); }
 
 @media (max-width: 38rem) {
+  main:has(> .visually-hidden:first-child) { padding-block-start: var(--space-4); }
   .masthead { padding-block: var(--space-2) var(--space-3); gap: var(--space-1); }
   .site-title { width: min(24vw, var(--size-mark-mobile)); font-size: var(--size-body); }
   .site-nav a { font-size: var(--size-body); padding-inline: var(--space-1); }
