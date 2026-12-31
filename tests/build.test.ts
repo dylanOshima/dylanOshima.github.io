@@ -47,6 +47,20 @@ describe('astro build', () => {
     expect(existsSync(join(out, 'rss.xml'))).toBe(true);
   });
 
+  it('visually hides only headings that repeat the selected section label', () => {
+    for (const label of ['Bio', 'Blog', 'Work', 'Lab']) {
+      const route = label.toLowerCase();
+      const page = html(route);
+      expect(page).toContain(`href="/${route}/" aria-current="page">${label}</a>`);
+      expect(page).toContain(`<main id="main"><div class="visually-hidden"><div><h1>${label}</h1>`);
+    }
+    for (const route of ['', 'blog/hello-world', 'lab/harmonograph-playground', 'lab/writer-detector', 'privacy', 'book']) {
+      const main = html(route).split('<main id="main">')[1].split('</main>')[0];
+      expect(main, route).toContain('<h1');
+      expect(main, route).not.toContain('class="visually-hidden"');
+    }
+  });
+
   it('lists Writer Detector only with a public edition', () => {
     const route = 'lab/writer-detector';
     const legacy = 'lab/reverse-turing-test';

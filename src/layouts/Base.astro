@@ -24,6 +24,7 @@ interface Props {
 }
 
 const pathname = Astro.url.pathname;
+const navPath = pathname.endsWith('/') ? pathname : `${pathname}/`;
 const isArticle = /^\/blog\/[^/]+\/?$/.test(pathname);
 const {
   title,
@@ -46,6 +47,7 @@ const navItems = [
   { label: 'Blog', href: '/blog/', order: 2 },
   { label: 'Lab', href: '/lab/', order: 4 },
 ].sort((a, b) => a.order - b.order);
+const repeatsNavLabel = navItems.some(({ href, label }) => navPath === href && title === label);
 
 ---
 <!doctype html>
@@ -83,7 +85,7 @@ const navItems = [
       <nav aria-label="Main">
         <ul class="site-nav">
           {navItems.map((n) => (
-            <li><a href={n.href} aria-current={pathname.startsWith(n.href) ? 'page' : undefined}>{n.label}</a></li>
+            <li><a href={n.href} aria-current={navPath.startsWith(n.href) ? 'page' : undefined}>{n.label}</a></li>
           ))}
         </ul>
       </nav>
@@ -98,7 +100,7 @@ const navItems = [
     )}
     <main id="main">
       {Astro.slots.has('heading') && (
-        <div class="introduction">
+        <div class={repeatsNavLabel ? 'visually-hidden' : 'introduction'}>
           <div><slot name="heading" /></div>
           {home && background && (
             <div class="figure">
